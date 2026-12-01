@@ -20,7 +20,8 @@ type getResponse struct {
 
 func (s *Service) Get(query *Query) ([]Contact, int, error) {
 	resp := &getResponse{}
-	return resp.Results, resp.Total, s.Client.Do(http.MethodGet, endpoint, query, resp)
+	err := s.Client.Do(http.MethodGet, endpoint, query, resp)
+	return resp.Results, resp.Total, err
 }
 
 func (s *Service) Add(data *Contact) (*Contact, error) {
@@ -41,5 +42,6 @@ type deleteRequest struct {
 func (s *Service) Delete(ids []string) (bool, error) {
 	request := &deleteRequest{AddressIDs: ids}
 	resp := &utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodDelete, endpoint, request, resp)
+	err := s.Client.Do(http.MethodDelete, endpoint, request, resp)
+	return resp.Status, err
 }

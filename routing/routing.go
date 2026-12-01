@@ -41,7 +41,8 @@ type getOptimizationsResponse struct {
 
 func (s *Service) GetOptimizations(parameters *RouteQuery) ([]DataObject, error) {
 	resp := &getOptimizationsResponse{}
-	return resp.Optimizations, s.Client.Do(http.MethodGet, optimizationEndpoint, parameters, resp)
+	err := s.Client.Do(http.MethodGet, optimizationEndpoint, parameters, resp)
+	return resp.Optimizations, err
 }
 
 func (s *Service) RunOptimization(parameters *OptimizationParameters) (*DataObject, error) {
@@ -141,7 +142,8 @@ func (s *Service) MarkAddressAsVisited(address *Address) (bool, error) {
 		IsVisited: address.IsVisited,
 	}
 	resp := &utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodPut, updateAddressVisitedEndpoint, req, resp)
+	err := s.Client.Do(http.MethodPut, updateAddressVisitedEndpoint, req, resp)
+	return resp.Status, err
 }
 
 func (s *Service) MarkAddressAsDeparted(address *Address) (bool, error) {
@@ -152,7 +154,8 @@ func (s *Service) MarkAddressAsDeparted(address *Address) (bool, error) {
 		IsDeparted: address.IsDeparted,
 	}
 	resp := &utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodPut, markAddressDepartedEndpoint, req, resp)
+	err := s.Client.Do(http.MethodPut, markAddressDepartedEndpoint, req, resp)
+	return resp.Status, err
 }
 
 type duplicateRouteResponse struct {
@@ -180,7 +183,8 @@ func (s *Service) DuplicateRoute(routeID string) (string, error) {
 
 func (s *Service) GetTeamRoutes(query *RouteQuery) ([]Route, error) {
 	resp := []Route{}
-	return resp, s.Client.Do(http.MethodGet, routeEndpoint, query, &resp)
+	err := s.Client.Do(http.MethodGet, routeEndpoint, query, &resp)
+	return resp, err
 }
 
 func (s *Service) UpdateRoute(route *Route) (*Route, error) {
@@ -203,7 +207,8 @@ func (s *Service) DeleteRoutes(routeIDs ...string) (DeletedRoutes, error) {
 		RouteID: strings.Join(routeIDs, ","),
 	}
 	resp := DeletedRoutes{}
-	return resp, s.Client.Do(http.MethodDelete, routeEndpoint, request, &resp)
+	err := s.Client.Do(http.MethodDelete, routeEndpoint, request, &resp)
+	return resp, err
 }
 
 type MergeRequest struct {
@@ -313,7 +318,8 @@ func (s *Service) RemoveRouteDestination(routeID string, destinationID string) (
 		RouteDestinationID: destinationID,
 	}
 	resp := &removeRouteDestinationResposne{}
-	return resp.Deleted, s.Client.Do(http.MethodDelete, routeEndpoint, request, resp)
+	err := s.Client.Do(http.MethodDelete, routeEndpoint, request, resp)
+	return resp.Deleted, err
 }
 
 type DestinationMoveRequest struct {
@@ -344,7 +350,8 @@ type resequenceRouteRequest struct {
 
 func (s *Service) ResequenceRoute(routeID string) (bool, error) {
 	resp := &utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodGet, reoptimizeRouteEndpoint, &resequenceRouteRequest{RouteID: routeID, DisableOptimization: false, Optimize: "Distance;"}, resp)
+	err := s.Client.Do(http.MethodGet, reoptimizeRouteEndpoint, &resequenceRouteRequest{RouteID: routeID, DisableOptimization: false, Optimize: "Distance;"}, resp)
+	return resp.Status, err
 }
 
 // codebeat:enable[TOO_MANY_FUNCTIONS]

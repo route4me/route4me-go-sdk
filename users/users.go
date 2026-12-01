@@ -35,12 +35,14 @@ type usersResponse struct {
 
 func (s *Service) GetSubusers() ([]*Member, error) {
 	resp := &usersResponse{}
-	return resp.Results, s.Client.Do(http.MethodGet, endpoint, nil, resp)
+	err := s.Client.Do(http.MethodGet, endpoint, nil, resp)
+	return resp.Results, err
 }
 
 func (s *Service) RegisterToWebinar(data *WebinarRegistration) (bool, error) {
 	resp := &utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodPost, webinarEndpoint, data, resp)
+	err := s.Client.Do(http.MethodPost, webinarEndpoint, data, resp)
+	return resp.Status, err
 }
 
 func (s *Service) Register(member *MemberBase) (*Member, error) {
@@ -50,9 +52,10 @@ func (s *Service) Register(member *MemberBase) (*Member, error) {
 
 func (s *Service) Delete(memberID int64) (bool, error) {
 	resp := &utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodDelete, endpoint, &struct {
+	err := s.Client.Do(http.MethodDelete, endpoint, &struct {
 		MemberID int64 `json:"member_id"`
 	}{MemberID: memberID}, resp)
+	return resp.Status, err
 }
 
 func (s *Service) Edit(member *Member) (*Member, error) {
@@ -93,7 +96,8 @@ func (s *Service) ValidateSession(guid string, memberID int64) (bool, error) {
 		Format:      "json",
 	}
 	resp := &validateResponse{}
-	return resp.Authenticated, s.Client.Do(http.MethodGet, validateEndpoint, req, resp)
+	err := s.Client.Do(http.MethodGet, validateEndpoint, req, resp)
+	return resp.Authenticated, err
 }
 
 type Account struct {
@@ -134,7 +138,8 @@ func (s *Service) Create(account *Account) (bool, error) {
 		Format:     "json",
 	}
 	resp := utils.StatusResponse{}
-	return resp.Status, s.Client.Do(http.MethodPost, registerEndpoint, req, &resp)
+	err := s.Client.Do(http.MethodPost, registerEndpoint, req, &resp)
+	return resp.Status, err
 }
 
 type configResponse struct {
@@ -145,7 +150,8 @@ type configResponse struct {
 
 func (s *Service) AddConfigEntry(key string, value string) (bool, error) {
 	resp := &configResponse{}
-	return resp.Result == "OK", s.Client.Do(http.MethodPost, configurationEndpoint, &KeyValue{Key: key, Value: value}, resp)
+	err := s.Client.Do(http.MethodPost, configurationEndpoint, &KeyValue{Key: key, Value: value}, resp)
+	return resp.Result == "OK", err
 }
 
 type getConfigEntryRequest struct {
@@ -166,15 +172,18 @@ func (s *Service) GetConfigEntry(key string) (string, error) {
 
 func (s *Service) DeleteConfigEntry(key string) (bool, error) {
 	resp := &configResponse{}
-	return resp.Result == "OK", s.Client.Do(http.MethodDelete, configurationEndpoint, &KeyValue{Key: key}, resp)
+	err := s.Client.Do(http.MethodDelete, configurationEndpoint, &KeyValue{Key: key}, resp)
+	return resp.Result == "OK", err
 }
 
 func (s *Service) GetConfigValues() ([]KeyValue, error) {
 	resp := &configResponse{}
-	return resp.Data, s.Client.Do(http.MethodGet, configurationEndpoint, nil, resp)
+	err := s.Client.Do(http.MethodGet, configurationEndpoint, nil, resp)
+	return resp.Data, err
 }
 
 func (s *Service) UpdateConfigEntry(key string, value string) (bool, error) {
 	resp := &configResponse{}
-	return resp.Result == "OK", s.Client.Do(http.MethodPut, configurationEndpoint, &KeyValue{Key: key, Value: value}, resp)
+	err := s.Client.Do(http.MethodPut, configurationEndpoint, &KeyValue{Key: key, Value: value}, resp)
+	return resp.Result == "OK", err
 }

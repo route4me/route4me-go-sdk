@@ -27,7 +27,8 @@ type geocodeRequest struct {
 
 func (s *Service) ForwardAddress(address string) ([]Geocoding, error) {
 	geo := []Geocoding{}
-	return geo, s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: address, Format: "json"}, &geo)
+	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: address, Format: "json"}, &geo)
+	return geo, err
 }
 
 type forwardBulkRequest struct {
@@ -41,7 +42,8 @@ func (s *Service) ForwardBulk(addresses []Row) (*BulkResponse, error) {
 
 func (s *Service) ReverseAddress(latitude float64, longitude float64) ([]Geocoding, error) {
 	geo := []Geocoding{}
-	return geo, s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: fmt.Sprintf("%f,%f", latitude, longitude), Format: "json"}, &geo)
+	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: fmt.Sprintf("%f,%f", latitude, longitude), Format: "json"}, &geo)
+	return geo, err
 }
 
 type RapidService struct {
@@ -62,7 +64,8 @@ func NewRapidServiceWithOptions(APIKey string, timeout time.Duration, baseURL st
 
 func (s *RapidService) GetAddresses() ([]Address, error) {
 	response := []Address{}
-	return response, s.client.Do(http.MethodGet, streetDataEndpoint, nil, &response)
+	err := s.client.Do(http.MethodGet, streetDataEndpoint, nil, &response)
+	return response, err
 }
 
 func (s *RapidService) GetSingleAddress(pk int) (*Address, error) {
@@ -72,25 +75,30 @@ func (s *RapidService) GetSingleAddress(pk int) (*Address, error) {
 
 func (s *RapidService) GetLimitedAddresses(limit int, offset int) ([]Address, error) {
 	response := []Address{}
-	return response, s.client.Do(http.MethodGet, fmt.Sprintf("%s%d/%d/", streetDataEndpoint, offset, limit), nil, &response)
+	err := s.client.Do(http.MethodGet, fmt.Sprintf("%s%d/%d/", streetDataEndpoint, offset, limit), nil, &response)
+	return response, err
 }
 
 func (s *RapidService) GetAddressesByZipcode(zipcode string) ([]Address, error) {
 	response := []Address{}
-	return response, s.client.Do(http.MethodGet, streetDataEndpoint+"zipcode/"+zipcode, nil, &response)
+	err := s.client.Do(http.MethodGet, streetDataEndpoint+"zipcode/"+zipcode, nil, &response)
+	return response, err
 }
 
 func (s *RapidService) GetLimitedAddressesByZipcode(zipcode string, limit int, offset int) ([]Address, error) {
 	response := []Address{}
-	return response, s.client.Do(http.MethodGet, fmt.Sprintf("%s%s/%s/%d/%d/", streetDataEndpoint, "zipcode", zipcode, offset, limit), nil, &response)
+	err := s.client.Do(http.MethodGet, fmt.Sprintf("%s%s/%s/%d/%d/", streetDataEndpoint, "zipcode", zipcode, offset, limit), nil, &response)
+	return response, err
 }
 
 func (s *RapidService) GetAddressesByZipcodeAndHousenumber(zipcode string, housenumber int) ([]Address, error) {
 	response := []Address{}
-	return response, s.client.Do(http.MethodGet, fmt.Sprintf("%s%s/%s/%d/", streetDataEndpoint, "service", zipcode, housenumber), nil, &response)
+	err := s.client.Do(http.MethodGet, fmt.Sprintf("%s%s/%s/%d/", streetDataEndpoint, "service", zipcode, housenumber), nil, &response)
+	return response, err
 }
 
 func (s *RapidService) GetLimitedAddressesByZipcodeAndHousenumber(zipcode string, housenumber int, limit int, offset int) ([]Address, error) {
 	response := []Address{}
-	return response, s.client.Do(http.MethodGet, fmt.Sprintf("%s%s/%s/%d/%d/%d/", streetDataEndpoint, "service", zipcode, housenumber, offset, limit), nil, &response)
+	err := s.client.Do(http.MethodGet, fmt.Sprintf("%s%s/%s/%d/%d/%d/", streetDataEndpoint, "service", zipcode, housenumber, offset, limit), nil, &response)
+	return response, err
 }

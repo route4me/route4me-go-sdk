@@ -23,7 +23,8 @@ type getResponse struct {
 
 func (s *Service) Get(query *Query) ([]Activity, error) {
 	resp := &getResponse{}
-	return resp.Results, s.Client.Do(http.MethodGet, getEndpoint, query, resp)
+	err := s.Client.Do(http.MethodGet, getEndpoint, query, resp)
+	return resp.Results, err
 }
 
 func (s *Service) Log(message string, routeID string) error {

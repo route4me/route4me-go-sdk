@@ -40,7 +40,8 @@ type getDeviceLocationHistoryResponse struct {
 
 func (s *Service) GetDeviceLocationHistory(query *TrackingHistoryQuery) ([]routing.TrackingHistory, error) {
 	resp := &getDeviceLocationHistoryResponse{}
-	return resp.Data, s.Client.Do(http.MethodGet, deviceLocationEndpoint, query, resp)
+	err := s.Client.Do(http.MethodGet, deviceLocationEndpoint, query, resp)
+	return resp.Data, err
 }
 
 func (s *Service) TrackAssets(tracking string) (*AssetTracking, error) {
