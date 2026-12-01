@@ -23,7 +23,8 @@ func (s *Service) GetAvoidanceZone(query *Query) (*AvoidanceZone, error) {
 
 func (s *Service) GetAvoidanceZones(query *Query) ([]AvoidanceZone, error) {
 	resp := []AvoidanceZone{}
-	return resp, s.Client.Do(http.MethodGet, avoidanceEndpoint, query, &resp)
+	err := s.Client.Do(http.MethodGet, avoidanceEndpoint, query, &resp)
+	return resp, err
 }
 
 func (s *Service) AddAvoidanceZone(data *AvoidanceZone) (*AvoidanceZone, error) {
@@ -52,7 +53,8 @@ func (s *Service) GetTerritory(query *Query) (*Territory, error) {
 
 func (s *Service) GetTerritories(query *Query) ([]Territory, error) {
 	resp := []Territory{}
-	return resp, s.Client.Do(http.MethodGet, territoryEndpoint, query, &resp)
+	err := s.Client.Do(http.MethodGet, territoryEndpoint, query, &resp)
+	return resp, err
 }
 func (s *Service) AddTerritory(data *Territory) (*Territory, error) {
 	resp := &Territory{}

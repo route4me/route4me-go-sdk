@@ -34,7 +34,8 @@ type getVendorsResponse struct {
 
 func (s *TelematicsService) GetVendors() ([]Vendor, error) {
 	response := &getVendorsResponse{}
-	return response.Vendors, s.client.Do(http.MethodGet, vendorsEndpoint, nil, &response)
+	err := s.client.Do(http.MethodGet, vendorsEndpoint, nil, response)
+	return response.Vendors, err
 }
 
 type getVendorRequest struct {
@@ -47,12 +48,17 @@ type getVendorResponse struct {
 
 func (s *TelematicsService) GetVendor(vendor int) (*Vendor, error) {
 	response := &getVendorResponse{}
-	return response.Vendor, s.client.Do(http.MethodGet, vendorsEndpoint, &getVendorRequest{VendorID: vendor}, response)
+	err := s.client.Do(http.MethodGet, vendorsEndpoint, &getVendorRequest{VendorID: vendor}, response)
+	return response.Vendor, err
 }
 
 func (s *TelematicsService) SearchVendors(query *VendorQuery) ([]Vendor, error) {
+	if query == nil {
+		return s.GetVendors()
+	}
 	response := &getVendorsResponse{}
-	return response.Vendors, s.client.Do(http.MethodGet, vendorsEndpoint, nil, &response)
+	err := s.client.Do(http.MethodGet, vendorsEndpoint, query, response)
+	return response.Vendors, err
 }
 
 type compareVendorsRequest struct {
@@ -61,5 +67,6 @@ type compareVendorsRequest struct {
 
 func (s *TelematicsService) CompareVendors(vendors ...int) ([]Vendor, error) {
 	response := &getVendorsResponse{}
-	return response.Vendors, s.client.Do(http.MethodGet, vendorsEndpoint, &compareVendorsRequest{Vendors: vendors}, response)
+	err := s.client.Do(http.MethodGet, vendorsEndpoint, &compareVendorsRequest{Vendors: vendors}, response)
+	return response.Vendors, err
 }

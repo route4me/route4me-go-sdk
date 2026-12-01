@@ -34,7 +34,8 @@ type getResponse struct {
 
 func (s *Service) GetAll(query *Query) ([]Order, int, error) {
 	response := &getResponse{}
-	return response.Results, response.Total, s.Client.Do(http.MethodGet, endpoint, query, response)
+	err := s.Client.Do(http.MethodGet, endpoint, query, response)
+	return response.Results, response.Total, err
 }
 
 func (s *Service) Update(order *Order) (*Order, error) {
@@ -48,5 +49,6 @@ type deleteRequest struct {
 
 func (s *Service) Delete(IDs []uint64) (bool, error) {
 	status := &utils.StatusResponse{}
-	return status.Status, s.Client.Do(http.MethodDelete, endpoint, &deleteRequest{IDs: IDs}, status)
+	err := s.Client.Do(http.MethodDelete, endpoint, &deleteRequest{IDs: IDs}, status)
+	return status.Status, err
 }

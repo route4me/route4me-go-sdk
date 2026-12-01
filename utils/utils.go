@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"reflect"
 	"strconv"
+	"time"
 )
 
 //https://gist.github.com/tonyhb/5819315#file-main-go-L32
@@ -32,6 +33,14 @@ func StructToURLValues(tag string, i interface{}) url.Values {
 			v = strconv.FormatFloat(f.Float(), 'f', 4, 32)
 		case reflect.Float64:
 			v = strconv.FormatFloat(f.Float(), 'f', 4, 64)
+		case reflect.Struct:
+			if f.CanInterface() && f.Type() == reflect.TypeOf(time.Time{}) {
+				timestamp := f.Interface().(time.Time)
+				if timestamp.IsZero() {
+					continue
+				}
+				v = strconv.FormatInt(timestamp.Unix(), 10)
+			}
 		case reflect.String:
 			v = f.String()
 		case reflect.Bool:

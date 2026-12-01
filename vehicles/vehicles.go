@@ -14,5 +14,6 @@ type Service struct {
 
 func (s *Service) GetVehicles() ([]Vehicle, error) {
 	resp := []Vehicle{}
-	return resp, s.Client.Do(http.MethodGet, viewVehiclesEndpoint, nil, &resp)
+	err := s.Client.Do(http.MethodGet, viewVehiclesEndpoint, nil, &resp)
+	return resp, err
 }
