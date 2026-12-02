@@ -5,5 +5,5 @@ type OptimizationParameters struct {
 	Reoptimize     bool             `http:"reoptimize" json:"-"`
 	ShowDirections bool             `http:"show_directions" json:"-"`
 	Parameters     *RouteParameters `json:"parameters,omitempty"`
-	Addresses      []*Address       `json:"addresses,omtempty"`
+	Addresses      []*Address       `json:"addresses,omitempty"`
 }
