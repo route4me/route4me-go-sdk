@@ -32,6 +32,16 @@ func TestRequestPreservesURLQuery(t *testing.T) {
 			want: url.Values{"search": {"new value"}, "limit": {"12"}},
 		},
 		{
+			name: "overlapping fields and defaults", baseURL: "https://example.invalid",
+			endpoint: "/query?search=first&search=second&api_key=from-url&format=from-url&bad=%zz",
+			data: &struct {
+				Search string `http:"search"`
+				APIKey string `http:"api_key"`
+				Format string `http:"format"`
+			}{Search: "third & last", APIKey: "from-struct", Format: "from-struct"},
+			want: url.Values{"search": {"first", "second", "third & last"}, "api_key": {"from-url", "from-struct"}, "format": {"from-url", "from-struct"}},
+		},
+		{
 			name: "base URL query", baseURL: "https://example.invalid/query?search=base", endpoint: "",
 			want: url.Values{"search": {"base"}},
 		},
@@ -40,8 +50,8 @@ func TestRequestPreservesURLQuery(t *testing.T) {
 			client := NewClientWithOptions("test-key", DefaultTimeout, tc.baseURL)
 			client.Client.Transport = inspectBodyTransport(func(r *http.Request) {
 				want := tc.want
-				want.Set("api_key", "test-key")
-				want.Set("format", "json")
+				want.Add("api_key", "test-key")
+				want.Add("format", "json")
 				if got := r.URL.Query(); !reflect.DeepEqual(got, want) {
 					t.Errorf("query = %v, want %v", got, want)
 				}

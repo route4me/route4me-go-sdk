@@ -7,6 +7,7 @@ import (
 	"io/ioutil"
 	"mime/multipart"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -86,6 +87,20 @@ func (c *Client) DoNoDecodeWithHeaders(method string, endpoint string, data inte
 	return c.doNoDecode(method, endpoint, data, true)
 }
 
+func requestQuery(endpoint *url.URL, data interface{}) url.Values {
+	if data == nil {
+		return endpoint.Query()
+	}
+	params := utils.StructToURLValues("http", data)
+	if endpoint.RawQuery != "" {
+		// Existing URL values precede tagged values with the same key.
+		for key, values := range endpoint.Query() {
+			params[key] = append(values, params[key]...)
+		}
+	}
+	return params
+}
+
 func (c *Client) doNoDecode(method string, endpoint string, data interface{}, copyHeaders bool) (response []byte, status int, headers http.Header, err error) {
 	var requestBody bytes.Buffer
 	var contentType string
@@ -102,16 +117,7 @@ func (c *Client) doNoDecode(method string, endpoint string, data interface{}, co
 	}
 
 	request.Header.Set("Content-Type", contentType)
-	params := request.URL.Query()
-
-	if data != nil {
-		//Prepare query string
-		for key, values := range utils.StructToURLValues("http", data) {
-			for _, value := range values {
-				params.Add(key, value)
-			}
-		}
-	}
+	params := requestQuery(request.URL, data)
 	params.Add("api_key", c.APIKey)
 	params.Add("format", "json")
 	request.URL.RawQuery = params.Encode()
