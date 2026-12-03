@@ -19,6 +19,14 @@ func TestOptimizationServicesErrors(t *testing.T) {
 		call                     func(*routing.Service) error
 	}{
 		{
+			name: "route ID", method: http.MethodGet, path: "/api.v4/optimization_problem.php",
+			query: url.Values{"optimization_problem_id": []string{"demo"}, "wait_for_final_state": []string{"1"}},
+			call: func(service *routing.Service) error {
+				_, err := service.GetRouteID("demo")
+				return err
+			},
+		},
+		{
 			name: "hybrid", method: http.MethodGet, path: "/api.v4/hybrid_date_optimization.php",
 			query: url.Values{"target_date_string": []string{"2026-12-03"}},
 			call: func(service *routing.Service) error {
@@ -76,6 +84,34 @@ func TestOptimizationServicesErrors(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestOptimizationServicesGetRouteID(t *testing.T) {
+	for _, test := range []struct {
+		name, response, wantID, wantError string
+	}{
+		{"first route", `{"routes":[{"route_id":"first"},{"route_id":"second"}]}`, "first", ""},
+		{"empty routes", `{"routes":[]}`, "", "Could not find requested route"},
+		{"null routes", `{"routes":null}`, "", "Could not find requested route"},
+		{"missing routes", `{}`, "", "Could not find requested route"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			service, fixture := newOptimizationFixture(http.MethodGet, "/api.v4/optimization_problem.php",
+				url.Values{"optimization_problem_id": []string{"demo"}, "wait_for_final_state": []string{"1"}},
+				"", test.response)
+			routeID, err := service.GetRouteID("demo")
+			if fixture.calls != 1 || routeID != test.wantID {
+				t.Fatalf("calls = %d, route ID = %q, error = %v", fixture.calls, routeID, err)
+			}
+			if test.wantError == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else if err == nil || err.Error() != test.wantError {
+				t.Fatalf("expected error %q, got %v", test.wantError, err)
+			}
+		})
 	}
 }
 
