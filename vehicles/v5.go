@@ -15,7 +15,7 @@ const v5VehiclesEndpoint = "/api/v5.0/vehicles"
 // HTTPError retains an unexpected v5 vehicle response for caller inspection.
 type HTTPError struct {
 	StatusCode int
-	Body []byte
+	Body       []byte
 }
 
 func (err *HTTPError) Error() string { return fmt.Sprintf("vehicles: HTTP status %d", err.StatusCode) }
@@ -46,7 +46,9 @@ func (s *V5Service) List(query *V5VehicleQuery) ([]V5Vehicle, error) {
 	if query != nil {
 		input = query
 	}
-	var response struct { Results []V5Vehicle `json:"results"` }
+	var response struct {
+		Results []V5Vehicle `json:"results"`
+	}
 	if err := s.vehicleRequest(http.MethodGet, v5VehiclesEndpoint, input, &response); err != nil {
 		return nil, err
 	}
@@ -56,17 +58,25 @@ func (s *V5Service) List(query *V5VehicleQuery) ([]V5Vehicle, error) {
 // Get retrieves a v5 vehicle by its string identifier.
 func (s *V5Service) Get(id string) (*V5Vehicle, error) {
 	endpoint, err := v5VehiclePath(id)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	response := &V5Vehicle{}
-	if err := s.vehicleRequest(http.MethodGet, endpoint, nil, response); err != nil { return nil, err }
+	if err := s.vehicleRequest(http.MethodGet, endpoint, nil, response); err != nil {
+		return nil, err
+	}
 	return response, nil
 }
 
 // Create creates a v5 vehicle using the supplied fields.
 func (s *V5Service) Create(vehicle *V5Vehicle) (*V5Vehicle, error) {
-	if vehicle == nil { return nil, errors.New("vehicles: vehicle is required") }
+	if vehicle == nil {
+		return nil, errors.New("vehicles: vehicle is required")
+	}
 	response := &V5Vehicle{}
-	if err := s.vehicleRequest(http.MethodPost, v5VehiclesEndpoint, vehicle, response); err != nil { return nil, err }
+	if err := s.vehicleRequest(http.MethodPost, v5VehiclesEndpoint, vehicle, response); err != nil {
+		return nil, err
+	}
 	return response, nil
 }
 
@@ -74,18 +84,28 @@ func (s *V5Service) Create(vehicle *V5Vehicle) (*V5Vehicle, error) {
 // explicit empty, false, and zero values.
 func (s *V5Service) Update(id string, vehicle *V5Vehicle) (*V5Vehicle, error) {
 	endpoint, err := v5VehiclePath(id)
-	if err != nil { return nil, err }
-	if vehicle == nil { return nil, errors.New("vehicles: vehicle is required") }
+	if err != nil {
+		return nil, err
+	}
+	if vehicle == nil {
+		return nil, errors.New("vehicles: vehicle is required")
+	}
 	response := &V5Vehicle{}
-	if err := s.vehicleRequest(http.MethodPatch, endpoint, vehicle, response); err != nil { return nil, err }
+	if err := s.vehicleRequest(http.MethodPatch, endpoint, vehicle, response); err != nil {
+		return nil, err
+	}
 	return response, nil
 }
 
 // Delete removes a v5 vehicle and returns the documented vehicle response.
 func (s *V5Service) Delete(id string) (*V5Vehicle, error) {
 	endpoint, err := v5VehiclePath(id)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	response := &V5Vehicle{}
-	if err := s.vehicleRequest(http.MethodDelete, endpoint, &struct{}{}, response); err != nil { return nil, err }
+	if err := s.vehicleRequest(http.MethodDelete, endpoint, &struct{}{}, response); err != nil {
+		return nil, err
+	}
 	return response, nil
 }
