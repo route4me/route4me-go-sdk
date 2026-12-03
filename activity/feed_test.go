@@ -18,11 +18,11 @@ import (
 
 type feedFixture struct {
 	path, response string
-	query url.Values
-	status int
-	err error
-	body io.ReadCloser
-	calls int
+	query          url.Values
+	status         int
+	err            error
+	body           io.ReadCloser
+	calls          int
 }
 
 // This strict in-memory transport never delegates to a network transport.
@@ -65,9 +65,9 @@ func newFeedFixture(query url.Values, response string) (*activity.Service, *feed
 func TestActivityFeedQuery(t *testing.T) {
 	zero, limit, offset := uint(0), uint(2), uint(3)
 	for _, tc := range []struct {
-		name string
+		name  string
 		query *activity.FeedQuery
-		want url.Values
+		want  url.Values
 	}{
 		{"nil", nil, nil},
 		{"defaults", &activity.FeedQuery{}, nil},
@@ -79,7 +79,9 @@ func TestActivityFeedQuery(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			before, err := json.Marshal(tc.query)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			service, fixture := newFeedFixture(tc.want, `{"results":[],"total":0}`)
 			client := service.Client.Client
 			page, err := service.GetFeed(tc.query)
@@ -120,18 +122,24 @@ func TestActivityFeedResponse(t *testing.T) {
 	}
 }
 
-type feedBody struct { io.Reader; closed bool }
+type feedBody struct {
+	io.Reader
+	closed bool
+}
+
 func (body *feedBody) Close() error { body.closed = true; return nil }
+
 type feedReadError struct{}
+
 func (feedReadError) Read([]byte) (int, error) { return 0, io.ErrUnexpectedEOF }
 
 func TestActivityFeedErrors(t *testing.T) {
 	failure := errors.New("synthetic feed transport failure")
 	for _, tc := range []struct {
 		name, response string
-		status int
-		want error
-		message string
+		status         int
+		want           error
+		message        string
 	}{
 		{"transport", "", 0, failure, ""},
 		{"read", "partial", 200, io.ErrUnexpectedEOF, ""},
@@ -150,13 +158,19 @@ func TestActivityFeedErrors(t *testing.T) {
 			fixture.status = tc.status
 			body := &feedBody{Reader: strings.NewReader(tc.response)}
 			fixture.body = body
-			if tc.name == "transport" { fixture.err = failure }
-			if tc.name == "read" { body.Reader = io.MultiReader(body.Reader, feedReadError{}) }
+			if tc.name == "transport" {
+				fixture.err = failure
+			}
+			if tc.name == "read" {
+				body.Reader = io.MultiReader(body.Reader, feedReadError{})
+			}
 			page, err := service.GetFeed(nil)
 			if page != nil || err == nil || fixture.calls != 1 || (tc.want != nil && !errors.Is(err, tc.want)) || (tc.message != "" && err.Error() != tc.message) {
 				t.Fatalf("unexpected feed failure: %v", err)
 			}
-			if tc.name != "transport" && !body.closed { t.Fatal("feed response body was not closed") }
+			if tc.name != "transport" && !body.closed {
+				t.Fatal("feed response body was not closed")
+			}
 		})
 	}
 }
@@ -174,23 +188,38 @@ func ExampleService_GetFeed() {
 	// The transport is synthetic; no provider requests are made.
 	service, _ := newFeedFixture(nil, `{"results":[{"activity_id":"event-1","activity_type":"user_message"}],"total":1}`)
 	page, err := service.GetFeed(nil)
-	if err != nil { fmt.Println(err); return }
-	for _, item := range page.Results { fmt.Println(item.ID, item.Type) }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for _, item := range page.Results {
+		fmt.Println(item.ID, item.Type)
+	}
 	// Output: event-1 user_message
 }
 
 func ExampleService_GetFeed_byType() {
 	service, _ := newFeedFixture(url.Values{"activity_type": {"insert-destination"}}, `{"results":[{"activity_id":"event-2","activity_type":"insert-destination"}],"total":1}`)
 	page, err := service.GetFeed(&activity.FeedQuery{Type: activity.InsertDestination})
-	if err != nil { fmt.Println(err); return }
-	for _, item := range page.Results { fmt.Println(item.ID, item.Type) }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for _, item := range page.Results {
+		fmt.Println(item.ID, item.Type)
+	}
 	// Output: event-2 insert-destination
 }
 
 func ExampleService_GetFeed_byRoute() {
 	service, _ := newFeedFixture(url.Values{"route_id": {"route-1"}, "activity_type": {"delete-destination"}}, `{"results":[{"activity_id":"event-3","activity_type":"delete-destination","route_id":"route-1","route_destination_id":"17"}],"total":1}`)
 	page, err := service.GetFeed(&activity.FeedQuery{RouteID: "route-1", Type: activity.DeleteDestination})
-	if err != nil { fmt.Println(err); return }
-	for _, item := range page.Results { fmt.Println(item.RouteID, item.Type, item.RouteDestinationID) }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for _, item := range page.Results {
+		fmt.Println(item.RouteID, item.Type, item.RouteDestinationID)
+	}
 	// Output: route-1 delete-destination 17
 }
