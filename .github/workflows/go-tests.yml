@@ -38,6 +38,6 @@ jobs:
           go test -count=1 -short -run '^(TestScheduleCalendar.*|ExampleService_GetScheduleCalendar.*|TestHybridDepotChanges|ExampleService_AddDepotsToHybridOptimization)$' -v ./routing
           go test -count=1 -short -run '^(TestAddressBookGroups.*|ExampleService_(Add|Get|Update|Delete|Delete_searchedContacts|AddGroup|GetGroup|GetGroups|UpdateGroup|DeleteGroup))$' -v ./addressbook
           go test -count=1 -short -run '^(ExampleService_Get|ExampleService_Log_customActivity|ExampleService_Log_specificMessage)$' -v ./activity
-          go test -count=1 -short -run '^(ExampleService_(TrackAssets|GetUserLocations|SearchUserLocations|GetDeviceLocationHistory.*)|TestUserLocationResponses|TestHistorySpeedRepresentations)$' -v ./tracking
+          go test -count=1 -short -run '^(ExampleService_(TrackAssets|GetUserLocations|SearchUserLocations|GetDeviceLocationHistory.*)|ExampleV5Service_ExportMemberHistory|TestHistoryExport.*|TestUserLocationResponses|TestHistorySpeedRepresentations)$' -v ./tracking
           go test -count=1 -short -run '^(ExampleService_GetVehicles|ExampleV5Service_GetLocations|TestV5VehicleLocations)$' -v ./vehicles
           go test -count=1 -short -run '^(TestUpdateAvoidanceZoneNil|ExampleService_(AddTerritory|GetTerritory|GetTerritories|UpdateTerritory|DeleteTerritory|AddAvoidanceZone|GetAvoidanceZone|GetAvoidanceZones|UpdateAvoidanceZone|DeleteAvoidanceZone))$' -v ./territories
