@@ -7,7 +7,7 @@ import (
 
 func UnmarshalJSON(bytes []byte) (bool, error) {
 	str := string(bytes)
-	if strings.HasPrefix(str, `"`) && strings.HasSuffix(str, `"`) {
+	if len(str) >= 2 && strings.HasPrefix(str, `"`) && strings.HasSuffix(str, `"`) {
 		str = str[1 : len(str)-1]
 	}
 	if strings.ToLower(str) == "true" || str == "1" {
