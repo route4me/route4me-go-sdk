@@ -161,7 +161,11 @@ func (s *ConnectionService) do(method, endpoint string, query, form url.Values, 
 	if form != nil {
 		request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
-	response, err := s.Client.Client.Do(request)
+	return doConnectionRequest(s.Client.Client, request, out)
+}
+
+func doConnectionRequest(client *http.Client, request *http.Request, out interface{}) error {
+	response, err := client.Do(request)
 	if err != nil {
 		return &connectionRequestError{cause: err}
 	}
