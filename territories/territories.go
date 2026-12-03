@@ -1,6 +1,7 @@
 package territories
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -33,8 +34,15 @@ func (s *Service) AddAvoidanceZone(data *AvoidanceZone) (*AvoidanceZone, error) 
 }
 
 func (s *Service) UpdateAvoidanceZone(data *AvoidanceZone) (*AvoidanceZone, error) {
+	if data == nil {
+		return nil, errors.New("territories: avoidance zone is required")
+	}
+	request := &struct {
+		*AvoidanceZone
+		QueryID string `http:"territory_id" json:"-"`
+	}{AvoidanceZone: data, QueryID: data.ID}
 	resp := &AvoidanceZone{}
-	return resp, s.Client.Do(http.MethodPut, avoidanceEndpoint, data, resp)
+	return resp, s.Client.Do(http.MethodPut, avoidanceEndpoint, request, resp)
 }
 
 func (s *Service) DeleteAvoidanceZone(data *Query) error {
