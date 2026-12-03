@@ -24,6 +24,7 @@ type HybridDepotParameters struct {
 }
 
 // AddDepotsToHybridOptimization sends depot changes and returns the API status.
+// The documented API host for this operation is https://api.route4me.com.
 func (s *Service) AddDepotsToHybridOptimization(params *HybridDepotParameters) (bool, error) {
 	if params == nil || params.ProblemID == "" || params.NewDepots == nil {
 		return false, errors.New("routing: optimization problem ID and new depot list are required")

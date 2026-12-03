@@ -9,6 +9,8 @@ import (
 )
 
 func ExampleService_AddDepotsToHybridOptimization() {
+	// For an account, set Service.Client to route4me.NewClientWithOptions(apiKey,
+	// route4me.DefaultTimeout, "https://api.route4me.com").
 	service, _ := newOptimizationFixture(http.MethodPost, "/api/change_hybrid_optimization_depot.php", nil,
 		`{"optimization_problem_id":"demo","delete_old_depots":false,"new_depots":[{"address":"Depot A","lat":0,"lng":36.8},{"address":"Depot B","lat":51.5,"lng":0}]}`,
 		`{"status":true}`)
