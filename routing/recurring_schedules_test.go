@@ -32,8 +32,12 @@ func TestRecurringRoutesDefinitions(t *testing.T) {
 		call                     func(*routing.RecurringRoutesService) ([]routing.RecurringSchedule, error)
 	}{
 		{"list", http.MethodGet, definitionsPath, "", (*routing.RecurringRoutesService).ListSchedules},
-		{"get", http.MethodGet, definitionsPath + "/a%2Fb%3F", "", func(s *routing.RecurringRoutesService) ([]routing.RecurringSchedule, error) { return s.GetSchedule("a/b?") }},
-		{"create", http.MethodPost, definitionsPath, `{"schedule_uid":"inside",` + changes, func(s *routing.RecurringRoutesService) ([]routing.RecurringSchedule, error) { return s.CreateSchedule(definition) }},
+		{"get", http.MethodGet, definitionsPath + "/a%2Fb%3F", "", func(s *routing.RecurringRoutesService) ([]routing.RecurringSchedule, error) {
+			return s.GetSchedule("a/b?")
+		}},
+		{"create", http.MethodPost, definitionsPath, `{"schedule_uid":"inside",` + changes, func(s *routing.RecurringRoutesService) ([]routing.RecurringSchedule, error) {
+			return s.CreateSchedule(definition)
+		}},
 		{"update", http.MethodPut, definitionsPath + "/a%2Fb%3F", "{" + changes, func(s *routing.RecurringRoutesService) ([]routing.RecurringSchedule, error) {
 			return s.UpdateSchedule("a/b?", definition)
 		}},
