@@ -1,9 +1,11 @@
 package geocoding
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -24,10 +26,49 @@ type geocodeRequest struct {
 	Addresses string `http:"addresses" json:"-"`
 }
 
+// The geocoder returns confidence labels for matches and numeric confidence
+// for some unsuccessful results. Preserve the original number text.
+type confidenceText string
+
+func (value *confidenceText) UnmarshalJSON(data []byte) error {
+	if len(data) > 0 && (data[0] == '-' || (data[0] >= '0' && data[0] <= '9')) {
+		*value = confidenceText(data)
+		return nil
+	}
+	return json.Unmarshal(data, (*string)(value))
+}
+
+type geocodingResults []Geocoding
+
+func (points *geocodingResults) UnmarshalJSON(data []byte) error {
+	// Keep ordinary labels, nulls and partial results on the standard decoding path.
+	err := json.Unmarshal(data, (*[]Geocoding)(points))
+	field, ok := err.(*json.UnmarshalTypeError)
+	if !ok || field.Value != "number" || (field.Field != "confidence" && !strings.HasSuffix(field.Field, ".confidence")) {
+		return err
+	}
+
+	// Decode the mixed representation only when a numeric confidence was found.
+	// Decoding the whole row also checks for independent errors in other fields.
+	var rows []struct {
+		Geocoding
+		Confidence confidenceText `json:"confidence"`
+	}
+	err = json.Unmarshal(data, &rows)
+	for i := range rows {
+		(*points)[i].Confidence = string(rows[i].Confidence)
+	}
+	return err
+}
+
+func (s *Service) geocode(addresses string) ([]Geocoding, error) {
+	points := geocodingResults{}
+	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: addresses}, &points)
+	return points, err
+}
+
 func (s *Service) ForwardAddress(address string) ([]Geocoding, error) {
-	geo := []Geocoding{}
-	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: address}, &geo)
-	return geo, err
+	return s.geocode(address)
 }
 
 type forwardBulkRequest struct {
@@ -44,9 +85,7 @@ func (s *Service) ForwardBulk(addresses []Row) (*BulkResponse, error) {
 }
 
 func (s *Service) ReverseAddress(latitude float64, longitude float64) ([]Geocoding, error) {
-	geo := []Geocoding{}
-	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: fmt.Sprintf("%f,%f", latitude, longitude)}, &geo)
-	return geo, err
+	return s.geocode(fmt.Sprintf("%f,%f", latitude, longitude))
 }
 
 type RapidService struct {
