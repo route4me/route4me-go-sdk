@@ -215,8 +215,14 @@ func TestConfigurationErrors(t *testing.T) {
 		name string
 		call func(*users.Service) error
 	}{
-		{"Add", func(service *users.Service) error { _, err := service.AddConfigEntry("example_theme", "light"); return err }},
-		{"Update", func(service *users.Service) error { _, err := service.UpdateConfigEntry("example_theme", "dark"); return err }},
+		{"Add", func(service *users.Service) error {
+			_, err := service.AddConfigEntry("example_theme", "light")
+			return err
+		}},
+		{"Update", func(service *users.Service) error {
+			_, err := service.UpdateConfigEntry("example_theme", "dark")
+			return err
+		}},
 		{"Delete", func(service *users.Service) error { _, err := service.DeleteConfigEntry("example_theme"); return err }},
 		{"Get", func(service *users.Service) error { _, err := service.GetConfigEntry("example_theme"); return err }},
 		{"List", func(service *users.Service) error { _, err := service.GetConfigValues(); return err }},
