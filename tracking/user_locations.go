@@ -62,14 +62,20 @@ func (locations *userLocations) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &records); err != nil {
 		return err
 	}
-	keys := make([]string, 0, len(records))
-	for key := range records {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	result := make([]UserLocation, 0, len(keys))
-	for _, key := range keys {
-		result = append(result, records[key])
+	result := make([]UserLocation, 0, len(records))
+	if len(records) <= 1 {
+		for _, record := range records {
+			result = append(result, record)
+		}
+	} else {
+		keys := make([]string, 0, len(records))
+		for key := range records {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			result = append(result, records[key])
+		}
 	}
 	*locations = result
 	return nil
