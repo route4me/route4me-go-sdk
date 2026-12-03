@@ -63,13 +63,17 @@ func (c *Client) constructBody(data interface{}, body *bytes.Buffer) (string, er
 }
 
 func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (response []byte, err error) {
-	response, _, err = c.DoNoDecodeWithStatus(method, endpoint, data)
+	response, status, err := c.DoNoDecodeWithStatus(method, endpoint, data)
+	if status != 0 && status != http.StatusOK {
+		return response, InvalidStatusCode
+	}
 	return response, err
 }
 
 // DoNoDecodeWithStatus sends a request and returns the raw body and HTTP status.
-// A non-200 response returns InvalidStatusCode and the received body, even when
-// the body is not JSON. The status is zero when no response was received.
+// A complete non-200 response returns InvalidStatusCode and the received body,
+// even when the body is not JSON. A body read failure returns the partial bytes
+// and the read error. The status is zero when no response was received.
 func (c *Client) DoNoDecodeWithStatus(method string, endpoint string, data interface{}) (response []byte, status int, err error) {
 	var requestBody bytes.Buffer
 	var contentType string
@@ -118,7 +122,7 @@ func (c *Client) DoNoDecodeWithStatus(method string, endpoint string, data inter
 	}
 	defer resp.Body.Close()
 	response, err = ioutil.ReadAll(resp.Body)
-	if resp.StatusCode != http.StatusOK {
+	if err == nil && resp.StatusCode != http.StatusOK {
 		return response, resp.StatusCode, InvalidStatusCode
 	}
 	return response, resp.StatusCode, err

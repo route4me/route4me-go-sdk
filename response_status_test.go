@@ -2,6 +2,7 @@ package route4me
 
 import (
 	"errors"
+	"io"
 	"io/ioutil"
 	"net/http"
 	"strings"
@@ -52,5 +53,31 @@ func TestDoNoDecodeWithStatusTransportFailure(t *testing.T) {
 	body, status, err := client.DoNoDecodeWithStatus(http.MethodGet, "/", nil)
 	if !errors.Is(err, offlineErr) || status != 0 || body != nil {
 		t.Fatalf("response = (%q, %d, %v)", body, status, err)
+	}
+}
+
+type brokenResponseBody struct{}
+
+func (brokenResponseBody) Read([]byte) (int, error) { return 0, io.ErrUnexpectedEOF }
+
+func TestPartialResponseBody(t *testing.T) {
+	for _, code := range []int{http.StatusOK, http.StatusCreated, http.StatusBadGateway} {
+		client := NewClientWithOptions("example-key", DefaultTimeout, "https://example.invalid")
+		client.Client.Transport = responseStatusTransport(func(*http.Request) (*http.Response, error) {
+			body := io.MultiReader(strings.NewReader("partial"), brokenResponseBody{})
+			return &http.Response{StatusCode: code, Body: ioutil.NopCloser(body)}, nil
+		})
+		body, status, err := client.DoNoDecodeWithStatus(http.MethodGet, "/", nil)
+		if string(body) != "partial" || status != code || err != io.ErrUnexpectedEOF {
+			t.Fatalf("partial response = (%q, %d, %v)", body, status, err)
+		}
+		body, err = client.DoNoDecode(http.MethodGet, "/", nil)
+		want := InvalidStatusCode
+		if code == http.StatusOK {
+			want = io.ErrUnexpectedEOF
+		}
+		if string(body) != "partial" || err != want {
+			t.Fatalf("legacy response = (%q, %v); want partial body and %v", body, err, want)
+		}
 	}
 }
