@@ -60,7 +60,9 @@ func TestGeocodingSingleJSONFormat(t *testing.T) {
 		addresses string
 		call      func(*Service) ([]Geocoding, error)
 	}{
-		{"forward escaping", "North + South & West?\nSecond address", func(s *Service) ([]Geocoding, error) { return s.ForwardAddress("North + South & West?\nSecond address") }},
+		{"forward escaping", "North + South & West?\nSecond address", func(s *Service) ([]Geocoding, error) {
+			return s.ForwardAddress("North + South & West?\nSecond address")
+		}},
 		{"empty forward", "", func(s *Service) ([]Geocoding, error) { return s.ForwardAddress("") }},
 		{"reverse precision", "38.123457,-121.987654", func(s *Service) ([]Geocoding, error) { return s.ReverseAddress(38.123456789, -121.987654321) }},
 		{"reverse zero", "0.000000,0.000000", func(s *Service) ([]Geocoding, error) { return s.ReverseAddress(0, 0) }},
@@ -111,7 +113,9 @@ func TestRapidOfflineVerifiedPaths(t *testing.T) {
 		{"zero pagination", "/street_data/0/0/", func(s *RapidService) ([]Address, error) { return s.GetLimitedAddresses(0, 0) }},
 		{"limited zipcode", "/street_data/zipcode/00601/5/2/", func(s *RapidService) ([]Address, error) { return s.GetLimitedAddressesByZipcode("00601", 2, 5) }},
 		{"house", "/street_data/service/00601/17/", func(s *RapidService) ([]Address, error) { return s.GetAddressesByZipcodeAndHousenumber("00601", 17) }},
-		{"limited house", "/street_data/service/00601/17/5/2/", func(s *RapidService) ([]Address, error) { return s.GetLimitedAddressesByZipcodeAndHousenumber("00601", 17, 2, 5) }},
+		{"limited house", "/street_data/service/00601/17/5/2/", func(s *RapidService) ([]Address, error) {
+			return s.GetLimitedAddressesByZipcodeAndHousenumber("00601", 17, 2, 5)
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service := &RapidService{client: offlineGeocodingClient(t, http.MethodGet, tc.path, nil, "", `[{"zipcode":"00601","street_name":"EXAMPLE STREET"}]`)}
@@ -132,10 +136,19 @@ func TestGeocodingOfflineErrors(t *testing.T) {
 		name string
 		call func(*route4me.Client) error
 	}{
-		{"forward", func(client *route4me.Client) error { _, err := (&Service{Client: client}).ForwardAddress("example"); return err }},
-		{"reverse", func(client *route4me.Client) error { _, err := (&Service{Client: client}).ReverseAddress(0, 0); return err }},
+		{"forward", func(client *route4me.Client) error {
+			_, err := (&Service{Client: client}).ForwardAddress("example")
+			return err
+		}},
+		{"reverse", func(client *route4me.Client) error {
+			_, err := (&Service{Client: client}).ReverseAddress(0, 0)
+			return err
+		}},
 		{"legacy bulk", func(client *route4me.Client) error { _, err := (&Service{Client: client}).ForwardBulk(nil); return err }},
-		{"rapid", func(client *route4me.Client) error { _, err := (&RapidService{client: client}).GetAddresses(); return err }},
+		{"rapid", func(client *route4me.Client) error {
+			_, err := (&RapidService{client: client}).GetAddresses()
+			return err
+		}},
 	} {
 		t.Run(operation.name, func(t *testing.T) {
 			failure := errors.New("synthetic transport failure")
