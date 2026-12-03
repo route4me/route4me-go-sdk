@@ -62,7 +62,7 @@ func TestRequestBodyMultipart(t *testing.T) {
 }
 
 func TestRequestWithoutBody(t *testing.T) {
-	for _, method := range []string{http.MethodGet, http.MethodOptions} {
+	for _, method := range []string{http.MethodGet, http.MethodOptions, http.MethodDelete} {
 		sendBodyRequest(t, method, nil, func(r *http.Request) {
 			if r.Body != http.NoBody || r.ContentLength != 0 || r.Header.Get("Content-Type") != "" {
 				t.Errorf("%s unexpectedly has a body or content type", method)
@@ -85,6 +85,23 @@ func TestRequestWithoutBody(t *testing.T) {
 			body, err := ioutil.ReadAll(written.Body)
 			if err != nil || len(body) != 0 {
 				t.Errorf("%s wire body = %q, err = %v", method, body, err)
+			}
+		})
+	}
+}
+
+func TestNilWritePayload(t *testing.T) {
+	for _, method := range []string{http.MethodPost, http.MethodPut, http.MethodPatch} {
+		sendBodyRequest(t, method, nil, func(r *http.Request) {
+			if r.Body != http.NoBody || r.ContentLength != 0 || r.Header.Get("Content-Type") != "" {
+				t.Fatalf("%s nil input produced a request body", method)
+			}
+		})
+		sendBodyRequest(t, method, &struct{}{}, func(r *http.Request) {
+			defer r.Body.Close()
+			data, err := ioutil.ReadAll(r.Body)
+			if err != nil || string(data) != "{}\n" || r.Header.Get("Content-Type") != "application/json" {
+				t.Fatalf("%s empty struct = %q, err = %v", method, data, err)
 			}
 		})
 	}

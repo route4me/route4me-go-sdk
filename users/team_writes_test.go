@@ -23,6 +23,7 @@ type teamWriteFixture struct {
 	transportErr                 error
 	responseBody                 io.ReadCloser
 	calls                        int
+	query                        url.Values
 }
 
 func teamWriteJSON(reader io.Reader) (interface{}, error) {
@@ -45,9 +46,13 @@ func (fixture *teamWriteFixture) RoundTrip(request *http.Request) (*http.Respons
 	if request.Body != nil {
 		defer request.Body.Close()
 	}
+	wantQuery := url.Values{"api_key": {"example-key"}, "format": {"json"}}
+	for key, values := range fixture.query {
+		wantQuery[key] = values
+	}
 	if fixture.calls != 1 || request.Method != fixture.method || request.URL.Scheme != "https" || request.URL.Host != "example.invalid" ||
 		request.URL.EscapedPath() != fixture.path || request.Header.Get("Content-Type") != "application/json" ||
-		!reflect.DeepEqual(request.URL.Query(), url.Values{"api_key": {"example-key"}, "format": {"json"}}) || request.Body == nil {
+		!reflect.DeepEqual(request.URL.Query(), wantQuery) || request.Body == nil {
 		return nil, errors.New("unexpected team write request")
 	}
 	body, err := io.ReadAll(request.Body)
