@@ -1,9 +1,12 @@
 package tracking_test
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -62,6 +65,7 @@ func ExampleService_SearchUserLocations() {
 }
 
 func TestUserLocationResponses(t *testing.T) {
+	t.Run("keyed records", testKeyedUserLocationResponses)
 	for _, tc := range []struct {
 		name   string
 		status int
@@ -82,5 +86,52 @@ func TestUserLocationResponses(t *testing.T) {
 				t.Fatalf("GetUserLocations() = %v, %v", results, err)
 			}
 		})
+	}
+}
+
+func testKeyedUserLocationResponses(t *testing.T) {
+	const id = "9007199254740993"
+	full := tracking.UserLocation{
+		Member: tracking.LocationMember{ID: id, FirstName: "North", LastName: "West", Email: "member@example.invalid"},
+		Tracking: tracking.UserPositions{{
+			RouteID: "route-1", DeviceID: "device-1", Latitude: 12.5, Longitude: -6.25, ActivityTimestamp: id,
+		}},
+		FromCache: true,
+	}
+	for _, tc := range []struct {
+		name string
+		body string
+		want []tracking.UserLocation
+	}{
+		{"null", "null", nil},
+		{"empty object", "{}", []tracking.UserLocation{}},
+		{"empty array", "[]", []tracking.UserLocation{}},
+		{"one record", `{"key":{"member_data":{"member_id":9007199254740993,"member_first_name":"North","member_last_name":"West","member_email":"member@example.invalid"},"tracking":{"route_id":"route-1","device_id":"device-1","position_lat":12.5,"position_lng":-6.25,"activity_timestamp":"9007199254740993"},"from_cache":true}}`, []tracking.UserLocation{full}},
+		{"empty tracking", `{"key":{"tracking":[]}}`, []tracking.UserLocation{{Tracking: tracking.UserPositions{}}}},
+		{"duplicate key", `{"key":{"from_cache":true},"key":{"tracking":null}}`, []tracking.UserLocation{{}}},
+		{"lexical order", `{"2":{"member_data":{"member_id":2}},"10":{"member_data":{"member_id":"10"}}}`, []tracking.UserLocation{{Member: tracking.LocationMember{ID: "10"}}, {Member: tracking.LocationMember{ID: "2"}}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			service, closeServer := userLocationFixture("A & B", http.StatusOK, tc.body)
+			defer closeServer()
+			locations, err := service.SearchUserLocations("A & B")
+			if err != nil || !reflect.DeepEqual(locations, tc.want) {
+				t.Fatalf("locations = %+v, err = %v, want %+v", locations, err, tc.want)
+			}
+			if tc.name == "one record" {
+				locations[0].Tracking[0].DeviceID = "changed"
+				again, err := service.SearchUserLocations("A & B")
+				if err != nil || !reflect.DeepEqual(again, tc.want) {
+					t.Fatalf("second lookup = %+v, err = %v", again, err)
+				}
+			}
+		})
+	}
+	service, closeServer := userLocationFixture("", http.StatusOK, `{"key":{"from_cache":[]}}`)
+	defer closeServer()
+	locations, err := service.GetUserLocations()
+	var typeErr *json.UnmarshalTypeError
+	if locations != nil || !errors.As(err, &typeErr) {
+		t.Fatalf("invalid keyed record = %+v, err = %v", locations, err)
 	}
 }
