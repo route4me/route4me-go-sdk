@@ -9,6 +9,9 @@ import (
 
 // StructToURLValues converts the tagged fields of a struct pointer to URL values.
 // Zero values are omitted, and nonzero time.Time fields use Unix seconds.
+// To explicitly include a zero value, use a non-nil pointer to a bool, integer,
+// unsigned integer, float, or string field. Nil pointers are omitted. Pointers
+// use the same formatting as scalar fields, including 1 and 0 for booleans.
 //
 // Based on https://gist.github.com/tonyhb/5819315#file-main-go-L32.
 //
@@ -25,6 +28,15 @@ func StructToURLValues(tag string, i interface{}) url.Values {
 		tag := typ.Field(i).Tag.Get(tag)
 		if tag == "" {
 			continue
+		}
+		if f.Kind() == reflect.Ptr {
+			switch f.Elem().Kind() {
+			case reflect.Bool, reflect.String,
+				reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+				reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+				reflect.Float32, reflect.Float64:
+				f = f.Elem()
+			}
 		}
 		// Convert each type into a string for the url.Values string map
 		var v string
