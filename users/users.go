@@ -21,6 +21,7 @@ type Service struct {
 	Client *route4me.Client
 }
 
+// GetUserByID retrieves one member through the v4 user endpoint.
 func (s *Service) GetUserByID(id int64) (*Member, error) {
 	mem := &Member{}
 	return mem, s.Client.Do(http.MethodGet, endpoint, &struct {
@@ -33,6 +34,7 @@ type usersResponse struct {
 	Total   int       `json:"total"`
 }
 
+// GetSubusers retrieves the results list from the v4 user endpoint.
 func (s *Service) GetSubusers() ([]*Member, error) {
 	resp := &usersResponse{}
 	err := s.Client.Do(http.MethodGet, endpoint, nil, resp)
@@ -82,18 +84,17 @@ func (s *Service) Authenticate(email string, password string) (*Session, error) 
 type validateRequest struct {
 	SessionGUID string `http:"session_guid"`
 	MemberID    int64  `http:"member_id"`
-	Format      string `http:"format"`
 }
 
 type validateResponse struct {
 	Authenticated bool `json:"authenticated"`
 }
 
+// ValidateSession reports the authenticated flag from the session validation endpoint.
 func (s *Service) ValidateSession(guid string, memberID int64) (bool, error) {
 	req := &validateRequest{
 		SessionGUID: guid,
 		MemberID:    memberID,
-		Format:      "json",
 	}
 	resp := &validateResponse{}
 	err := s.Client.Do(http.MethodGet, validateEndpoint, req, resp)
