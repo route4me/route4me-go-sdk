@@ -1,6 +1,8 @@
 package route4me
 
 import (
+	"bufio"
+	"bytes"
 	"io/ioutil"
 	"net/http"
 	"strings"
@@ -64,6 +66,25 @@ func TestRequestWithoutBody(t *testing.T) {
 		sendBodyRequest(t, method, nil, func(r *http.Request) {
 			if r.Body != http.NoBody || r.ContentLength != 0 || r.Header.Get("Content-Type") != "" {
 				t.Errorf("%s unexpectedly has a body or content type", method)
+			}
+			var wire bytes.Buffer
+			if err := r.Write(&wire); err != nil {
+				t.Fatal(err)
+			}
+			written, err := http.ReadRequest(bufio.NewReader(&wire))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer written.Body.Close()
+			if _, present := written.Header["Content-Length"]; present {
+				t.Errorf("%s unexpectedly sends Content-Length", method)
+			}
+			if len(written.TransferEncoding) != 0 {
+				t.Errorf("%s unexpectedly sends Transfer-Encoding: %v", method, written.TransferEncoding)
+			}
+			body, err := ioutil.ReadAll(written.Body)
+			if err != nil || len(body) != 0 {
+				t.Errorf("%s wire body = %q, err = %v", method, body, err)
 			}
 		})
 	}
