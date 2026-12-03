@@ -42,7 +42,7 @@ func serializationJSONFixture(name string, points, labelBytes int) serialization
 	input := &serializationJSON{Points: make([]serializationPoint, points), Empty: []string{}, Zero: &zero}
 	for i := range input.Points {
 		input.Points[i] = serializationPoint{
-			ID: json.Number(strconv.FormatInt(9007199254740993+int64(i), 10)),
+			ID:       json.Number(strconv.FormatInt(9007199254740993+int64(i), 10)),
 			Latitude: 38.123456789, Longitude: -121.987654321,
 			Label: strings.Repeat("x", labelBytes) + "<>&\"\n",
 		}
@@ -252,7 +252,9 @@ func checkSerializationPayload(t testing.TB, fixture serializationFixture, conte
 
 type serializationInspectTransport func(*http.Request) (*http.Response, error)
 
-func (f serializationInspectTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+func (f serializationInspectTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
 
 func checkSerializationRequest(t testing.TB, client *Client, fixture serializationFixture) int64 {
 	t.Helper()
