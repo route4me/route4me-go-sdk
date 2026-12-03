@@ -17,10 +17,10 @@ type V5VehicleSort struct {
 // server defaults; non-nil pointers send their values, including zero. Show
 // accepts active, all, pending, or deleted. SearchQuery searches vehicle aliases.
 type V5VehiclePageQuery struct {
-	Page        *uint           `http:"page"`
-	PerPage     *uint           `http:"per_page"`
-	Show        string          `http:"show"`
-	SearchQuery string          `http:"search_query"`
+	Page        *uint  `http:"page"`
+	PerPage     *uint  `http:"per_page"`
+	Show        string `http:"show"`
+	SearchQuery string `http:"search_query"`
 	OrderBy     []V5VehicleSort
 }
 
