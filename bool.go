@@ -30,8 +30,8 @@ func (b *Bool) UnmarshalJSON(bytes []byte) error {
 	return nil
 }
 
-func (b *Bool) MarshalJSON() ([]byte, error) {
-	if *b == true {
+func (b Bool) MarshalJSON() ([]byte, error) {
+	if b == true {
 		return []byte("true"), nil
 	}
 	return []byte("false"), nil
@@ -48,8 +48,8 @@ func (b *StringBool) UnmarshalJSON(bytes []byte) error {
 	return nil
 }
 
-func (b *StringBool) MarshalJSON() ([]byte, error) {
-	if *b == true {
+func (b StringBool) MarshalJSON() ([]byte, error) {
+	if b == true {
 		return []byte("\"TRUE\""), nil
 	}
 	return []byte("\"FALSE\""), nil

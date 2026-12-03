@@ -28,6 +28,9 @@ func TestIntegrationGet(t *testing.T) {
 	opt, err := oService.GetOptimization(&routing.OptimizationParameters{
 		ProblemID: opts[0].ProblemID,
 	})
+	if err != nil {
+		t.Fatal("Error occurred while retrieving optimization:", err)
+	}
 	if len(opt.Routes) < 1 {
 		t.Skip("Not enough routes to test activity stream")
 	}
@@ -58,6 +61,9 @@ func TestIntegrationLog(t *testing.T) {
 	opt, err := oService.GetOptimization(&routing.OptimizationParameters{
 		ProblemID: opts[0].ProblemID,
 	})
+	if err != nil {
+		t.Fatal("Error occurred while retrieving optimization:", err)
+	}
 	if len(opt.Routes) < 1 {
 		t.Skip("Not enough routes to test activity stream")
 	}
