@@ -11,7 +11,7 @@ import (
 // V5BaseURL is the base URL for the vehicle API v5 service.
 const V5BaseURL = "https://wh.route4me.com/modules"
 
-// V5Service reads vehicle data from the API v5 host.
+// V5Service manages vehicles and reads their locations from the API v5 host.
 type V5Service struct {
 	Client *route4me.Client
 }
