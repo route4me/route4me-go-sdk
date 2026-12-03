@@ -104,8 +104,7 @@ func requestQuery(endpoint *url.URL, data interface{}) url.Values {
 func (c *Client) doNoDecode(method string, endpoint string, data interface{}, copyHeaders bool) (response []byte, status int, headers http.Header, err error) {
 	var requestBody bytes.Buffer
 	var contentType string
-	//We might change this to == for better accuracy
-	if method != http.MethodGet && method != http.MethodOptions {
+	if data != nil && method != http.MethodGet && method != http.MethodOptions {
 		if contentType, err = c.constructBody(data, &requestBody); err != nil {
 			return nil, 0, nil, err
 		}
