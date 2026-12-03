@@ -157,9 +157,9 @@ type CapacityProfileMeta struct {
 
 // CapacityProfileList contains one list response and its pagination metadata.
 type CapacityProfileList struct {
-	Data  []CapacityProfile      `json:"data"`
+	Data  []CapacityProfile     `json:"data"`
 	Links *CapacityProfileLinks `json:"links"`
-	Meta  *CapacityProfileMeta   `json:"meta"`
+	Meta  *CapacityProfileMeta  `json:"meta"`
 }
 
 // UnmarshalJSON applies the same documented resource decoding to list entries

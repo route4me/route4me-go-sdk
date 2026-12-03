@@ -155,7 +155,7 @@ func TestV5CapacityProfileList(t *testing.T) {
 	}
 	service, fixture := capacityProfileResourceFixture(http.MethodGet, "", url.Values{
 		"merge_pages": []string{"false"}, "page": []string{"0"}, "per_page": []string{"0"},
-		"filters": []string{`{"search_query":"van \u0026 \"large\""}`},
+		"filters":        []string{`{"search_query":"van \u0026 \"large\""}`},
 		"order_by[0][0]": []string{"name"}, "order_by[0][1]": []string{"asc"},
 		"order_by[1][0]": []string{"max_weight"}, "order_by[1][1]": []string{"desc"},
 	}, "", `{"data":[{"vehicle_capacity_profile_id":"9223372036854775807","max_volume_units":"cu m"},{"data":{"vehicle_capacity_profile_id":17,"max_weight_unit":"kg","max_weight_units":"lb"}}],"links":{"first":"https://example.invalid/first","last":"https://example.invalid/last","prev":null,"pref":"https://example.invalid/previous","next":"https://example.invalid/next"},"meta":{"current_page":2,"from":3,"last_page":9,"path":"https://example.invalid/profiles","per_page":2,"to":4,"total":18}}`)
