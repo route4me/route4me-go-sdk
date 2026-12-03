@@ -28,6 +28,7 @@ jobs:
           GOSUMDB: 'off'
           GOTOOLCHAIN: local
         run: |
+          go test -count=1 -short -v ./utils
           go test -count=1 -v .
           go test -count=1 -short -run '^TestOrderRouteIDJSON$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
