@@ -102,14 +102,14 @@ func TestV5AreaAvoidanceLists(t *testing.T) {
 		want  url.Values
 	}{
 		{
-			name: "full precision",
+			name:  "full precision",
 			query: &territories.AvoidanceZoneQuery{Latitude: &latitude, Longitude: &longitude, Distance: &distance},
-			want: url.Values{"position_lat": {"38.123456789"}, "position_lng": {"-121.987654321"}, "distance": {"1234.56789"}},
+			want:  url.Values{"position_lat": {"38.123456789"}, "position_lng": {"-121.987654321"}, "distance": {"1234.56789"}},
 		},
 		{
-			name: "explicit zero",
+			name:  "explicit zero",
 			query: &territories.AvoidanceZoneQuery{Latitude: &zero, Longitude: &zero, Distance: &zero},
-			want: url.Values{"position_lat": {"0"}, "position_lng": {"0"}, "distance": {"0"}},
+			want:  url.Values{"position_lat": {"0"}, "position_lng": {"0"}, "distance": {"0"}},
 		},
 		{name: "nil query", want: url.Values{}},
 		{name: "omitted fields", query: &territories.AvoidanceZoneQuery{Distance: &distance}, want: url.Values{"distance": {"1234.56789"}}},
@@ -158,9 +158,9 @@ func TestV5AreaTerritoryLists(t *testing.T) {
 			},
 		},
 		{
-			name: "zero and false",
+			name:  "zero and false",
 			query: &territories.TerritoryQuery{Latitude: &zero, Longitude: &zero, Addresses: &no, Orders: &no, AddressesCount: &no, OrdersCount: &no},
-			want: url.Values{"lat": {"0"}, "lng": {"0"}, "addresses": {"false"}, "orders": {"false"}, "addresses_count": {"false"}, "orders_count": {"false"}},
+			want:  url.Values{"lat": {"0"}, "lng": {"0"}, "addresses": {"false"}, "orders": {"false"}, "addresses_count": {"false"}, "orders_count": {"false"}},
 		},
 		{name: "nil query", want: url.Values{}},
 		{name: "omitted fields", query: &territories.TerritoryQuery{OrdersCount: &yes}, want: url.Values{"orders_count": {"true"}}},
