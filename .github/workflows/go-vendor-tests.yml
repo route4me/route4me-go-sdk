@@ -31,3 +31,4 @@ jobs:
         run: |
           go test -count=1 -short -run '^(TestVendorSearchQuery|TestVendorComparison.*|TestSearchVendorsSendsQueryAndReturnsVendors|TestCompareVendorsRequestJSON|TestConnectionService.*|TestConnectionErrors.*|ExampleTelematicsService_.*|ExampleConnectionService_.*|ExampleConnectionErrorsService_List)$' -v ./telematics
           go test -count=1 -short -run '^(TestServiceConstructors|TestGetAllRequestAndDecoding|TestGetAllEmpty|TestGetAllErrors|ExampleService_GetAll)$' -v ./vendors
+          go test -count=1 -short -run '^(TestSystemAlgos.*|ExampleService_GetAll)$' -v ./algos
