@@ -44,7 +44,7 @@ func TestProfileOperations(t *testing.T) {
 	profile := &Profile{Name: &name, Height: &zero, IsDefault: &disabled}
 	for _, tc := range []struct {
 		name, method, path, body, response string
-		call func(*Service) (*Profile, error)
+		call                               func(*Service) (*Profile, error)
 	}{
 		{"get", http.MethodGet, endpoint + "/17", "", `{"vehicle_profile_id":17}`, func(s *Service) (*Profile, error) { return s.Get(17) }},
 		{"create", http.MethodPost, endpoint, `{"name":"Delivery van","height":0,"is_default":false}`, `{"vehicle_profile_id":"17"}`, func(s *Service) (*Profile, error) { return s.Create(profile) }},
@@ -125,7 +125,7 @@ func TestProfileListForms(t *testing.T) {
 type brokenProfileBody struct{}
 
 func (brokenProfileBody) Read([]byte) (int, error) { return 0, io.ErrUnexpectedEOF }
-func (brokenProfileBody) Close() error            { return nil }
+func (brokenProfileBody) Close() error             { return nil }
 
 func TestProfileFailures(t *testing.T) {
 	for _, status := range []int{http.StatusCreated, http.StatusNoContent, http.StatusNotAcceptable} {
@@ -166,10 +166,20 @@ func TestProfileInputValidation(t *testing.T) {
 		return nil, nil
 	})
 	for _, id := range []int64{0, -1} {
-		if _, err := service.Get(id); err == nil { t.Error("Get accepted an invalid ID") }
-		if _, err := service.Update(id, &Profile{}); err == nil { t.Error("Update accepted an invalid ID") }
-		if _, err := service.Delete(id); err == nil { t.Error("Delete accepted an invalid ID") }
+		if _, err := service.Get(id); err == nil {
+			t.Error("Get accepted an invalid ID")
+		}
+		if _, err := service.Update(id, &Profile{}); err == nil {
+			t.Error("Update accepted an invalid ID")
+		}
+		if _, err := service.Delete(id); err == nil {
+			t.Error("Delete accepted an invalid ID")
+		}
 	}
-	if _, err := service.Create(nil); err == nil { t.Error("Create accepted nil") }
-	if _, err := service.Update(17, nil); err == nil { t.Error("Update accepted nil") }
+	if _, err := service.Create(nil); err == nil {
+		t.Error("Create accepted nil")
+	}
+	if _, err := service.Update(17, nil); err == nil {
+		t.Error("Update accepted nil")
+	}
 }
