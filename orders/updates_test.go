@@ -17,13 +17,13 @@ import (
 )
 
 type updatesFixture struct {
-	host string
-	query url.Values
+	host     string
+	query    url.Values
 	response string
-	status int
-	err error
-	body io.ReadCloser
-	calls int
+	status   int
+	err      error
+	body     io.ReadCloser
+	calls    int
 }
 
 // The fixture validates requests in memory and never delegates to a provider.
@@ -96,9 +96,9 @@ func TestOrderUpdatesConstructors(t *testing.T) {
 func TestOrderUpdatesQuery(t *testing.T) {
 	zero, large, negative := int64(0), int64(9223372036854775807), int64(-1)
 	for _, tc := range []struct {
-		name string
+		name  string
 		query *orders.UpdatesQuery
-		want url.Values
+		want  url.Values
 	}{
 		{"nil", nil, nil},
 		{"empty", &orders.UpdatesQuery{}, nil},
@@ -163,11 +163,11 @@ func (updatesReadError) Read([]byte) (int, error) { return 0, io.ErrUnexpectedEO
 func TestOrderUpdatesErrors(t *testing.T) {
 	failure := errors.New("synthetic updates transport failure")
 	for _, tc := range []struct {
-		name string
-		status int
+		name     string
+		status   int
 		response string
-		want error
-		message string
+		want     error
+		message  string
 	}{
 		{"transport", 0, "", failure, ""},
 		{"read", 200, "partial", io.ErrUnexpectedEOF, ""},
