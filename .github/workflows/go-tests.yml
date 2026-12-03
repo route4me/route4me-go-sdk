@@ -32,5 +32,6 @@ jobs:
           go test -count=1 -short -run '^(TestOrderRouteIDJSON|ExampleService_(Add|Delete|Get|Update|GetAll))$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
           go test -count=1 -short -run '^TestRoutingFormSerialization$' -v ./routing
+          go test -count=1 -short -run '^(ExampleService_Get|ExampleService_Log_customActivity|ExampleService_Log_specificMessage)$' -v ./activity
           go test -count=1 -short -run '^ExampleService_TrackAssets$' -v ./tracking
           go test -count=1 -short -run '^ExampleService_GetVehicles$' -v ./vehicles
