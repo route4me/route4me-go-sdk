@@ -7,7 +7,11 @@ import (
 	"time"
 )
 
-//https://gist.github.com/tonyhb/5819315#file-main-go-L32
+// StructToURLValues converts the tagged fields of a struct pointer to URL values.
+// Zero values are omitted, and nonzero time.Time fields use Unix seconds.
+//
+// Based on https://gist.github.com/tonyhb/5819315#file-main-go-L32.
+//
 // codebeat:disable[ABC]
 func StructToURLValues(tag string, i interface{}) url.Values {
 	values := url.Values{}

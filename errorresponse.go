@@ -1,6 +1,6 @@
 package route4me
 
-//ErrorResponse is an errors data-structure
+// ErrorResponse contains the error messages returned by the API.
 type ErrorResponse struct {
 	Errors []string `json:"errors"`
 }

@@ -1,42 +1,42 @@
 package routing
 
-//AlgorithmType is a type of algorithm used for optimization
+// AlgorithmType selects the algorithm used for optimization.
 type AlgorithmType uint
 
 const (
-	//TSP stands for single depot, single driver route
+	// TSP selects a single-depot, single-driver route.
 	TSP AlgorithmType = iota + 1
-	//VRP stands for single depot, multiple driver, no constraints, no time windows, no capacities
+	// VRP selects multiple drivers at one depot without time windows or capacities.
 	VRP
-	//CVRP_TW_SD stands for single depot, multiple driver, capacitated, time windows
+	// CVRP_TW_SD selects multiple drivers at one depot with capacities and time windows.
 	CVRP_TW_SD
-	//CVRP_TW_MD stands for multiple depot, multiple driver, capacitated, time windows
+	// CVRP_TW_MD selects multiple depots and drivers with capacities and time windows.
 	CVRP_TW_MD
-	//TSP_TW stands for single depot, single driver, time windows
+	// TSP_TW selects one depot and driver with time windows.
 	TSP_TW
-	//TSP_TW_CR stands for single depot, single driver, time windows, continuous optimization (minimal location shifting)
+	// TSP_TW_CR selects one depot and driver with time windows and continuous optimization.
 	TSP_TW_CR
-	//BBCVRP stands for shifts addresses from one route to another over time on a recurring schedule
+	// BBCVRP shifts addresses between routes over time on a recurring schedule.
 	BBCVRP
 )
 
-//Metric defines what system is used for computing
+// Metric selects the method used to compute distances.
 type Metric uint
 
 const (
-	//Euclidean measures point to point distance as a straight line
+	// Euclidean measures distance as a straight line.
 	Euclidean = iota + 1
-	//Manhattan measures point to point distance as taxicab geometry line
+	// Manhattan measures distance using taxicab geometry.
 	Manhattan
-	//Geodesic measures point to point distance approximating curvature of the earth
+	// Geodesic measures distance using an approximation of the earth's curvature.
 	Geodesic
-	//Matrix measures point to point distance by traversing the actual road network
+	// Matrix measures distance along the road network.
 	Matrix
-	//Exact2D measures point to point distance using 2d rectilinear distance
+	// Exact2D measures two-dimensional rectilinear distance.
 	Exact2D
 )
 
-//DeviceType is a type of the device making a request
+// DeviceType identifies the type of device making a request.
 type DeviceType string
 
 const (
@@ -47,19 +47,19 @@ const (
 	AndroidTablet = "android_tablet"
 )
 
-//OptimizationQuality decides how fast the optimization finishes and how accurate it is.
+// OptimizationQuality selects the tradeoff between optimization speed and quality.
 type OptimizationQuality uint
 
 const (
-	//Fast generates optimized routes as quickly as possible
+	// Fast prioritizes generating routes quickly.
 	Fast OptimizationQuality = iota + 1
-	//GoodLooking generates routes that look better on a map
+	// GoodLooking prioritizes routes that look better on a map.
 	GoodLooking
-	//Best generates the shortest and quickest possible routes
+	// Best prioritizes shorter and quicker routes.
 	Best
 )
 
-//DistanceUnit describes the unit which all measurements will be converted to
+// DistanceUnit selects the unit used for distance measurements.
 type DistanceUnit string
 
 const (
@@ -67,31 +67,29 @@ const (
 	Miles      DistanceUnit = "mi"
 )
 
+// RouteParameters configures a route optimization request.
 type RouteParameters struct {
-
-	//let the R4M api know if this sdk request is coming from a file upload within your environment (for analytics)
+	// IsUpload identifies requests originating from a file upload for analytics.
 	IsUpload bool `json:"is_upload,omitempty"`
 
-	//the tour type of this route. rt is short for round trip, the optimization engine changes its behavior for round trip routes
+	// RT requests a round trip.
 	RT bool `json:"rt,omitempty"`
 
-	//by disabling optimization, the route optimization engine will not resequence the stops in your
+	// DisableOptimization prevents the optimization engine from resequencing stops.
 	DisableOptimization bool `json:"disable_optimization,omitempty"`
 
-	//the name of this route. this route name will be accessible in the search API, and also will be displayed on the mobile device of a user
+	// Name is the route name used in searches and displayed on mobile devices.
 	Name string `json:"route_name,omitempty"`
 
-	//the route start date in UTC, unix timestamp seconds.
-	//used to show users when the route will begin, also used for reporting and analytics
+	// RouteDate is the route start date as a UTC Unix timestamp in seconds.
 	RouteDate int64 `json:"route_date,omitempty"`
 
-	//offset in seconds relative to the route start date (i.e. 9AM would be 60 * 60 * 9)
+	// RouteTime is the offset in seconds from RouteDate; 9 AM is 9 * 60 * 60.
 	RouteTime int `json:"route_time,omitempty"`
 
 	Optimize Optimize `json:"optimize,omitempty"`
 
-	//when the tour type is not round trip (rt = false), enable lock last so that the final destination is fixed
-	//example: driver leaves a depot, but must always arrive at home ( or a specific gas station) at the end of the route
+	// LockLast fixes the final destination when RT is false.
 	LockLast bool `json:"lock_last,omitempty"`
 
 	VehicleCapacity float64 `json:"vehicle_capacity,omitempty"`
@@ -106,94 +104,74 @@ type RouteParameters struct {
 
 	VehicleID string `json:"vehicle_id,omitempty"`
 
-	//the latitude of the device making this sdk request
+	// DevLatitude is the latitude of the device making the request.
 	DevLatitude float64 `json:"dev_lat,omitempty"`
 
-	//the longitude of the device making this sdk request
+	// DevLongitude is the longitude of the device making the request.
 	DevLongitude float64 `json:"dev_lng,omitempty"`
 
-	//when using a multiple driver algorithm, this is the maximum permissible duration of a generated route
-	//the optimization system will automatically create more routes when the route_max_duration is exceeded for a route
-	//however it will create an 'unrouted' list of addresses if the maximum number of drivers is exceeded
+	// RouteMaxDuration limits generated route duration for multiple-driver algorithms.
+	// The optimizer can split routes to satisfy the limit or leave addresses unrouted
+	// if the maximum number of drivers is exceeded.
 	RouteMaxDuration int64 `json:"route_max_duration,omitempty"`
 
-	//the email address to notify upon completion of an optimization request
+	// RouteEmail is the email address to notify when optimization finishes.
 	RouteEmail string `json:"route_email,omitempty"`
 
-	//type of route being created: ENUM(api,null)
+	// RouteType identifies the type of route being created.
 	RouteType string `json:"route_type,omitempty"`
 
-	//all routes are stored by default at this time
+	// StoreRoute requests storage of the route.
 	StoreRoute bool `json:"store_route,omitempty"`
 
 	Metric Metric `json:"metric,omitempty"`
 
-	//the type of algorithm to use when optimizing the route
+	// AlgorithmType selects the algorithm used to optimize the route.
 	AlgorithmType AlgorithmType `json:"algorithm_type,omitempty"`
 
-	//in order for users in your organization to have routes assigned to them,
-	//you must provide their member id within the route4me system
-	//a list of member ids can be retrieved with view_users api method
+	// MemberID identifies the Route4Me member assigned to the route.
 	MemberID uint64 `json:"member_id,omitempty"`
 
-	//specify the ip address of the remote user making this optimization request
+	// IP is the IP address of the remote user making the optimization request.
 	IP int64 `json:"ip,omitempty"`
 
-	//the method to use when compute the distance between the points in a route
-	//1 = DEFAULT (R4M PROPRIETARY ROUTING)
-	//2 = DEPRECRATED
-	//3 = R4M TRAFFIC ENGINE
-	//4 = DEPRECATED
-	//5 = DEPRECATED
-	//6 = TRUCKING
+	// DM selects the distance calculation method: 1 for default routing,
+	// 3 for the traffic engine, or 6 for trucking. Values 2, 4, and 5 are deprecated.
 	DM int `json:"dm,omitempty"`
 
-	//directions method
-	//1 = DEFAULT (R4M PROPRIETARY INTERNAL NAVIGATION SYSTEM)
-	//2 = DEPRECATED
-	//3 = TRUCKING
-	//4 = DEPRECATED
+	// Dirm selects the directions method: 1 for default navigation or 3 for trucking.
+	// Values 2 and 4 are deprecated.
 	Dirm int `json:"dirm,omitempty"`
 
 	Parts int `json:"parts,omitempty"`
 
-	//the type of device making this request
-	//ENUM("web", "iphone", "ipad", "android_phone", "android_tablet")
+	// DeviceType identifies the type of device making the request.
 	DeviceType DeviceType `json:"device_type,omitempty"`
 
-	//for routes that have trucking directions enabled, directions generated
-	//will ensure compliance so that road directions generated do not take the vehicle
-	//where trailers are prohibited
+	// HasTrailer requests trucking directions that avoid roads prohibiting trailers.
 	HasTrailer bool `json:"has_trailer,omitempty"`
 
-	//for routes that have trucking directions enabled, directions generated
-	//will ensure compliance so that road directions generated do not take the vehicle
-	//on roads where the weight of the vehicle in tons exceeds this value
+	// TrailerWeightT specifies the trailer weight in tons for trucking directions.
 	TrailerWeightT float64 `json:"trailer_weight_t,omitempty"`
 
 	LimitedWeightT float64 `json:"limited_weight_t,omitempty"`
 
-	//for routes that have trucking directions enabled, directions generated
-	//will ensure compliance so that road directions generated do not take the vehicle
-	//where the weight per axle in tons exceeds this value
+	// WeightPerAxleT specifies the weight per axle in tons for trucking directions.
 	WeightPerAxleT float64 `json:"weight_per_axle_t,omitempty"`
 
-	//for routes that have trucking directions enabled, directions generated
-	//will ensure compliance of this maximum height of truck when generating road network driving directions
+	// TruckHeightMeters specifies the truck height for trucking directions.
 	TruckHeightMeters int `json:"truck_height_meters,omitempty"`
 
-	//for routes that have trucking directions enabled, directions generated
-	//will ensure compliance of this width of the truck when generating road network driving directions
+	// TruckWidthMeters specifies the truck width for trucking directions.
 	TruckWidthMeters int `json:"truck_width_meters,omitempty"`
 
-	//for routes that have trucking directions enabled, directions generated
-	//will ensure compliance of this length of the truck when generating road network driving directions
+	// TruckLengthMeters specifies the truck length for trucking directions.
 	TruckLengthMeters int `json:"truck_length_meters,omitempty"`
 
-	//the minimum number of stops permitted per created subroute
+	// MinTourSize is the minimum number of stops per generated subroute.
 	MinTourSize int `json:"min_tour_size,omitempty"`
 
-	//the maximum number of stops permitted per created subroute
+	// MaxTourSize is the maximum number of stops per generated subroute.
 	MaxTourSize int `json:"max_tour_size,omitempty"`
 
 	OptimizationQuality OptimizationQuality `json:"optimization_quality,omitempty"`

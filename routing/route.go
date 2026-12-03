@@ -1,8 +1,6 @@
 package routing
 
-//OptimizationState describes an optimization problem can be at one state at any given time
-//every state change invokes a socket notification to the associated member id
-//every state change invokes a callback webhook event invocation if it was provided during the initial optimization
+// OptimizationState identifies the current stage of an optimization problem.
 type OptimizationState uint
 
 const (
@@ -14,16 +12,18 @@ const (
 	ComputingDirections
 )
 
+// TrackingHistory contains a recorded position and its timing information.
 type TrackingHistory struct {
 	Speed     float64 `json:"s,omitempty"`
 	Latitude  float64 `json:"lt,string,omitempty"`
 	Longitude float64 `json:"lg,string,omitempty"`
 	Direction int     `json:"d,omitempty"`
-	//TODO: Check format
+	// TODO: Check format.
 	Timestamp         uint64 `json:"ts,string,omitempty"`
 	FriendlyTimestamp string `json:"ts_friendly,omitempty"`
 }
 
+// DataObject contains an optimization response and its route data.
 type DataObject struct {
 	ProblemID        string            `json:"optimization_problem_id,omitempty"`
 	State            OptimizationState `json:"state,omitempty"`
@@ -36,6 +36,7 @@ type DataObject struct {
 	TrackingHistory  []TrackingHistory `json:"tracking_history,omitempty"`
 }
 
+// Route contains route details and the associated optimization data.
 type Route struct {
 	DataObject
 	ID                        string  `json:"route_id,omitempty" http:"route_id"`
@@ -54,12 +55,14 @@ type Route struct {
 	RouteDurationSec          int     `json:"route_distance_sec,omitempty"`
 }
 
+// Links contains references associated with a route or optimization.
 type Links struct {
 	Route                 string `json:",omitempty"`
 	View                  string `json:"view,omitempty"`
 	OptimizationProblemID string `json:"optimization_problem_id,omitempty"`
 }
 
+// Optimize selects the objective used for route optimization.
 type Optimize string
 
 const (
@@ -68,6 +71,7 @@ const (
 	TimeWithTraffic Optimize = "TimeWithTraffic"
 )
 
+// TravelMode selects the mode of travel used for directions.
 type TravelMode string
 
 const (
@@ -76,6 +80,7 @@ const (
 	Trucking TravelMode = "Trucking"
 )
 
+// PathOutput selects whether route path points are included in a response.
 type PathOutput string
 
 const (
@@ -83,32 +88,33 @@ const (
 	Points PathOutput = "Points"
 )
 
+// RouteQuery selects routes, response details, and route update options.
 type RouteQuery struct {
-	// Route Identifier
+	// ID identifies the route.
 	ID string `http:"route_id"`
-	// Pass True to return directions and the route path
+	// Directions requests directions and the route path.
 	Directions bool `http:"directions"`
-	// "None" - no path output. "Points" - points path output
+	// PathOutput selects no path output or path points.
 	PathOutput PathOutput `http:"route_path_output"`
-	//
+	// TravelMode selects the mode of travel used for directions.
 	TravelMode TravelMode `http:"travel_mode"`
-	// Output route tracking data in response
+	// DeviceTrackingHistory requests route tracking data in the response.
 	DeviceTrackingHistory bool `http:"device_tracking_history"`
-	// The number of existing routes that should be returned per response when looking at a list of all the routes.
+	// Limit is the maximum number of routes returned per listing response.
 	Limit uint `http:"limit"`
-	// The page number for route listing pagination. Increment the offset by the limit number to move to the next page.
+	// Offset selects the start of a route listing page; add Limit for the next page.
 	Offset uint `http:"offset"`
-	// Output addresses and directions in the original optimization request sequence. This is to allow us to compare routes before & after optimization.
+	// Original requests addresses and directions in the original optimization order.
 	Original bool `http:"original"`
-	// Output route and stop-specific notes. The notes will have timestamps, note types, and geospatial information if available
+	// Notes requests route and stop notes, including available timing and location data.
 	Notes bool `http:"notes"`
-	// Search query
+	// Query is the search query.
 	Query string `http:"query"`
-	// Updating a route supports the reoptimize=1 parameter, which reoptimizes only that route. Also supports the parameters from GET.
+	// Reoptimize requests optimization of the route being updated.
 	Reoptimize bool `http:"reoptimize"`
-	// By sending recompute_directions=1 we request that the route directions be recomputed (note that this does happen automatically if certain properties of the route are updated, such as stop sequence_no changes or round-tripness)
+	// RecomputeDirections requests recalculation of route directions.
 	RecomputeDirections bool `http:"recompute_directions"`
-	// Route Parameters to update.
-	// (After a PUT there is no guarantee that the route_destination_id values are preserved! It may create copies resulting in new destination IDs, especially when dealing with multiple depots.)
+	// Parameters contains route parameters to update. An update can create new
+	// destinations, so existing route_destination_id values may not be preserved.
 	Parameters RouteParameters `json:"parameters,omitempty"`
 }
