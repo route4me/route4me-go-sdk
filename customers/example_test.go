@@ -26,7 +26,9 @@ func customerExampleServer(method, path, requestBody, response string, status in
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
-		if response != "" { fmt.Fprint(w, response) }
+		if response != "" {
+			fmt.Fprint(w, response)
+		}
 	}))
 }
 
@@ -38,7 +40,10 @@ func ExampleService_Create() {
 	service := customers.NewServiceWithOptions("example-key", time.Second, server.URL)
 	name, status := "North Fleet", 1
 	customer, err := service.Create(&customers.Request{Name: &name, Status: &status})
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Printf("%s: %s\n", customer.ID, customer.Name)
 	// Output: c1: North Fleet
 }
@@ -49,7 +54,10 @@ func ExampleService_Get() {
 	defer server.Close()
 	service := customers.NewServiceWithOptions("example-key", time.Second, server.URL)
 	customer, err := service.Get("c1")
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Printf("%s: %s\n", customer.ID, customer.Name)
 	// Output: c1: North Fleet
 }
@@ -61,7 +69,10 @@ func ExampleService_Update() {
 	service := customers.NewServiceWithOptions("example-key", time.Second, server.URL)
 	status := 0
 	customer, err := service.Update("c1", &customers.Request{Status: &status})
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Printf("%s: status=%d\n", customer.ID, customer.Status)
 	// Output: c1: status=0
 }
@@ -70,7 +81,10 @@ func ExampleService_Delete() {
 	server := customerExampleServer(http.MethodDelete, "/api/v5.0/customers/c1", `{}`, "", http.StatusNoContent)
 	defer server.Close()
 	service := customers.NewServiceWithOptions("example-key", time.Second, server.URL)
-	if err := service.Delete("c1"); err != nil { fmt.Println(err); return }
+	if err := service.Delete("c1"); err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("deleted")
 	// Output: deleted
 }
@@ -85,7 +99,12 @@ func ExampleService_List() {
 	items, err := service.List(&customers.ListQuery{
 		Page: &page, PerPage: &perPage, Filters: &customers.Filters{SearchQuery: "North"},
 	})
-	if err != nil { fmt.Println(err); return }
-	for _, customer := range items { fmt.Printf("%s: %s\n", customer.ID, customer.Name) }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for _, customer := range items {
+		fmt.Printf("%s: %s\n", customer.ID, customer.Name)
+	}
 	// Output: c1: North Fleet
 }

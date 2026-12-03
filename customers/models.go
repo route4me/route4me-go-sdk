@@ -61,13 +61,13 @@ type Customer struct {
 	CreationDate               string     `json:"creation_date"`
 	CreatedTimestamp           *int64     `json:"created_timestamp"`
 	CreatedDayID               *int       `json:"created_day_id"`
-	CreatedByMemberID           *int64     `json:"created_by_member_id"`
+	CreatedByMemberID          *int64     `json:"created_by_member_id"`
 	UpdatedTimestamp           *int64     `json:"updated_timestamp"`
 	FacilityIDs                []string   `json:"facility_ids"`
 	Facilities                 []Facility `json:"facilities"`
 	AccountablePersonFirstName string     `json:"accountable_person_first_name"`
 	AccountablePersonLastName  string     `json:"accountable_person_last_name"`
-	CustomerLocationCount     *int       `json:"customer_location_count"`
+	CustomerLocationCount      *int       `json:"customer_location_count"`
 }
 
 // ListContact is the contact summary returned by the customer list endpoint.
@@ -81,22 +81,22 @@ type ListContact struct {
 // ListItem is a customer summary returned by List.
 // Its facilities field is a string, as distinct from Customer.Facilities.
 type ListItem struct {
-	RootMemberID               *int64       `json:"root_member_id"`
-	ID                         string       `json:"customer_id"`
-	Name                       string       `json:"name"`
-	ExternalID                 string       `json:"external_id"`
-	AccountablePersonFirstName string       `json:"accountable_person_first_name"`
-	AccountablePersonLastName  string       `json:"accountable_person_last_name"`
-	CustomerLocationCount     *int         `json:"customer_location_count"`
-	Status                     *int         `json:"status"`
-	Currency                   string       `json:"currency"`
-	CreationDate               string       `json:"creation_date"`
-	CreatedTimestamp           *int64       `json:"created_timestamp"`
-	CreatedDayID               *int         `json:"created_day_id"`
-	CreatedByMemberID           *int64       `json:"created_by_member_id"`
-	UpdatedTimestamp           *int64       `json:"updated_timestamp"`
-	FacilityIDs                []string     `json:"facility_ids"`
-	Facilities                 string       `json:"facilities"`
+	RootMemberID               *int64        `json:"root_member_id"`
+	ID                         string        `json:"customer_id"`
+	Name                       string        `json:"name"`
+	ExternalID                 string        `json:"external_id"`
+	AccountablePersonFirstName string        `json:"accountable_person_first_name"`
+	AccountablePersonLastName  string        `json:"accountable_person_last_name"`
+	CustomerLocationCount      *int          `json:"customer_location_count"`
+	Status                     *int          `json:"status"`
+	Currency                   string        `json:"currency"`
+	CreationDate               string        `json:"creation_date"`
+	CreatedTimestamp           *int64        `json:"created_timestamp"`
+	CreatedDayID               *int          `json:"created_day_id"`
+	CreatedByMemberID          *int64        `json:"created_by_member_id"`
+	UpdatedTimestamp           *int64        `json:"updated_timestamp"`
+	FacilityIDs                []string      `json:"facility_ids"`
+	Facilities                 string        `json:"facilities"`
 	Contacts                   []ListContact `json:"contacts"`
 }
 
@@ -121,8 +121,8 @@ type Filters struct {
 	Currencies            []string `json:"currency,omitempty"`
 	TaxIDs                []string `json:"tax_id,omitempty"`
 	CreatedByMemberIDs    []int64  `json:"created_by_member_id,omitempty"`
-	Statuses              []int     `json:"status,omitempty"`
+	Statuses              []int    `json:"status,omitempty"`
 	CreationDates         []string `json:"creation_date,omitempty"`
-	CustomerLocationCount []int     `json:"customer_location_count,omitempty"`
+	CustomerLocationCount []int    `json:"customer_location_count,omitempty"`
 	FacilityIDs           []string `json:"facility_ids,omitempty"`
 }
