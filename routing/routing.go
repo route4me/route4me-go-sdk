@@ -112,7 +112,7 @@ func (s *Service) GetRoute(query *RouteQuery) (*Route, error) {
 
 type getRouteIDRequest struct {
 	ProblemID         string `http:"optimization_problem_id"`
-	WaitForFinalState int    `http:"wait_for_final_state,string"`
+	WaitForFinalState int    `http:"wait_for_final_state"`
 }
 
 func (s *Service) GetRouteID(problemID string) (string, error) {
