@@ -36,6 +36,7 @@ func TestUnmarshalJSONAcceptedBooleanFormats(t *testing.T) {
 		{`true`, true}, {`TRUE`, true}, {`1`, true}, {`"true"`, true}, {`"1"`, true},
 		{`false`, false}, {`FALSE`, false}, {`0`, false}, {`"false"`, false}, {`"0"`, false},
 		{`null`, false}, {`"null"`, false}, {``, false}, {`""`, false},
+		{`"tRuE"`, true}, {`fAlSe`, false},
 	} {
 		t.Run(tc.input, func(t *testing.T) {
 			got, err := UnmarshalJSON([]byte(tc.input))
@@ -43,5 +44,16 @@ func TestUnmarshalJSONAcceptedBooleanFormats(t *testing.T) {
 				t.Fatalf("UnmarshalJSON(%q) = %v, %v; want %v", tc.input, got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestUnmarshalJSONBooleanErrorText(t *testing.T) {
+	for _, value := range []string{"Null", "NULL", "FaLſE", " false ", "UnKnOwN"} {
+		for _, input := range []string{value, `"` + value + `"`} {
+			got, err := UnmarshalJSON([]byte(input))
+			if got || err == nil || err.Error() != "Can't unmarshall unknown format to boolean "+value {
+				t.Errorf("UnmarshalJSON(%q) = %v, %v", input, got, err)
+			}
+		}
 	}
 }
