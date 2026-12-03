@@ -18,11 +18,11 @@ const (
 )
 
 type TrackingHistoryQuery struct {
-	EndDate      uint64     `http:"end_date,omitempty"`
-	LastPosition bool       `http:"last_position,omitempty"`
+	EndDate      uint64     `http:"end_date"`
+	LastPosition bool       `http:"last_position"`
 	RouteID      string     `http:"route_id"`
-	StartDate    uint64     `http:"start_date,omitempty"`
-	TimePeriod   TimePeriod `http:"time_period,omitempty"`
+	StartDate    uint64     `http:"start_date"`
+	TimePeriod   TimePeriod `http:"time_period"`
 }
 
 type GPS struct {

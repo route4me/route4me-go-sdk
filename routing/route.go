@@ -1,5 +1,7 @@
 package routing
 
+import "encoding/json"
+
 // OptimizationState identifies the current stage of an optimization problem.
 type OptimizationState uint
 
@@ -21,6 +23,29 @@ type TrackingHistory struct {
 	// TODO: Check format.
 	Timestamp         uint64 `json:"ts,string,omitempty"`
 	FriendlyTimestamp string `json:"ts_friendly,omitempty"`
+}
+
+// UnmarshalJSON accepts speed as a JSON number or as the numeric string
+// returned by the device history endpoint.
+func (p *TrackingHistory) UnmarshalJSON(data []byte) error {
+	type history TrackingHistory
+	decoded := history(*p)
+	wire := struct {
+		*history
+		Speed json.Number `json:"s"`
+	}{history: &decoded}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	if wire.Speed != "" {
+		speed, err := wire.Speed.Float64()
+		if err != nil {
+			return err
+		}
+		decoded.Speed = speed
+	}
+	*p = TrackingHistory(decoded)
+	return nil
 }
 
 // DataObject contains an optimization response and its route data.
