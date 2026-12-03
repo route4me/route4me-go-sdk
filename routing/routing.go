@@ -25,11 +25,13 @@ const (
 )
 
 // codebeat:disable[TOO_MANY_FUNCTIONS]
+
+// Service wraps Route4Me optimization, route, destination, and note requests.
 type Service struct {
 	Client *route4me.Client
 }
 
-//Optimization
+// GetOptimization retrieves an optimization problem.
 func (s *Service) GetOptimization(parameters *OptimizationParameters) (*DataObject, error) {
 	resp := &DataObject{}
 	return resp, s.Client.Do(http.MethodGet, optimizationEndpoint, parameters, resp)
@@ -67,7 +69,7 @@ func (s *Service) DeleteOptimizations(optimizationProblemID ...string) error {
 	return s.Client.Do(http.MethodDelete, optimizationEndpoint, &deleteOptimizationRequest{OptimizationProblemIDs: optimizationProblemID}, nil)
 }
 
-//Addresses
+// GetAddress retrieves a route destination.
 func (s *Service) GetAddress(query *AddressQuery) (*Address, error) {
 	resp := &Address{}
 	return resp, s.Client.Do(http.MethodGet, addressEndpoint, query, resp)
@@ -102,7 +104,7 @@ func (s *Service) DeleteAddress(optimizationID string, routeDestinationID string
 	return resp.RouteDestinationID, err
 }
 
-//Routes
+// GetRoute retrieves a route and the details selected by query.
 func (s *Service) GetRoute(query *RouteQuery) (*Route, error) {
 	resp := &Route{}
 	return resp, s.Client.Do(http.MethodGet, routeEndpoint, query, resp)

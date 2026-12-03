@@ -1,0 +1,64 @@
+name: Go documentation
+
+on:
+  push:
+    paths:
+      - '**/*.go'
+      - '.github/workflows/go-docs.yml'
+  pull_request:
+    paths:
+      - '**/*.go'
+      - '.github/workflows/go-docs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: src/github.com/route4me/route4me-go-sdk
+    env:
+      GO111MODULE: 'off'
+      GOPATH: ${{ github.workspace }}
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: src/github.com/route4me/route4me-go-sdk
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Check package synopses without executing packages
+        run: |
+          go list -f '{{.ImportPath}} | {{.Doc}}' ./...
+          missing="$(go list -f '{{if not .Doc}}{{.ImportPath}}{{end}}' ./...)"
+          if [[ -n "$missing" ]]; then
+            printf 'Packages missing documentation:\n%s\n' "$missing"
+            exit 1
+          fi
+      - name: Check Go formatting
+        id: formatting
+        run: |
+          mapfile -d '' sources < <(git ls-files -z '*.go')
+          unformatted="$(gofmt -l "${sources[@]}")"
+          if [[ -n "$unformatted" ]]; then
+            printf 'Files requiring formatting:\n%s\n' "$unformatted"
+            gofmt -w "${sources[@]}"
+            git diff --binary -- '*.go' > "$RUNNER_TEMP/go-format.patch"
+            exit 1
+          fi
+      - name: Upload formatting patch
+        if: failure() && steps.formatting.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: go-format-patch
+          path: ${{ runner.temp }}/go-format.patch
+          if-no-files-found: ignore
+          retention-days: 3
