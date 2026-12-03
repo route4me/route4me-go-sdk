@@ -1,0 +1,30 @@
+name: Go tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  client-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: src/github.com/route4me/route4me-go-sdk
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Run offline client tests
+        working-directory: src/github.com/route4me/route4me-go-sdk
+        env:
+          GO111MODULE: 'off'
+          GOPATH: ${{ github.workspace }}
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
+          GOTOOLCHAIN: local
+        run: go test -count=1 -v .
