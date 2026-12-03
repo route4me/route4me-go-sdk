@@ -23,6 +23,10 @@ func (transport exampleTransport) RoundTrip(request *http.Request) (*http.Respon
 // in memory. In an application, initialize orders.Service.Client with
 // route4me.NewClient(apiKey) to use the Route4Me API.
 func newExampleService(method string, query url.Values, body, response string) *orders.Service {
+	return newExampleServiceAtPath(method, "/api.v4/order.php", query, body, response)
+}
+
+func newExampleServiceAtPath(method, path string, query url.Values, body, response string) *orders.Service {
 	if query == nil {
 		query = url.Values{}
 	}
@@ -34,7 +38,7 @@ func newExampleService(method string, query url.Values, body, response string) *
 			defer request.Body.Close()
 		}
 		if request.Method != method || request.URL.Scheme != "https" ||
-			request.URL.Host != "example.invalid" || request.URL.Path != "/api.v4/order.php" {
+			request.URL.Host != "example.invalid" || request.URL.Path != path {
 			return nil, fmt.Errorf("unexpected order request")
 		}
 		if !reflect.DeepEqual(request.URL.Query(), query) {
@@ -49,19 +53,29 @@ func newExampleService(method string, query url.Values, body, response string) *
 			}
 		}
 		if body == "" {
-			if len(data) != 0 {
-				return nil, fmt.Errorf("unexpected order request body")
+			if len(data) != 0 || request.Header.Get("Content-Type") != "" {
+				return nil, fmt.Errorf("unexpected order request body or content type")
 			}
 		} else {
 			if request.Header.Get("Content-Type") != "application/json" {
 				return nil, fmt.Errorf("unexpected order content type")
 			}
 			var got, want interface{}
-			if err := json.Unmarshal(data, &got); err != nil {
+			gotDecoder := json.NewDecoder(strings.NewReader(string(data)))
+			gotDecoder.UseNumber()
+			if err := gotDecoder.Decode(&got); err != nil {
 				return nil, err
 			}
-			if err := json.Unmarshal([]byte(body), &want); err != nil {
+			if err := gotDecoder.Decode(new(interface{})); err != io.EOF {
+				return nil, fmt.Errorf("unexpected data after order payload")
+			}
+			wantDecoder := json.NewDecoder(strings.NewReader(body))
+			wantDecoder.UseNumber()
+			if err := wantDecoder.Decode(&want); err != nil {
 				return nil, err
+			}
+			if err := wantDecoder.Decode(new(interface{})); err != io.EOF {
+				return nil, fmt.Errorf("invalid expected order payload")
 			}
 			if !reflect.DeepEqual(got, want) {
 				return nil, fmt.Errorf("unexpected order payload")
@@ -80,7 +94,7 @@ func newExampleService(method string, query url.Values, body, response string) *
 // Add creates an order with an address and coordinates using the v4 order API.
 func ExampleService_Add() {
 	service := newExampleService(http.MethodPost, nil,
-		`{"address_alias":"North Delivery","address_1":"101 Example Street","cached_lat":40.7128,"cached_lng":-74.0060}`,
+		`{"address_alias":"North Delivery","address_1":"101 Example Street","cached_lat":40.7128,"cached_lng":-74.006}`,
 		`{"order_id":101,"address_alias":"North Delivery","address_1":"101 Example Street"}`)
 
 	order, err := service.Add(&orders.Order{
@@ -135,7 +149,7 @@ func ExampleService_Get() {
 // Update identifies the order in the payload and supplies its revised details.
 func ExampleService_Update() {
 	service := newExampleService(http.MethodPut, nil,
-		`{"order_id":101,"address_alias":"North Delivery Revised","address_1":"101 Example Street","cached_lat":40.7128,"cached_lng":-74.0060}`,
+		`{"order_id":101,"address_alias":"North Delivery Revised","address_1":"101 Example Street","cached_lat":40.7128,"cached_lng":-74.006}`,
 		`{"order_id":101,"address_alias":"North Delivery Revised","address_1":"101 Example Street"}`)
 
 	order, err := service.Update(&orders.Order{
