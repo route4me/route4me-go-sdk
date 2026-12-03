@@ -73,7 +73,9 @@ type HTTPError struct {
 	Body       []byte
 }
 
-func (err *HTTPError) Error() string { return fmt.Sprintf("addressbook: HTTP status %d", err.StatusCode) }
+func (err *HTTPError) Error() string {
+	return fmt.Sprintf("addressbook: HTTP status %d", err.StatusCode)
+}
 func (err *HTTPError) Unwrap() error { return route4me.InvalidStatusCode }
 
 func (s *V5Service) deleteRequest(path string, input interface{}, immediate bool) (*DeletionResult, error) {

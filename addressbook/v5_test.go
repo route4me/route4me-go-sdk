@@ -138,7 +138,7 @@ func TestV5AddressBookDeleteByIDs(t *testing.T) {
 
 func TestV5AddressBookDeleteByAreas(t *testing.T) {
 	filter := &addressbook.AreaFilter{
-		Query: "North & South",
+		Query:       "North & South",
 		BoundingBox: &addressbook.BoundingBox{Top: 40.123456789, Left: -74.987654321, Bottom: 0, Right: 0},
 		SelectedAreas: []addressbook.SelectedArea{
 			{Type: "circle", Value: json.RawMessage(`{"center":{"lat":0,"lng":0},"distance":0}`)},
@@ -171,7 +171,9 @@ func TestV5AddressBookDeletionErrors(t *testing.T) {
 		name string
 		call func(*addressbook.V5Service) (*addressbook.DeletionResult, error)
 	}{
-		{"IDs", func(service *addressbook.V5Service) (*addressbook.DeletionResult, error) { return service.DeleteByIDs([]int64{17}) }},
+		{"IDs", func(service *addressbook.V5Service) (*addressbook.DeletionResult, error) {
+			return service.DeleteByIDs([]int64{17})
+		}},
 		{"areas", func(service *addressbook.V5Service) (*addressbook.DeletionResult, error) {
 			return service.DeleteByAreas(&addressbook.AreaFilter{SelectedAreas: []addressbook.SelectedArea{{Type: "circle", Value: json.RawMessage(`{"center":{"lat":0,"lng":0},"distance":1}`)}}})
 		}},
