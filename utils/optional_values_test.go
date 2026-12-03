@@ -79,11 +79,11 @@ func TestStructToURLValuesKeepsNonScalarPointerBehavior(t *testing.T) {
 	object := struct{ Value int }{12}
 	timestamp := time.Unix(60, 0)
 	input := &struct {
-		Nested    **int               `http:"nested"`
-		Slice     *[]int              `http:"slice"`
+		Nested    **int                `http:"nested"`
+		Slice     *[]int               `http:"slice"`
 		Object    *struct{ Value int } `http:"object"`
-		Time      *time.Time          `http:"time_pointer"`
-		PlainTime time.Time           `http:"time"`
+		Time      *time.Time           `http:"time_pointer"`
+		PlainTime time.Time            `http:"time"`
 		NilObject *struct{ Value int } `http:"nil_object"`
 	}{Nested: &integerPointer, Slice: &slice, Object: &object, Time: &timestamp, PlainTime: timestamp}
 	want := url.Values{"nested": {""}, "slice": {""}, "object": {""}, "time_pointer": {""}, "time": {"60"}}
