@@ -18,10 +18,10 @@ import (
 
 type customFieldsFixture struct {
 	response string
-	status int
-	err error
-	body io.ReadCloser
-	calls int
+	status   int
+	err      error
+	body     io.ReadCloser
+	calls    int
 }
 
 // This transport checks the complete request and never delegates to a network.
@@ -91,7 +91,7 @@ func TestV5AddressBookCustomFields(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		response string
-		want []addressbook.CustomField
+		want     []addressbook.CustomField
 	}{
 		{`{"custom_fields":[]}`, []addressbook.CustomField{}},
 		{`{"custom_fields":null}`, nil},
@@ -120,9 +120,9 @@ func (customFieldsReadError) Read([]byte) (int, error) { return 0, io.ErrUnexpec
 func TestV5AddressBookCustomFieldsErrors(t *testing.T) {
 	transportError := errors.New("synthetic custom-fields transport failure")
 	for _, tc := range []struct {
-		name string
-		status int
-		response string
+		name      string
+		status    int
+		response  string
 		readError bool
 	}{
 		{"transport", 0, "", false},
