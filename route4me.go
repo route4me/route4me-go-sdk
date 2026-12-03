@@ -7,7 +7,6 @@ import (
 	"io/ioutil"
 	"mime/multipart"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
@@ -79,11 +78,15 @@ func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (r
 	}
 
 	request.Header.Set("Content-Type", contentType)
-	params := url.Values{}
+	params := request.URL.Query()
 
 	if data != nil {
 		//Prepare query string
-		params = utils.StructToURLValues("http", data)
+		for key, values := range utils.StructToURLValues("http", data) {
+			for _, value := range values {
+				params.Add(key, value)
+			}
+		}
 	}
 	params.Add("api_key", c.APIKey)
 	params.Add("format", "json")
