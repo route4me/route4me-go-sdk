@@ -22,6 +22,10 @@ func (transport exampleTransport) RoundTrip(r *http.Request) (*http.Response, er
 // The examples use an in-memory transport. An application supplies its own
 // API key and HTTP client when initializing territories.Service.
 func territoryExample(method, id, name, response string) *territories.Service {
+	return areaExample("/api.v4/territory.php", method, id, name, response)
+}
+
+func areaExample(path, method, id, name, response string) *territories.Service {
 	client := route4me.NewClientWithOptions("example-key", route4me.DefaultTimeout, "https://example.invalid")
 	client.Client.Transport = exampleTransport(func(r *http.Request) (*http.Response, error) {
 		if r.Body != nil {
@@ -31,7 +35,7 @@ func territoryExample(method, id, name, response string) *territories.Service {
 		if id != "" {
 			query.Set("territory_id", id)
 		}
-		if r.Method != method || r.URL.Path != "/api.v4/territory.php" || !reflect.DeepEqual(r.URL.Query(), query) {
+		if r.Method != method || r.URL.Path != path || !reflect.DeepEqual(r.URL.Query(), query) {
 			return nil, fmt.Errorf("unexpected territory request")
 		}
 		if method == http.MethodPost || method == http.MethodPut {
