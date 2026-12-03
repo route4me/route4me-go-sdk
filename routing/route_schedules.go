@@ -14,7 +14,7 @@ const routeSchedulesEndpoint = "/api/v5.0/recurring-routes/route-schedules"
 // RecurringRoutesBaseURL is the default base URL for recurring route schedules.
 const RecurringRoutesBaseURL = "https://wh.route4me.com/modules"
 
-// RecurringRoutesService manages route assignments to recurring schedules.
+// RecurringRoutesService manages recurring schedules and their route assignments.
 type RecurringRoutesService struct {
 	Client *route4me.Client
 }
