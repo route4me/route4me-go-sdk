@@ -1,4 +1,5 @@
-// Package vehicles provides a service and models for listing Route4Me vehicles.
+// Package vehicles provides services for listing vehicles and retrieving their locations.
 //
-// Initialize Service.Client with a route4me.Client to make requests.
+// Initialize Service.Client with a route4me.Client to list vehicles.
+// Use NewV5Service to retrieve their latest known locations.
 package vehicles

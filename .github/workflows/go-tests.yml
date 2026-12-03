@@ -35,7 +35,7 @@ jobs:
           go test -count=1 -short -run '^(TestOrderRouteIDJSON|ExampleService_(Add|Delete|Get|Update|GetAll))$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
           go test -count=1 -short -run '^(TestRoutingFormSerialization|TestOptimizationServices.*|ExampleService_(RunOptimization|GetOptimization|GetOptimizations|DeleteOptimization|DeleteOptimizations|GetRouteID|UpdateOptimization_reoptimize|UpdateOptimization_addOrder|GetHybridOptimization|PredictOptimizationTime|UpdateOptimizationDestination))$' -v ./routing
-          go test -count=1 -short -run '^ExampleService_(Add|Get|Update|Delete|Delete_searchedContacts)$' -v ./addressbook
+          go test -count=1 -short -run '^(TestAddressBookGroups.*|ExampleService_(Add|Get|Update|Delete|Delete_searchedContacts|AddGroup|GetGroup|GetGroups|UpdateGroup|DeleteGroup))$' -v ./addressbook
           go test -count=1 -short -run '^(ExampleService_Get|ExampleService_Log_customActivity|ExampleService_Log_specificMessage)$' -v ./activity
           go test -count=1 -short -run '^(ExampleService_(TrackAssets|GetUserLocations|SearchUserLocations|GetDeviceLocationHistory.*)|TestUserLocationResponses|TestHistorySpeedRepresentations)$' -v ./tracking
-          go test -count=1 -short -run '^ExampleService_GetVehicles$' -v ./vehicles
+          go test -count=1 -short -run '^(ExampleService_GetVehicles|ExampleV5Service_GetLocations|TestV5VehicleLocations)$' -v ./vehicles
