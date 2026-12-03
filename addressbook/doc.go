@@ -4,4 +4,5 @@
 // Initialize Service.Client with a route4me.Client to make requests.
 // NewV5Service provides numeric-ID and area-based v5 deletion, preserving queued
 // job acknowledgements separately from immediate deletion results.
+// GetCustomFields retrieves v5 address-book field definitions for filtering.
 package addressbook
