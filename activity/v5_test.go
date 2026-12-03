@@ -154,7 +154,7 @@ type v5ActivitiesBody struct {
 }
 
 func (body *v5ActivitiesBody) Read(p []byte) (int, error) { return body.reader.Read(p) }
-func (body *v5ActivitiesBody) Close() error              { body.closed = true; return nil }
+func (body *v5ActivitiesBody) Close() error               { body.closed = true; return nil }
 
 type v5ActivitiesReadFailure struct{}
 
