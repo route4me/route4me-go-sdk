@@ -62,7 +62,7 @@ func (s *TelematicsService) SearchVendors(query *VendorQuery) ([]Vendor, error) 
 }
 
 type compareVendorsRequest struct {
-	Vendors []int `json:"vendors`
+	Vendors []int `json:"vendors"`
 }
 
 func (s *TelematicsService) CompareVendors(vendors ...int) ([]Vendor, error) {
