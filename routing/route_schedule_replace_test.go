@@ -20,7 +20,7 @@ func TestRecurringRoutesReplace(t *testing.T) {
 	blacklist := []string{}
 	full := &routing.RouteScheduleReplacement{
 		RouteScheduleUpdate: routing.RouteScheduleUpdate{MemberID: &member, VehicleID: &empty, ScheduleUID: &uid},
-		Name: &name, ScheduleBlacklist: &blacklist, AdvanceInterval: &zero,
+		Name:                &name, ScheduleBlacklist: &blacklist, AdvanceInterval: &zero,
 		AdvanceScheduleIntervalDays: &zero, Rule: json.RawMessage(`[{"mode":"weekly"}]`), Timezone: &zone,
 	}
 	for _, tc := range []struct {
