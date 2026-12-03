@@ -1,0 +1,70 @@
+package route4me
+
+import (
+	"io/ioutil"
+	"net/http"
+	"strings"
+	"testing"
+)
+
+type inspectBodyTransport func(*http.Request)
+
+func (inspect inspectBodyTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	inspect(r)
+	return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+}
+
+func sendBodyRequest(t *testing.T, method string, input interface{}, inspect inspectBodyTransport) {
+	t.Helper()
+	client := NewClientWithOptions("", DefaultTimeout, "https://example.invalid")
+	client.Client.Transport = inspect
+	if _, err := client.DoNoDecode(method, "/body", input); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRequestBodyJSON(t *testing.T) {
+	for _, value := range []string{"x", strings.Repeat("x", 1024)} {
+		input := &struct {
+			Label string `json:"label"`
+		}{value}
+		sendBodyRequest(t, http.MethodPost, input, func(r *http.Request) {
+			if got := r.Header.Get("Content-Type"); got != "application/json" {
+				t.Fatalf("Content-Type = %q", got)
+			}
+			want := `{"label":"` + value + `"}` + "\n"
+			body, err := ioutil.ReadAll(r.Body)
+			if err != nil || string(body) != want || r.ContentLength != int64(len(want)) {
+				t.Fatalf("body = %q, ContentLength = %d, err = %v", body, r.ContentLength, err)
+			}
+		})
+	}
+}
+
+func TestRequestBodyMultipart(t *testing.T) {
+	input := &struct {
+		Name  string `form:"name"`
+		Count int    `form:"count"`
+	}{"North Route", 7}
+	sendBodyRequest(t, http.MethodPost, input, func(r *http.Request) {
+		if err := r.ParseMultipartForm(1024); err != nil {
+			t.Fatal(err)
+		}
+		defer r.MultipartForm.RemoveAll()
+		fields := r.MultipartForm.Value
+		if len(fields) != 2 || len(fields["name"]) != 1 || fields["name"][0] != "North Route" ||
+			len(fields["count"]) != 1 || fields["count"][0] != "7" {
+			t.Fatalf("unexpected form fields: %v", fields)
+		}
+	})
+}
+
+func TestRequestWithoutBody(t *testing.T) {
+	for _, method := range []string{http.MethodGet, http.MethodOptions} {
+		sendBodyRequest(t, method, nil, func(r *http.Request) {
+			if r.Body != http.NoBody || r.ContentLength != 0 || r.Header.Get("Content-Type") != "" {
+				t.Errorf("%s unexpectedly has a body or content type", method)
+			}
+		})
+	}
+}
