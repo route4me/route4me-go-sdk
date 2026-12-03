@@ -8,16 +8,15 @@ import (
 	"github.com/route4me/route4me-go-sdk"
 )
 
-// V5BaseURL is the host prefix used by the published member-history export.
+// V5BaseURL is the host prefix for the published API v5 tracking resources.
 const V5BaseURL = "https://wh.route4me.com/modules"
 
-// V5Service uses its configured client for the legacy API v5 history export.
+// V5Service reads vehicle history and member history exports through its configured client.
 type V5Service struct {
 	Client *route4me.Client
 }
 
-// NewV5Service creates a history export service with the published host and the
-// shared client's default timeout.
+// NewV5Service creates a tracking service with the published API v5 host and default timeout.
 func NewV5Service(apiKey string) *V5Service {
 	return NewV5ServiceWithOptions(apiKey, route4me.DefaultTimeout, V5BaseURL)
 }
@@ -46,5 +45,19 @@ func (service *V5Service) ExportMemberHistory(memberID int64) ([]byte, error) {
 		MemberID int64 `http:"member_id"`
 	}{MemberID: memberID}
 	body, _, err := service.Client.DoNoDecodeWithStatus(http.MethodGet, "/api/v5.0/tracking-history/export", query)
+	return body, err
+}
+
+// GetDeviceTrackingHistory retrieves the GPS history for a vehicle ID. It returns
+// the response bytes as received. The published GET example requests JSON but
+// does not specify a response schema for this endpoint.
+func (service *V5Service) GetDeviceTrackingHistory(vehicleID string) ([]byte, error) {
+	if vehicleID == "" {
+		return nil, errors.New("tracking: vehicle ID is required")
+	}
+	query := &struct {
+		VehicleID string `http:"vehicle_id"`
+	}{VehicleID: vehicleID}
+	body, _, err := service.Client.DoNoDecodeWithStatus(http.MethodGet, "/api/v5.0/gps", query)
 	return body, err
 }
