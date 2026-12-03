@@ -261,9 +261,13 @@ func (s *Service) GetAddressNotes(query *NoteQuery) ([]Note, error) {
 }
 
 type addAddressNoteRequest struct {
-	*NoteQuery
-	NoteContents string `form:"strNoteContents"`
-	UpdateType   string `form:"strUpdateType"`
+	RouteID      string  `http:"route_id"`
+	AddressID    string  `http:"address_id"`
+	Latitude     float64 `http:"dev_lat"`
+	Longitude    float64 `http:"dev_lng"`
+	DeviceType   string  `http:"device_type"`
+	NoteContents string  `form:"strNoteContents"`
+	UpdateType   string  `form:"strUpdateType"`
 }
 
 type addAddressNoteResponse struct {
@@ -278,7 +282,11 @@ func (s *Service) AddAddressNote(query *NoteQuery, noteContents string) (*Note, 
 	}
 
 	request := &addAddressNoteRequest{
-		NoteQuery:    query,
+		RouteID:      query.RouteID,
+		AddressID:    query.AddressID,
+		Latitude:     query.Latitude,
+		Longitude:    query.Longitude,
+		DeviceType:   query.DeviceType,
 		UpdateType:   strUpdateType,
 		NoteContents: noteContents,
 	}
