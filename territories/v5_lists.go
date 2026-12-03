@@ -13,7 +13,7 @@ import (
 // V5BaseURL is the base URL for the v5 territory and avoidance-zone endpoints.
 const V5BaseURL = "https://wh.route4me.com/modules"
 
-// V5Service reads territories and avoidance zones from API v5.
+// V5Service manages automatic territory jobs and reads v5 territories and zones.
 type V5Service struct {
 	Client *route4me.Client
 }
