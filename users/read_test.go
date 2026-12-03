@@ -113,7 +113,10 @@ func TestUserReadsErrors(t *testing.T) {
 		name string
 		call func(*users.Service) error
 	}{
-		{"ValidateSession", func(service *users.Service) error { _, err := service.ValidateSession("example-session", 42); return err }},
+		{"ValidateSession", func(service *users.Service) error {
+			_, err := service.ValidateSession("example-session", 42)
+			return err
+		}},
 		{"GetUserByID", func(service *users.Service) error { _, err := service.GetUserByID(42); return err }},
 		{"GetSubusers", func(service *users.Service) error { _, err := service.GetSubusers(); return err }},
 		{"GetUsers", func(service *users.Service) error { _, err := service.GetUsers(nil); return err }},
