@@ -4,5 +4,7 @@
 // Use NewV5Service to list, get, create, update, and delete v5 vehicles or retrieve
 // their latest known locations. ListPaginated retrieves a single filtered and
 // sorted page. V5Vehicle keeps the v5 field types separate from the legacy model.
-// UpdateCapacityProfile patches a capacity profile by its numeric identifier.
+// CreateCapacityProfile, GetCapacityProfile, UpdateCapacityProfile, and
+// DeleteCapacityProfile manage profiles by numeric identifier. ListCapacityProfiles
+// retains one response's pagination links and metadata without following links.
 package vehicles
