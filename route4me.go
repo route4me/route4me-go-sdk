@@ -40,31 +40,27 @@ func NewClient(APIKey string) *Client {
 	return NewClientWithOptions(APIKey, DefaultTimeout, BaseURL)
 }
 
-func (c *Client) constructBody(data interface{}) (contentType string, reader bytes.Buffer, err error) {
+func (c *Client) constructBody(data interface{}, body *bytes.Buffer) (string, error) {
 	//Check if the data struct has any postform data to pass to the body
 	params := utils.StructToURLValues("form", data)
 	// if there are no form parameters, it's likely the request is a json
 	if len(params) == 0 {
-		if err = json.NewEncoder(&reader).Encode(data); err != nil {
-			return
+		if err := json.NewEncoder(body).Encode(data); err != nil {
+			return "", err
 		}
-		contentType = "application/json"
-		return
+		return "application/json", nil
 	}
 
 	//otherwise we encode the form as a multipart form
-	w := multipart.NewWriter(&reader)
-	defer w.Close()
+	w := multipart.NewWriter(body)
 	for key, vals := range params {
 		for _, v := range vals {
-			err = w.WriteField(key, v)
-			if err != nil {
-				return
+			if err := w.WriteField(key, v); err != nil {
+				return "", err
 			}
 		}
 	}
-	contentType = w.FormDataContentType()
-	return
+	return w.FormDataContentType(), w.Close()
 }
 
 func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (response []byte, err error) {
@@ -72,7 +68,7 @@ func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (r
 	var contentType string
 	//We might change this to == for better accuracy
 	if method != http.MethodGet && method != http.MethodOptions {
-		if contentType, requestBody, err = c.constructBody(data); err != nil {
+		if contentType, err = c.constructBody(data, &requestBody); err != nil {
 			return response, err
 		}
 	}
