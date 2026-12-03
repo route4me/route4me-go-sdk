@@ -20,7 +20,7 @@ func (s *V5Service) BulkCreateTeamUsers(members []TeamUserParams, options *TeamU
 	}
 	request := &struct {
 		Users     []TeamUserParams `json:"users"`
-		Conflicts string          `http:"conflicts" json:"-"`
+		Conflicts string           `http:"conflicts" json:"-"`
 	}{Users: members}
 	if options != nil {
 		request.Conflicts = options.Conflicts
