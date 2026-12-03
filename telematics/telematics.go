@@ -2,6 +2,8 @@ package telematics
 
 import (
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -62,11 +64,17 @@ func (s *TelematicsService) SearchVendors(query *VendorQuery) ([]Vendor, error) 
 }
 
 type compareVendorsRequest struct {
-	Vendors []int `json:"vendors"`
+	Vendors   []int  `json:"vendors"`
+	VendorIDs string `http:"vendors" json:"-"`
 }
 
 func (s *TelematicsService) CompareVendors(vendors ...int) ([]Vendor, error) {
+	ids := make([]string, len(vendors))
+	for i, vendor := range vendors {
+		ids[i] = strconv.Itoa(vendor)
+	}
+	request := &compareVendorsRequest{Vendors: vendors, VendorIDs: strings.Join(ids, ",")}
 	response := &getVendorsResponse{}
-	err := s.client.Do(http.MethodGet, vendorsEndpoint, &compareVendorsRequest{Vendors: vendors}, response)
+	err := s.client.Do(http.MethodGet, vendorsEndpoint, request, response)
 	return response.Vendors, err
 }
