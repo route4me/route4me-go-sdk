@@ -69,12 +69,26 @@ type compareVendorsRequest struct {
 }
 
 func (s *TelematicsService) CompareVendors(vendors ...int) ([]Vendor, error) {
-	ids := make([]string, len(vendors))
-	for i, vendor := range vendors {
-		ids[i] = strconv.Itoa(vendor)
-	}
-	request := &compareVendorsRequest{Vendors: vendors, VendorIDs: strings.Join(ids, ",")}
+	request := &compareVendorsRequest{Vendors: vendors, VendorIDs: vendorIDsCSV(vendors)}
 	response := &getVendorsResponse{}
 	err := s.client.Do(http.MethodGet, vendorsEndpoint, request, response)
 	return response.Vendors, err
+}
+
+func vendorIDsCSV(vendors []int) string {
+	switch len(vendors) {
+	case 0:
+		return ""
+	case 1:
+		return strconv.Itoa(vendors[0])
+	}
+	var ids strings.Builder
+	var digits [20]byte // Enough for a signed 64-bit integer, including its sign.
+	for i, vendor := range vendors {
+		if i != 0 {
+			ids.WriteByte(',')
+		}
+		ids.Write(strconv.AppendInt(digits[:0], int64(vendor), 10))
+	}
+	return ids.String()
 }
