@@ -124,7 +124,7 @@ func TestAutomaticTerritoriesCreate(t *testing.T) {
 		202, http.Header{"X-Job-Id": {"job-1"}, "Location": {"/status/job-1"}}, "[]")
 	job, err := service.CreateAutomaticTerritoriesJob(&territories.AutomaticTerritoriesRequest{
 		Addresses: []territories.AutomaticTerritoryAddress{{ID: json.Number("9007199254740993"), Longitude: -121.987654321}},
-		Mode: 1, Params: []interface{}{2, "value"},
+		Mode:      1, Params: []interface{}{2, "value"},
 	})
 	if err != nil || job.Location != "/status/job-1" {
 		t.Fatalf("parameterized creation = (%+v, %v)", job, err)
@@ -204,9 +204,18 @@ func TestAutomaticTerritoriesErrors(t *testing.T) {
 		body   string
 		call   func(*territories.V5Service) error
 	}{
-		{"create", http.MethodPost, "", `{"addresses":[],"mode":0,"params":[]}`, func(s *territories.V5Service) error { _, err := s.CreateAutomaticTerritoriesJob(&territories.AutomaticTerritoriesRequest{}); return err }},
-		{"status", http.MethodGet, "/job-tracker/status/job-1", "", func(s *territories.V5Service) error { _, err := s.GetAutomaticTerritoriesJobStatus("job-1"); return err }},
-		{"result", http.MethodGet, "/job-tracker/result/job-1", "", func(s *territories.V5Service) error { _, err := s.GetAutomaticTerritoriesJobResult("job-1"); return err }},
+		{"create", http.MethodPost, "", `{"addresses":[],"mode":0,"params":[]}`, func(s *territories.V5Service) error {
+			_, err := s.CreateAutomaticTerritoriesJob(&territories.AutomaticTerritoriesRequest{})
+			return err
+		}},
+		{"status", http.MethodGet, "/job-tracker/status/job-1", "", func(s *territories.V5Service) error {
+			_, err := s.GetAutomaticTerritoriesJobStatus("job-1")
+			return err
+		}},
+		{"result", http.MethodGet, "/job-tracker/result/job-1", "", func(s *territories.V5Service) error {
+			_, err := s.GetAutomaticTerritoriesJobResult("job-1")
+			return err
+		}},
 	}
 	for _, operation := range operations {
 		t.Run(operation.name, func(t *testing.T) {

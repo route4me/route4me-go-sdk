@@ -37,7 +37,7 @@ func TestDoNoDecodeWithHeadersReadFailure(t *testing.T) {
 		body := io.MultiReader(strings.NewReader("partial"), brokenResponseBody{})
 		return &http.Response{StatusCode: 202, Header: http.Header{"X-Job-Id": {"job-1"}}, Body: io.NopCloser(body)}, nil
 	})
-	body, status, headers, err := client.DoNoDecodeWithHeaders(http.MethodPost, "/", nil)
+	body, status, headers, err := client.DoNoDecodeWithHeaders(http.MethodPost, "/", &struct{}{})
 	if string(body) != "partial" || status != 202 || headers.Get("X-job-id") != "job-1" || err != io.ErrUnexpectedEOF {
 		t.Fatalf("partial response = (%q, %d, %v, %v)", body, status, headers, err)
 	}
