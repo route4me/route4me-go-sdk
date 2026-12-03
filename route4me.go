@@ -63,18 +63,26 @@ func (c *Client) constructBody(data interface{}, body *bytes.Buffer) (string, er
 }
 
 func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (response []byte, err error) {
+	response, _, err = c.DoNoDecodeWithStatus(method, endpoint, data)
+	return response, err
+}
+
+// DoNoDecodeWithStatus sends a request and returns the raw body and HTTP status.
+// A non-200 response returns InvalidStatusCode and the received body, even when
+// the body is not JSON. The status is zero when no response was received.
+func (c *Client) DoNoDecodeWithStatus(method string, endpoint string, data interface{}) (response []byte, status int, err error) {
 	var requestBody bytes.Buffer
 	var contentType string
 	//We might change this to == for better accuracy
 	if method != http.MethodGet && method != http.MethodOptions {
 		if contentType, err = c.constructBody(data, &requestBody); err != nil {
-			return response, err
+			return nil, 0, err
 		}
 	}
 
 	request, err := http.NewRequest(method, c.BaseURL+endpoint, &requestBody)
 	if err != nil {
-		return response, err
+		return nil, 0, err
 	}
 
 	request.Header.Set("Content-Type", contentType)
@@ -106,14 +114,14 @@ func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (r
 	// }
 	// fmt.Println(string(b))
 	if err != nil {
-		return response, err
+		return nil, 0, err
 	}
 	defer resp.Body.Close()
 	response, err = ioutil.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK {
-		return response, InvalidStatusCode
+		return response, resp.StatusCode, InvalidStatusCode
 	}
-	return response, err
+	return response, resp.StatusCode, err
 }
 
 func (c *Client) Do(method string, endpoint string, data interface{}, out interface{}) error {
