@@ -162,7 +162,7 @@ func ExampleService_GetAll() {
 		"limit":                []string{"2"},
 		"offset":               []string{"2"},
 		"display":              []string{"unrouted"},
-		"day_added_YYMMDD":      []string{"2026-12-01"},
+		"day_added_YYMMDD":     []string{"2026-12-01"},
 		"scheduled_for_YYMMDD": []string{"2026-12-03"},
 	}, "", `{"results":[{"order_id":103,"address_alias":"West Delivery"}],"total":3}`)
 
