@@ -30,7 +30,7 @@ jobs:
         run: |
           go test -count=1 -short -v ./utils
           go test -count=1 -short -v ./vehicleprofiles
-          go test -count=1 -short -run '^(ExampleService_(VerifyDeviceLicense|ValidateSession|GetUserByID|GetSubusers|GetUsers)|TestVerifyDeviceLicenseRawResponse|TestUserReads.*)$' -v ./users
+          go test -count=1 -short -run '^(ExampleService_(VerifyDeviceLicense|ValidateSession|GetUserByID|GetSubusers|GetUsers)|TestVerifyDeviceLicenseRawResponse|TestUserReads.*|TestV5MemberConfigurationSettings|ExampleV5Service_GetMemberConfigurationSettings)$' -v ./users
           go test -count=1 -v .
           go test -count=1 -short -run '^(TestOrderRouteIDJSON|TestOrderCustomFields.*|ExampleService_(Add|Delete|Get|Update|GetAll|CreateCustomField|UpdateCustomField|DeleteCustomField|GetCustomFields))$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
