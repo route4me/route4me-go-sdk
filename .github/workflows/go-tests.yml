@@ -29,6 +29,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           go test -count=1 -short -v ./utils
+          go test -count=1 -short -run '^(ExampleService_VerifyDeviceLicense|TestVerifyDeviceLicenseRawResponse)$' -v ./users
           go test -count=1 -v .
           go test -count=1 -short -run '^(TestOrderRouteIDJSON|ExampleService_(Add|Delete|Get|Update|GetAll))$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
