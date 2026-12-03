@@ -22,7 +22,7 @@ type historyExportFixture struct {
 	status, calls, closed   int
 	payload                 []byte
 	transportErr, readErr   error
-	deadlineSeen           bool
+	deadlineSeen            bool
 }
 
 type historyExportBody struct {
