@@ -22,12 +22,11 @@ type Service struct {
 
 type geocodeRequest struct {
 	Addresses string `http:"addresses" json:"-"`
-	Format    string `http:"format" json:"-"`
 }
 
 func (s *Service) ForwardAddress(address string) ([]Geocoding, error) {
 	geo := []Geocoding{}
-	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: address, Format: "json"}, &geo)
+	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: address}, &geo)
 	return geo, err
 }
 
@@ -35,6 +34,10 @@ type forwardBulkRequest struct {
 	Rows []Row `json:"rows"`
 }
 
+// ForwardBulk sends the legacy rows-based JSON upload request.
+//
+// Deprecated: The Route4Me cURL reference marks this upload endpoint obsolete.
+// The offline example documents existing SDK behavior, not provider availability.
 func (s *Service) ForwardBulk(addresses []Row) (*BulkResponse, error) {
 	resp := &BulkResponse{}
 	return resp, s.Client.Do(http.MethodPost, bulkGeocodingEndpoint, &forwardBulkRequest{Rows: addresses}, resp)
@@ -42,7 +45,7 @@ func (s *Service) ForwardBulk(addresses []Row) (*BulkResponse, error) {
 
 func (s *Service) ReverseAddress(latitude float64, longitude float64) ([]Geocoding, error) {
 	geo := []Geocoding{}
-	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: fmt.Sprintf("%f,%f", latitude, longitude), Format: "json"}, &geo)
+	err := s.Client.Do(http.MethodPost, geocoderEndpoint, &geocodeRequest{Addresses: fmt.Sprintf("%f,%f", latitude, longitude)}, &geo)
 	return geo, err
 }
 
