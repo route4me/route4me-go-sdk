@@ -49,11 +49,21 @@ func (fixture *v5VehicleFixture) RoundTrip(request *http.Request) (*http.Respons
 			return nil, fmt.Errorf("unexpected vehicle content type")
 		}
 		var got, want interface{}
-		if err := json.Unmarshal(body, &got); err != nil {
+		gotDecoder := json.NewDecoder(strings.NewReader(string(body)))
+		gotDecoder.UseNumber()
+		if err := gotDecoder.Decode(&got); err != nil {
 			return nil, err
 		}
-		if err := json.Unmarshal([]byte(fixture.body), &want); err != nil {
+		if err := gotDecoder.Decode(new(interface{})); err != io.EOF {
+			return nil, fmt.Errorf("unexpected data after vehicle payload")
+		}
+		wantDecoder := json.NewDecoder(strings.NewReader(fixture.body))
+		wantDecoder.UseNumber()
+		if err := wantDecoder.Decode(&want); err != nil {
 			return nil, err
+		}
+		if err := wantDecoder.Decode(new(interface{})); err != io.EOF {
+			return nil, fmt.Errorf("invalid expected vehicle payload")
 		}
 		if !reflect.DeepEqual(got, want) {
 			return nil, fmt.Errorf("unexpected vehicle payload")
