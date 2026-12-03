@@ -28,4 +28,6 @@ jobs:
           GOPROXY: 'off'
           GOSUMDB: 'off'
           GOTOOLCHAIN: local
-        run: go test -count=1 -short -run '^(TestVendorSearchQuery|TestVendorComparisonQuery|TestSearchVendorsSendsQueryAndReturnsVendors|TestCompareVendorsRequestJSON|ExampleTelematicsService_.*)$' -v ./telematics
+        run: |
+          go test -count=1 -short -run '^(TestVendorSearchQuery|TestVendorComparisonQuery|TestSearchVendorsSendsQueryAndReturnsVendors|TestCompareVendorsRequestJSON|ExampleTelematicsService_.*)$' -v ./telematics
+          go test -count=1 -short -run '^(TestServiceConstructors|TestGetAllRequestAndDecoding|TestGetAllEmpty|TestGetAllErrors|ExampleService_GetAll)$' -v ./vendors
