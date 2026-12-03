@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
 )
+
+const capacityProfilesEndpoint = "/api/v5.0/vehicle-capacity-profiles"
 
 // CapacityProfileParams contains writable v5 capacity profile fields. Nil
 // pointers omit fields; non-nil pointers preserve explicit zero and empty
@@ -38,12 +41,14 @@ type capacityProfileResponse struct {
 // The standalone schema and .NET response wrap the resource in data. The
 // OpenAPI schema also describes a bare resource and plural unit aliases.
 func (response *capacityProfileResponse) UnmarshalJSON(body []byte) error {
-	var envelope map[string]json.RawMessage
+	var envelope struct {
+		Data json.RawMessage `json:"data"`
+	}
 	if err := json.Unmarshal(body, &envelope); err != nil {
 		return err
 	}
-	if data, ok := envelope["data"]; ok {
-		body = data
+	if envelope.Data != nil {
+		body = envelope.Data
 	}
 	var decoded struct {
 		CapacityProfile
@@ -77,10 +82,146 @@ func (s *V5Service) UpdateCapacityProfile(id int64, profile *CapacityProfilePara
 	if profile == nil {
 		return nil, errors.New("vehicles: capacity profile fields are required")
 	}
-	endpoint := "/api/v5.0/vehicle-capacity-profiles/" + strconv.FormatInt(id, 10)
+	endpoint := capacityProfilesEndpoint + "/" + strconv.FormatInt(id, 10)
 	response := &capacityProfileResponse{}
 	if err := s.vehicleRequest(http.MethodPatch, endpoint, profile, response); err != nil {
 		return nil, err
 	}
 	return response.profile, nil
+}
+
+// CreateCapacityProfile creates a profile from the supplied non-nil fields.
+func (s *V5Service) CreateCapacityProfile(profile *CapacityProfileParams) (*CapacityProfile, error) {
+	if profile == nil {
+		return nil, errors.New("vehicles: capacity profile fields are required")
+	}
+	response := &capacityProfileResponse{}
+	if err := s.vehicleRequest(http.MethodPost, capacityProfilesEndpoint, profile, response); err != nil {
+		return nil, err
+	}
+	return response.profile, nil
+}
+
+// GetCapacityProfile retrieves one capacity profile by its numeric identifier.
+func (s *V5Service) GetCapacityProfile(id int64) (*CapacityProfile, error) {
+	return s.capacityProfileByID(http.MethodGet, id, nil)
+}
+
+// DeleteCapacityProfile removes a profile and returns the deleted resource.
+func (s *V5Service) DeleteCapacityProfile(id int64) (*CapacityProfile, error) {
+	return s.capacityProfileByID(http.MethodDelete, id, &struct{}{})
+}
+
+func (s *V5Service) capacityProfileByID(method string, id int64, input interface{}) (*CapacityProfile, error) {
+	if id <= 0 {
+		return nil, errors.New("vehicles: capacity profile ID must be positive")
+	}
+	response := &capacityProfileResponse{}
+	if err := s.vehicleRequest(method, capacityProfilesEndpoint+"/"+strconv.FormatInt(id, 10), input, response); err != nil {
+		return nil, err
+	}
+	return response.profile, nil
+}
+
+// CapacityProfileQuery selects pagination, text search and ordered sorting.
+// Non-nil pointers send explicit zero/false/empty values. SearchQuery is sent
+// as a JSON filters object; OrderBy uses indexed query parameters.
+type CapacityProfileQuery struct {
+	MergePages  *bool
+	Page        *uint
+	PerPage     *uint
+	SearchQuery *string
+	OrderBy     []V5VehicleSort
+}
+
+// CapacityProfileLinks retains nullable pagination URLs. Pref preserves the
+// alternative previous-page key published in the OpenAPI schema.
+type CapacityProfileLinks struct {
+	First *string `json:"first"`
+	Last  *string `json:"last"`
+	Prev  *string `json:"prev"`
+	Pref  *string `json:"pref"`
+	Next  *string `json:"next"`
+}
+
+// CapacityProfileMeta retains the pagination metadata returned by the API.
+type CapacityProfileMeta struct {
+	CurrentPage *int64 `json:"current_page"`
+	From        *int64 `json:"from"`
+	LastPage    *int64 `json:"last_page"`
+	Path        string `json:"path"`
+	PerPage     *int64 `json:"per_page"`
+	To          *int64 `json:"to"`
+	Total       *int64 `json:"total"`
+}
+
+// CapacityProfileList contains one list response and its pagination metadata.
+type CapacityProfileList struct {
+	Data  []CapacityProfile      `json:"data"`
+	Links *CapacityProfileLinks `json:"links"`
+	Meta  *CapacityProfileMeta   `json:"meta"`
+}
+
+// UnmarshalJSON applies the same documented resource decoding to list entries
+// as to get/create/update/delete responses, including unit spelling aliases.
+func (result *CapacityProfileList) UnmarshalJSON(body []byte) error {
+	var response struct {
+		Data  *[]capacityProfileResponse `json:"data"`
+		Links *CapacityProfileLinks      `json:"links"`
+		Meta  *CapacityProfileMeta       `json:"meta"`
+	}
+	if err := json.Unmarshal(body, &response); err != nil {
+		return err
+	}
+	if response.Data == nil {
+		return errors.New("vehicles: response contains no capacity profile list")
+	}
+	data := make([]CapacityProfile, len(*response.Data))
+	for i, item := range *response.Data {
+		data[i] = *item.profile
+	}
+	*result = CapacityProfileList{Data: data, Links: response.Links, Meta: response.Meta}
+	return nil
+}
+
+// ListCapacityProfiles retrieves one response without following pagination
+// links. MergePages asks the server to combine pages when explicitly enabled.
+func (s *V5Service) ListCapacityProfiles(query *CapacityProfileQuery) (*CapacityProfileList, error) {
+	endpoint := capacityProfilesEndpoint
+	var input interface{}
+	if query != nil {
+		request := &struct {
+			MergePages string `http:"merge_pages"`
+			Page       *uint  `http:"page"`
+			PerPage    *uint  `http:"per_page"`
+			Filters    string `http:"filters"`
+		}{Page: query.Page, PerPage: query.PerPage}
+		if query.MergePages != nil {
+			request.MergePages = strconv.FormatBool(*query.MergePages)
+		}
+		if query.SearchQuery != nil {
+			filters, err := json.Marshal(struct {
+				SearchQuery string `json:"search_query"`
+			}{SearchQuery: *query.SearchQuery})
+			if err != nil {
+				return nil, err
+			}
+			request.Filters = string(filters)
+		}
+		if len(query.OrderBy) != 0 {
+			orderBy := url.Values{}
+			for i, order := range query.OrderBy {
+				index := strconv.Itoa(i)
+				orderBy.Set("order_by["+index+"][0]", order.Field)
+				orderBy.Set("order_by["+index+"][1]", order.Direction)
+			}
+			endpoint += "?" + orderBy.Encode()
+		}
+		input = request
+	}
+	response := &CapacityProfileList{}
+	if err := s.vehicleRequest(http.MethodGet, endpoint, input, response); err != nil {
+		return nil, err
+	}
+	return response, nil
 }
