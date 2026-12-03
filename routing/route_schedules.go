@@ -70,8 +70,16 @@ func (s *RecurringRoutesService) CreateRouteSchedule(input *RouteSchedule) ([]Ro
 
 // UpdateRouteSchedule updates assignments for the given route and returns the resulting list.
 func (s *RecurringRoutesService) UpdateRouteSchedule(routeID string, changes *RouteScheduleUpdate) ([]RouteSchedule, error) {
-	if routeID == "" || routeID == "." || routeID == ".." || changes == nil {
+	endpoint, err := routeSchedulePath(routeID)
+	if err != nil || changes == nil {
 		return nil, errors.New("routing: a route ID and schedule changes are required")
 	}
-	return s.routeSchedules(http.MethodPut, routeSchedulesEndpoint+"/"+url.PathEscape(routeID), changes)
+	return s.routeSchedules(http.MethodPut, endpoint, changes)
+}
+
+func routeSchedulePath(routeID string) (string, error) {
+	if routeID == "" || routeID == "." || routeID == ".." {
+		return "", errors.New("routing: a route ID is required")
+	}
+	return routeSchedulesEndpoint + "/" + url.PathEscape(routeID), nil
 }
