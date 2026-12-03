@@ -14,12 +14,12 @@ import (
 
 type connectionFixture struct {
 	method, path string
-	query, form url.Values
-	response string
-	status int
+	query, form  url.Values
+	response     string
+	status       int
 	transportErr error
 	responseBody io.ReadCloser
-	calls int
+	calls        int
 }
 
 func (fixture *connectionFixture) RoundTrip(request *http.Request) (*http.Response, error) {
@@ -62,9 +62,9 @@ func (fixture *connectionFixture) RoundTrip(request *http.Request) (*http.Respon
 	}
 	return &http.Response{
 		StatusCode: fixture.status,
-		Header: http.Header{"Content-Type": []string{"application/json"}},
-		Body: bodyReader,
-		Request: request,
+		Header:     http.Header{"Content-Type": []string{"application/json"}},
+		Body:       bodyReader,
+		Request:    request,
 	}, nil
 }
 

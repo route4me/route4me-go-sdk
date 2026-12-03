@@ -17,9 +17,9 @@ import (
 
 const (
 	// ConnectionBaseURL is the host used by the legacy v4 connection API.
-	ConnectionBaseURL = "https://api.route4me.com"
+	ConnectionBaseURL   = "https://api.route4me.com"
 	connectionsEndpoint = "/api.v4/telematics/connections.php"
-	registerEndpoint = "/api.v4/telematics/register.php"
+	registerEndpoint    = "/api.v4/telematics/register.php"
 )
 
 // ConnectionService manages legacy v4 telematics connections on the main API.
@@ -42,7 +42,7 @@ func NewConnectionServiceWithOptions(apiKey string, timeout time.Duration, baseU
 // Its message excludes response contents, which can contain credentials.
 type HTTPError struct {
 	StatusCode int
-	Body []byte
+	Body       []byte
 }
 
 func (err *HTTPError) Error() string {
@@ -51,16 +51,16 @@ func (err *HTTPError) Error() string {
 
 func (err *HTTPError) Unwrap() error { return route4me.InvalidStatusCode }
 
-type connectionRequestError struct { cause error }
+type connectionRequestError struct{ cause error }
 
 func (err *connectionRequestError) Error() string { return "telematics: HTTP request failed" }
 func (err *connectionRequestError) Unwrap() error { return err.cause }
 func (err *connectionRequestError) Timeout() bool {
-	var timeout interface { Timeout() bool }
+	var timeout interface{ Timeout() bool }
 	return errors.As(err.cause, &timeout) && timeout.Timeout()
 }
 func (err *connectionRequestError) Temporary() bool {
-	var temporary interface { Temporary() bool }
+	var temporary interface{ Temporary() bool }
 	return errors.As(err.cause, &temporary) && temporary.Temporary()
 }
 

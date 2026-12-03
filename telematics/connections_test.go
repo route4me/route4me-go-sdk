@@ -84,7 +84,10 @@ func TestConnectionServiceRequiredInput(t *testing.T) {
 		func() error { _, err := service.Get("example-token", ""); return err },
 		func() error { _, err := service.Delete("example-token", ""); return err },
 		func() error { _, err := service.Create("example-token", nil); return err },
-		func() error { _, err := service.Update("example-token", "", &telematics.ConnectionParameters{}); return err },
+		func() error {
+			_, err := service.Update("example-token", "", &telematics.ConnectionParameters{})
+			return err
+		},
 		func() error { _, err := service.Update("example-token", "example-connection", nil); return err },
 	}
 	for i, check := range checks {
@@ -103,7 +106,7 @@ type connectionObservedBody struct {
 }
 
 func (body *connectionObservedBody) Read(data []byte) (int, error) { return body.reader.Read(data) }
-func (body *connectionObservedBody) Close() error { body.closed = true; return nil }
+func (body *connectionObservedBody) Close() error                  { body.closed = true; return nil }
 
 type connectionReadFailure struct{}
 
@@ -133,7 +136,7 @@ func TestConnectionServiceErrorsAndBodyClosure(t *testing.T) {
 					fixture.status = http.StatusServiceUnavailable
 				}
 			}
-			httpClient := &http.Client{Transport: fixture, Timeout: 17*time.Second}
+			httpClient := &http.Client{Transport: fixture, Timeout: 17 * time.Second}
 			service.Client.Client = httpClient
 			_, err := service.List("example-token")
 			if fixture.calls != 1 || service.Client.Client != httpClient {
@@ -144,21 +147,33 @@ func TestConnectionServiceErrorsAndBodyClosure(t *testing.T) {
 			}
 			switch failure {
 			case "transport":
-				if !errors.Is(err, transportErr) { t.Fatalf("transport error = %v", err) }
-				if strings.Contains(err.Error(), "example-token") || strings.Contains(err.Error(), "example-key") || strings.Contains(err.Error(), "api_token") { t.Fatal("request query was included in the error message") }
+				if !errors.Is(err, transportErr) {
+					t.Fatalf("transport error = %v", err)
+				}
+				if strings.Contains(err.Error(), "example-token") || strings.Contains(err.Error(), "example-key") || strings.Contains(err.Error(), "api_token") {
+					t.Fatal("request query was included in the error message")
+				}
 			case "http":
 				var statusErr *telematics.HTTPError
 				if !errors.Is(err, route4me.InvalidStatusCode) || !errors.As(err, &statusErr) || statusErr.StatusCode != http.StatusTooManyRequests || string(statusErr.Body) != "synthetic unavailable response" {
 					t.Fatalf("HTTP error = %v", err)
 				}
-				if strings.Contains(err.Error(), "synthetic unavailable response") { t.Fatal("response body leaked into error message") }
+				if strings.Contains(err.Error(), "synthetic unavailable response") {
+					t.Fatal("response body leaked into error message")
+				}
 			case "JSON":
 				var syntaxErr *json.SyntaxError
-				if !errors.As(err, &syntaxErr) { t.Fatalf("JSON error = %v", err) }
+				if !errors.As(err, &syntaxErr) {
+					t.Fatalf("JSON error = %v", err)
+				}
 			case "read", "http read":
-				if !errors.Is(err, io.ErrUnexpectedEOF) { t.Fatalf("read error = %v", err) }
+				if !errors.Is(err, io.ErrUnexpectedEOF) {
+					t.Fatalf("read error = %v", err)
+				}
 			case "success":
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 			}
 		})
 	}
@@ -166,8 +181,8 @@ func TestConnectionServiceErrorsAndBodyClosure(t *testing.T) {
 
 type connectionTimeout struct{}
 
-func (connectionTimeout) Error() string { return "synthetic timeout" }
-func (connectionTimeout) Timeout() bool { return true }
+func (connectionTimeout) Error() string   { return "synthetic timeout" }
+func (connectionTimeout) Timeout() bool   { return true }
 func (connectionTimeout) Temporary() bool { return true }
 
 func TestConnectionServiceTimeout(t *testing.T) {
@@ -175,12 +190,14 @@ func TestConnectionServiceTimeout(t *testing.T) {
 		url.Values{"api_token": []string{"example-token"}}, nil, "")
 	fixture.transportErr = connectionTimeout{}
 	_, err := service.List("example-token")
-	var timeout interface { Timeout() bool }
-	var temporary interface { Temporary() bool }
+	var timeout interface{ Timeout() bool }
+	var temporary interface{ Temporary() bool }
 	if !errors.Is(err, fixture.transportErr) || !errors.As(err, &timeout) || !timeout.Timeout() || !errors.As(err, &temporary) || !temporary.Temporary() {
 		t.Fatalf("timeout behavior was lost: %v", err)
 	}
-	if strings.Contains(err.Error(), "example-token") || strings.Contains(err.Error(), "example-key") { t.Fatal("request query was included in the timeout message") }
+	if strings.Contains(err.Error(), "example-token") || strings.Contains(err.Error(), "example-key") {
+		t.Fatal("request query was included in the timeout message")
+	}
 }
 
 func TestConnectionServiceEmptyListAndRegistration(t *testing.T) {
@@ -188,10 +205,14 @@ func TestConnectionServiceEmptyListAndRegistration(t *testing.T) {
 		service, _ := newConnectionFixture(http.MethodGet, "/api.v4/telematics/connections.php",
 			url.Values{"api_token": []string{"example-token"}}, nil, response)
 		connections, err := service.List("example-token")
-		if err != nil || len(connections) != 0 { t.Fatalf("empty list: %v", err) }
+		if err != nil || len(connections) != 0 {
+			t.Fatalf("empty list: %v", err)
+		}
 	}
 	service, _ := newConnectionFixture(http.MethodGet, "/api.v4/telematics/register.php",
 		url.Values{"member_id": []string{"17"}}, nil, `{"api_token":"example-token","id":"17"}`)
 	member, err := service.RegisterMember(17)
-	if err != nil || member.ID != "17" || member.APIToken != "example-token" { t.Fatalf("registration error = %v", err) }
+	if err != nil || member.ID != "17" || member.APIToken != "example-token" {
+		t.Fatalf("registration error = %v", err)
+	}
 }
