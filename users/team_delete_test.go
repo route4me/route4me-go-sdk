@@ -18,10 +18,10 @@ import (
 
 type teamDeleteFixture struct {
 	id, response string
-	status int
+	status       int
 	transportErr error
-	body io.ReadCloser
-	calls int
+	body         io.ReadCloser
+	calls        int
 }
 
 // This fixture verifies the complete request and never delegates to a network.
@@ -60,12 +60,12 @@ func newTeamDeleteFixture(id, response string) (*users.V5Service, *teamDeleteFix
 func TestTeamDeleteRequestAndResponses(t *testing.T) {
 	for _, tc := range []struct {
 		name, response string
-		count int
-		nilResult bool
+		count          int
+		nilResult      bool
 	}{
 		{"object", sampleTeamUser, 1, false},
-		{"array", "["+sampleTeamUser+"]", 1, false},
-		{"multiple", "["+sampleTeamUser+`,{"member_id":"17"}]`, 2, false},
+		{"array", "[" + sampleTeamUser + "]", 1, false},
+		{"multiple", "[" + sampleTeamUser + `,{"member_id":"17"}]`, 2, false},
 		{"empty", `[]`, 0, false},
 		{"null", `null`, 0, true},
 	} {
@@ -104,9 +104,9 @@ func TestTeamDeleteErrors(t *testing.T) {
 	failure := errors.New("synthetic team deletion transport failure")
 	for _, tc := range []struct {
 		name, response string
-		status int
-		want error
-		message string
+		status         int
+		want           error
+		message        string
 	}{
 		{"transport", "", 0, failure, ""},
 		{"read", "partial", 200, io.ErrUnexpectedEOF, ""},
