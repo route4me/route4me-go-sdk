@@ -10,6 +10,7 @@ import (
 // TeamUserParams contains the writable fields for creating or updating a v5
 // team user. Nil pointers omit fields; non-nil pointers send explicit empty,
 // false and zero values. Response-only IDs and permission metadata are excluded.
+// The same fields are used for each member in BulkCreateTeamUsers.
 type TeamUserParams struct {
 	NewPassword          *string     `json:"new_password,omitempty"`
 	NewPicture           *string     `json:"new_member_picture,omitempty"`
