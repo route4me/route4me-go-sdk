@@ -147,7 +147,7 @@ func ExampleService_GetHybridOptimization() {
 
 	utcOffset := 0
 	optimization, err := service.GetHybridOptimization(&routing.HybridOptimizationParameters{
-		TargetDateString:       "2026-12-03",
+		TargetDateString:      "2026-12-03",
 		TimezoneOffsetMinutes: &utcOffset,
 	})
 	if err != nil {

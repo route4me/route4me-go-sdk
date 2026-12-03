@@ -127,7 +127,7 @@ func TestOptimizationServicesHybridOffset(t *testing.T) {
 		url.Values{"target_date_string": []string{"2026-12-03"}, "timezone_offset_minutes": []string{"-240"}},
 		"", `{"optimization_problem_id":"hybrid-demo"}`)
 	optimization, err := service.GetHybridOptimization(&routing.HybridOptimizationParameters{
-		TargetDateString:       "2026-12-03",
+		TargetDateString:      "2026-12-03",
 		TimezoneOffsetMinutes: &offset,
 	})
 	if err != nil || optimization.ProblemID != "hybrid-demo" {
