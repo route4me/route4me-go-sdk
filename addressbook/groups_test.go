@@ -17,7 +17,10 @@ func TestAddressBookGroupsErrors(t *testing.T) {
 		call               func(*addressbook.Service) error
 	}{
 		{name: "create", method: http.MethodPost, body: `{"group_name":"Example"}`,
-			call: func(s *addressbook.Service) error { _, err := s.AddGroup(&addressbook.Group{Name: "Example"}); return err }},
+			call: func(s *addressbook.Service) error {
+				_, err := s.AddGroup(&addressbook.Group{Name: "Example"})
+				return err
+			}},
 		{name: "get", method: http.MethodGet, query: url.Values{"group_id": []string{"group-1"}},
 			call: func(s *addressbook.Service) error { _, err := s.GetGroup("group-1"); return err }},
 		{name: "list", method: http.MethodGet,
