@@ -27,7 +27,7 @@ func (r *routeScheduleRows) UnmarshalJSON(data []byte) error {
 // GetRouteSchedule returns assignments for one route. A bare assignment from
 // the schema is returned as one entry; the list from the service retains its order.
 func (s *RecurringRoutesService) GetRouteSchedule(routeID string) ([]RouteScheduleDetail, error) {
-	endpoint, err := routeSchedulePath(routeID)
+	endpoint, err := routeIDPath(routeSchedulesEndpoint, routeID)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ type RouteSchedulePreviewDate struct {
 // GetRouteSchedulePreview looks up the route's preview between start and end.
 // Supply dates as YYYY-MM-DD. An empty boundary is omitted.
 func (s *RecurringRoutesService) GetRouteSchedulePreview(routeID, start, end string) (*RouteSchedulePreview, error) {
-	endpoint, err := routeSchedulePath(routeID)
+	endpoint, err := routeIDPath(routeSchedulesEndpoint, routeID)
 	if err != nil {
 		return nil, err
 	}
