@@ -75,18 +75,30 @@ func (c *Client) DoNoDecode(method string, endpoint string, data interface{}) (r
 // even when the body is not JSON. A body read failure returns the partial bytes
 // and the read error. The status is zero when no response was received.
 func (c *Client) DoNoDecodeWithStatus(method string, endpoint string, data interface{}) (response []byte, status int, err error) {
+	response, status, _, err = c.doNoDecode(method, endpoint, data, false)
+	return response, status, err
+}
+
+// DoNoDecodeWithHeaders sends a request and returns its raw body, HTTP status,
+// and a copy of the response headers. It has the same error and redirect
+// behavior as DoNoDecodeWithStatus. Headers are nil when no response was received.
+func (c *Client) DoNoDecodeWithHeaders(method string, endpoint string, data interface{}) (response []byte, status int, headers http.Header, err error) {
+	return c.doNoDecode(method, endpoint, data, true)
+}
+
+func (c *Client) doNoDecode(method string, endpoint string, data interface{}, copyHeaders bool) (response []byte, status int, headers http.Header, err error) {
 	var requestBody bytes.Buffer
 	var contentType string
 	//We might change this to == for better accuracy
 	if method != http.MethodGet && method != http.MethodOptions {
 		if contentType, err = c.constructBody(data, &requestBody); err != nil {
-			return nil, 0, err
+			return nil, 0, nil, err
 		}
 	}
 
 	request, err := http.NewRequest(method, c.BaseURL+endpoint, &requestBody)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, nil, err
 	}
 
 	request.Header.Set("Content-Type", contentType)
@@ -118,14 +130,17 @@ func (c *Client) DoNoDecodeWithStatus(method string, endpoint string, data inter
 	// }
 	// fmt.Println(string(b))
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, nil, err
 	}
 	defer resp.Body.Close()
+	if copyHeaders {
+		headers = resp.Header.Clone()
+	}
 	response, err = ioutil.ReadAll(resp.Body)
 	if err == nil && resp.StatusCode != http.StatusOK {
-		return response, resp.StatusCode, InvalidStatusCode
+		return response, resp.StatusCode, headers, InvalidStatusCode
 	}
-	return response, resp.StatusCode, err
+	return response, resp.StatusCode, headers, err
 }
 
 func (c *Client) Do(method string, endpoint string, data interface{}, out interface{}) error {
