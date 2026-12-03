@@ -50,7 +50,7 @@ type Order struct {
 	Started   bool `json:"is_started,omitempty"`
 	Completed bool `json:"is_completed,omitempty"`
 
-	RouteID string `http:"route_id"`
+	RouteID string `http:"route_id" json:"route_id,omitempty"`
 }
 
 type Query struct {

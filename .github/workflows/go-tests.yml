@@ -27,4 +27,6 @@ jobs:
           GOPROXY: 'off'
           GOSUMDB: 'off'
           GOTOOLCHAIN: local
-        run: go test -count=1 -v .
+        run: |
+          go test -count=1 -v .
+          go test -count=1 -short -run '^TestOrderRouteIDJSON$' -v ./orders
