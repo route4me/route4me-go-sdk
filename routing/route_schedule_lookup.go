@@ -2,6 +2,7 @@ package routing
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 )
 
@@ -31,11 +32,39 @@ func (s *RecurringRoutesService) GetRouteSchedule(routeID string) ([]RouteSchedu
 	if err != nil {
 		return nil, err
 	}
+	return s.routeScheduleDetails(http.MethodGet, endpoint, nil)
+}
+
+// RouteScheduleReplacement holds the assignment and its replacement definition.
+// Nil fields are omitted. A pointer to an empty blacklist sends an empty array.
+type RouteScheduleReplacement struct {
+	RouteScheduleUpdate
+	Name                        *string         `json:"name,omitempty"`
+	ScheduleBlacklist           *[]string       `json:"schedule_blacklist,omitempty"`
+	AdvanceInterval             *int            `json:"advance_interval,omitempty"`
+	AdvanceScheduleIntervalDays *int            `json:"advance_schedule_interval_days,omitempty"`
+	Rule                        json.RawMessage `json:"schedule,omitempty"`
+	Timezone                    *string         `json:"timezone,omitempty"`
+}
+
+// ReplaceRouteSchedule replaces an assignment's schedule configuration for one route.
+func (s *RecurringRoutesService) ReplaceRouteSchedule(routeID string, replacement *RouteScheduleReplacement) ([]RouteScheduleDetail, error) {
+	endpoint, err := routeIDPath(routeSchedulesEndpoint+"/replace", routeID)
+	if err != nil {
+		return nil, err
+	}
+	if replacement == nil {
+		return nil, errors.New("routing: a replacement schedule is required")
+	}
+	return s.routeScheduleDetails(http.MethodPut, endpoint, replacement)
+}
+
+func (s *RecurringRoutesService) routeScheduleDetails(method, endpoint string, input interface{}) ([]RouteScheduleDetail, error) {
 	var response *struct {
 		RouteScheduleDetail
 		Data routeScheduleRows `json:"data"`
 	}
-	if err := s.Client.Do(http.MethodGet, endpoint, nil, &response); err != nil || response == nil {
+	if err := s.Client.Do(method, endpoint, input, &response); err != nil || response == nil {
 		return nil, err
 	}
 	if response.Data.present {
