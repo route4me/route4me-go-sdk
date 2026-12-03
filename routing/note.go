@@ -1,7 +1,10 @@
 package routing
 
+import "encoding/json"
+
 type Note struct {
-	//NoteID
+	// ID accepts note_id and legacy note_it when decoding. The marshal key
+	// remains note_it for compatibility with existing callers.
 	ID                 int     `json:"note_it,omitempty"`
 	RouteID            string  `json:"route_id,omitempty"`
 	RouteDestinationID int     `json:"route_destination_id,omitempty"`
@@ -15,6 +18,32 @@ type Note struct {
 	UploadURL          string  `json:"upload_url"`
 	UploadExtension    string  `json:"upload_extension"`
 	DeviceType         string  `json:"device_type"`
+}
+
+// UnmarshalJSON accepts the canonical note_id while retaining legacy note_it
+// compatibility. When both keys are present, note_id takes precedence.
+func (n *Note) UnmarshalJSON(data []byte) error {
+	type noteJSON Note
+	decoded := noteJSON(*n)
+	wire := struct {
+		*noteJSON
+		CanonicalID json.RawMessage `json:"note_id"`
+		LegacyID    json.RawMessage `json:"note_it"`
+	}{noteJSON: &decoded}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	id := wire.CanonicalID
+	if len(id) == 0 {
+		id = wire.LegacyID
+	}
+	if len(id) != 0 {
+		if err := json.Unmarshal(id, &decoded.ID); err != nil {
+			return err
+		}
+	}
+	*n = Note(decoded)
+	return nil
 }
 
 type NoteQuery struct {
