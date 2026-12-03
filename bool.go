@@ -10,9 +10,10 @@ func UnmarshalJSON(bytes []byte) (bool, error) {
 	if len(str) >= 2 && strings.HasPrefix(str, `"`) && strings.HasSuffix(str, `"`) {
 		str = str[1 : len(str)-1]
 	}
-	if strings.ToLower(str) == "true" || str == "1" {
+	lower := strings.ToLower(str)
+	if lower == "true" || str == "1" {
 		return true, nil
-	} else if strings.ToLower(str) == "false" || str == "0" || str == "null" || str == "" {
+	} else if lower == "false" || str == "0" || str == "null" || str == "" {
 		return false, nil
 	} else {
 		return false, errors.New("Can't unmarshall unknown format to boolean " + str)
