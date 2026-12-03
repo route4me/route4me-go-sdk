@@ -6,10 +6,13 @@ import (
 	"net/http"
 )
 
-type routeScheduleDeletion bool
+type routeScheduleStatus struct {
+	value   bool
+	missing string
+}
 
 // The schema uses a boolean, while clients also receive a status object.
-func (status *routeScheduleDeletion) UnmarshalJSON(data []byte) error {
+func (status *routeScheduleStatus) UnmarshalJSON(data []byte) error {
 	var value *bool
 	if len(data) > 0 && data[0] == '{' {
 		var object struct {
@@ -23,21 +26,21 @@ func (status *routeScheduleDeletion) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	if value == nil {
-		return errors.New("routing: missing route schedule deletion status")
+		return errors.New(status.missing)
 	}
-	*status = routeScheduleDeletion(*value)
+	status.value = *value
 	return nil
 }
 
 // DeleteRouteSchedules removes all schedule assignments for one route.
 func (s *RecurringRoutesService) DeleteRouteSchedules(routeID string) (bool, error) {
-	endpoint, err := routeSchedulePath(routeID)
+	endpoint, err := routeIDPath(routeSchedulesEndpoint, routeID)
 	if err != nil {
 		return false, err
 	}
-	var status routeScheduleDeletion
+	status := routeScheduleStatus{missing: "routing: missing route schedule deletion status"}
 	err = s.Client.Do(http.MethodDelete, endpoint, nil, &status)
-	return bool(status), err
+	return status.value, err
 }
 
 // RouteScheduleItemsResult holds the list or status returned by item removal.
@@ -48,7 +51,7 @@ type RouteScheduleItemsResult struct {
 
 // DeleteRouteScheduleItems removes schedule items for one route.
 func (s *RecurringRoutesService) DeleteRouteScheduleItems(routeID string) (*RouteScheduleItemsResult, error) {
-	endpoint, err := routeSchedulePath(routeID)
+	endpoint, err := routeIDPath(routeSchedulesEndpoint, routeID)
 	if err != nil {
 		return nil, err
 	}
