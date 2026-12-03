@@ -8,10 +8,10 @@ import (
 	"github.com/route4me/route4me-go-sdk"
 )
 
-// V5BaseURL is the base URL for the API v5 member configuration service.
+// V5BaseURL is the base URL for API v5 member settings and account profiles.
 const V5BaseURL = "https://wh.route4me.com/modules"
 
-// V5Service reads member settings from the API v5 host.
+// V5Service reads member settings and account profiles from the API v5 host.
 type V5Service struct {
 	Client *route4me.Client
 }
