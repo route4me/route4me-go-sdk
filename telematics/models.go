@@ -15,7 +15,7 @@ type VendorQuery struct {
 	Integrated route4me.Bool `http:"is_integrated"`
 	Feature    string        `http:"feature"`
 	Country    string        `http:"country"`
-	Search     string        `http:"search"`
+	Search     string        `http:"s"`
 	Page       uint          `http:"page"`
 	PerPage    uint          `http:"per_page"`
 }
