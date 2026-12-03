@@ -40,4 +40,4 @@ jobs:
           go test -count=1 -short -run '^(ExampleService_Get|ExampleService_Log_customActivity|ExampleService_Log_specificMessage)$' -v ./activity
           go test -count=1 -short -run '^(ExampleService_(TrackAssets|GetUserLocations|SearchUserLocations|GetDeviceLocationHistory.*)|ExampleV5Service_ExportMemberHistory|TestHistoryExport.*|TestUserLocationResponses|TestHistorySpeedRepresentations)$' -v ./tracking
           go test -count=1 -short -run '^(ExampleService_GetVehicles|ExampleV5Service_GetLocations|TestV5VehicleLocations)$' -v ./vehicles
-          go test -count=1 -short -run '^(TestUpdateAvoidanceZoneNil|ExampleService_(AddTerritory|GetTerritory|GetTerritories|UpdateTerritory|DeleteTerritory|AddAvoidanceZone|GetAvoidanceZone|GetAvoidanceZones|UpdateAvoidanceZone|DeleteAvoidanceZone))$' -v ./territories
+          go test -count=1 -short -run '^(TestV5Area.*|ExampleV5Service_(GetAvoidanceZones|GetTerritories)|TestUpdateAvoidanceZoneNil|ExampleService_(AddTerritory|GetTerritory|GetTerritories|UpdateTerritory|DeleteTerritory|AddAvoidanceZone|GetAvoidanceZone|GetAvoidanceZones|UpdateAvoidanceZone|DeleteAvoidanceZone))$' -v ./territories
