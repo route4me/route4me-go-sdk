@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -43,7 +44,7 @@ func (points *geocodingResults) UnmarshalJSON(data []byte) error {
 	// Keep ordinary labels, nulls and partial results on the standard decoding path.
 	err := json.Unmarshal(data, (*[]Geocoding)(points))
 	field, ok := err.(*json.UnmarshalTypeError)
-	if !ok || field.Struct != "Geocoding" || field.Field != "confidence" || field.Value != "number" {
+	if !ok || field.Value != "number" || (field.Field != "confidence" && !strings.HasSuffix(field.Field, ".confidence")) {
 		return err
 	}
 
