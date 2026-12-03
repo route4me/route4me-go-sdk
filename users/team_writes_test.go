@@ -19,10 +19,10 @@ import (
 
 type teamWriteFixture struct {
 	method, path, body, response string
-	status                      int
-	transportErr                error
-	responseBody                io.ReadCloser
-	calls                       int
+	status                       int
+	transportErr                 error
+	responseBody                 io.ReadCloser
+	calls                        int
 }
 
 func teamWriteJSON(reader io.Reader) (interface{}, error) {

@@ -35,12 +35,12 @@ type TeamUserParams struct {
 	// The schema specifies a boolean while the cURL request uses a number.
 	// Supply a JSON boolean or number; nil omits this field.
 	DisplayMaxRoutesFutureDays json.RawMessage `json:"display_max_routes_future_days,omitempty"`
-	VendorID                  *int64          `json:"vendor_id,omitempty"`
-	DrivingRate               *float64        `json:"driving_rate,omitempty"`
-	WorkingRate               *float64        `json:"working_rate,omitempty"`
-	MileRate                  *float64        `json:"mile_rate,omitempty"`
-	IdlingRate                *float64        `json:"idling_rate,omitempty"`
-	Timezone                  *string         `json:"timezone,omitempty"`
+	VendorID                   *int64          `json:"vendor_id,omitempty"`
+	DrivingRate                *float64        `json:"driving_rate,omitempty"`
+	WorkingRate                *float64        `json:"working_rate,omitempty"`
+	MileRate                   *float64        `json:"mile_rate,omitempty"`
+	IdlingRate                 *float64        `json:"idling_rate,omitempty"`
+	Timezone                   *string         `json:"timezone,omitempty"`
 }
 
 // CreateTeamUser creates one sub-user and returns its team resource. Both the
