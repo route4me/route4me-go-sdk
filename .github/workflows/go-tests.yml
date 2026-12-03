@@ -34,6 +34,7 @@ jobs:
           go test -count=1 -v .
           go test -count=1 -short -run '^(TestOrderRouteIDJSON|TestOrderCustomFields.*|ExampleService_(Add|Delete|Get|Update|GetAll|CreateCustomField|UpdateCustomField|DeleteCustomField|GetCustomFields))$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
+          go test -count=1 -short -run '^(TestRouteDirectionDetails|ExampleService_(GetRouteDirections|GetRoute_pathPoints|GetTeamRoutes_search))$' -v ./routing
           go test -count=1 -short -run '^(TestRoutingFormSerialization|TestOptimizationServices.*|TestAddressNotes.*|ExampleService_(GetAddressNotes|AddAddressNote|RunOptimization|GetOptimization|GetOptimizations|DeleteOptimization|DeleteOptimizations|GetRouteID|UpdateOptimization_reoptimize|UpdateOptimization_addOrder|GetHybridOptimization|PredictOptimizationTime|UpdateOptimizationDestination))$' -v ./routing
           go test -count=1 -short -run '^(TestScheduleCalendar.*|ExampleService_GetScheduleCalendar.*|TestHybridDepotChanges|ExampleService_AddDepotsToHybridOptimization)$' -v ./routing
           go test -count=1 -short -run '^(TestAddressBookGroups.*|ExampleService_(Add|Get|Update|Delete|Delete_searchedContacts|AddGroup|GetGroup|GetGroups|UpdateGroup|DeleteGroup))$' -v ./addressbook
