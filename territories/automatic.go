@@ -146,6 +146,12 @@ func (s *V5Service) GetAutomaticTerritoriesJobResult(jobID string) (json.RawMess
 	if err != nil {
 		return nil, err
 	}
+	// ReadAll already gives this call ownership of the response bytes. Compact
+	// valid JSON can be returned without RawMessage making another full copy.
+	// Keep padded or invalid input on the original trimming and error path.
+	if len(body) > 0 && body[0] > ' ' && body[len(body)-1] > ' ' && json.Valid(body) {
+		return json.RawMessage(body[:len(body):len(body)]), nil
+	}
 	var result json.RawMessage
 	if err := json.Unmarshal(body, &result); err != nil {
 		return nil, err
