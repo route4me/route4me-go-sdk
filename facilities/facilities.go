@@ -114,6 +114,10 @@ type UpdateRequest struct {
 	Status      *int64            `json:"status,omitempty"`
 }
 
+// CreateRequest supplies the writable fields for creating a facility. Nil
+// fields are omitted. The API validates which fields are required.
+type CreateRequest UpdateRequest
+
 // HTTPError retains an unexpected HTTP status and its response body.
 type HTTPError struct {
 	StatusCode int
@@ -198,6 +202,18 @@ func (s *Service) ListTypes() (*TypeCollection, error) {
 	return result, nil
 }
 
+// Create posts a new facility and returns the facility resource in the response.
+func (s *Service) Create(input *CreateRequest) (*Facility, error) {
+	if input == nil {
+		return nil, errors.New("facilities: a create request is required")
+	}
+	var result *Facility
+	if err := s.request(http.MethodPost, endpoint, nil, input, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 // Update sends a JSON PUT for the facility ID and returns the updated resource.
 // A nil request is rejected; an explicitly empty request sends {}.
 func (s *Service) Update(id string, input *UpdateRequest) (*Facility, error) {
@@ -249,11 +265,7 @@ func (s *Service) request(method, path string, query url.Values, input, output i
 	if err != nil {
 		return &requestError{cause: err}
 	}
-	if query == nil {
-		query = url.Values{}
-	}
-	query.Set("api_key", s.Client.APIKey)
-	request.URL.RawQuery = query.Encode()
+	request.URL.RawQuery = facilityQuery(s.Client.APIKey, query)
 	request.Header.Set("Accept", "application/json")
 	if input != nil {
 		request.Header.Set("Content-Type", "application/json")
@@ -283,4 +295,12 @@ func (s *Service) request(method, path string, query url.Values, input, output i
 		return &requestError{cause: err}
 	}
 	return nil
+}
+
+func facilityQuery(apiKey string, query url.Values) string {
+	if len(query) == 0 {
+		return "api_key=" + url.QueryEscape(apiKey)
+	}
+	query.Set("api_key", apiKey)
+	return query.Encode()
 }

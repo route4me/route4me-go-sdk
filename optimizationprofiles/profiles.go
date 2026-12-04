@@ -70,6 +70,21 @@ func (s *Service) Get(id string) (*ProfileResponse, error) {
 	return s.profile(http.MethodGet, id, nil)
 }
 
+// Create posts a profile with a nonblank profile_name. Optional routing
+// settings, explicit nulls and the original numeric text are sent unchanged.
+// The API returns the created profile in a data envelope.
+func (s *Service) Create(fields json.RawMessage) (*ProfileResponse, error) {
+	var object Object
+	if err := json.Unmarshal(fields, &object); err != nil {
+		return nil, err
+	}
+	var name string
+	if err := json.Unmarshal(object["profile_name"], &name); err != nil || strings.TrimSpace(name) == "" {
+		return nil, errors.New("optimizationprofiles: a nonblank profile_name is required")
+	}
+	return s.requestProfile(http.MethodPost, endpoint, fields)
+}
+
 // Update sends the supplied JSON object unchanged to the ID-specific PUT path.
 // Profile fields include profile_name, is_default and optional routing settings.
 // No defaults are inserted: absent, false, zero, empty and null stay distinct.
@@ -133,6 +148,10 @@ func (s *Service) profile(method, id string, payload json.RawMessage) (*ProfileR
 	if err != nil {
 		return nil, err
 	}
+	return s.requestProfile(method, path, payload)
+}
+
+func (s *Service) requestProfile(method, path string, payload json.RawMessage) (*ProfileResponse, error) {
 	body, err := s.request(method, path, payload)
 	if err != nil {
 		return nil, err
