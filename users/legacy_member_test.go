@@ -17,14 +17,14 @@ import (
 )
 
 type memberEditFixture struct {
-	baseURL        *url.URL
+	baseURL               *url.URL
 	method, path, payload string
-	query          url.Values
-	status         int
-	headers        http.Header
-	body           *appLicenseBody
-	transportError error
-	calls          int
+	query                 url.Values
+	status                int
+	headers               http.Header
+	body                  *appLicenseBody
+	transportError        error
+	calls                 int
 }
 
 // This fixture validates one complete request without delegating to a network.
