@@ -8,6 +8,6 @@
 // needed for its connection operations.
 // GetVendorsInfo reads account-level v4 vendors with only the member token,
 // preserving credential metadata separately from public vendor catalog models.
-// GatewayService lists connections on the production telematics gateway using
+// GatewayService lists and looks up connections on the production gateway using
 // an existing API token, separately from the legacy v4 service.
 package telematics

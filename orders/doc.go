@@ -10,4 +10,7 @@
 // /order-custom-user-fields endpoint, separately from the UUID platform API.
 // GetPlatformCustomFields, UpdatePlatformCustomField and DeletePlatformCustomField
 // operate on the UUID-based /orders-platform/order-custom-user-fields definitions.
+// SearchPlatformOrders preserves JSON search criteria and one result page.
+// GetArchivedOrders reads archived orders without archiving or following cursors;
+// GetOrderGroups retrieves raw grouped-order records without assigning profiles.
 package orders
