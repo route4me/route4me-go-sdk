@@ -29,6 +29,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           go test -count=1 -short -v ./utils
+          go test -count=1 -short -run '^ExampleV5Service_Batch(Create|UpdateByIDs)$' -v ./addressbook
           go test -count=1 -short -v ./vehicleprofiles
           go test -count=1 -short -run '^(TestLegacyContactByID|TestAddressBookListPage|TestAddressBookSearch.*|TestAddressBookAddForMember.*|ExampleService_GetByID|ExampleService_Get_searchPage|ExampleService_Search|ExampleService_GetContactsByGroup.*|ExampleService_AddForMember|ExampleV5Service_(ListPage|ListByFilter))$' -v ./addressbook
           go test -count=1 -short -run '^(TestGeocoding.*|TestRapidOffline.*|TestRapidServiceCreation|ExampleService_(ForwardBulk|ForwardAddress|ReverseAddress)|ExampleRapidService_(GetAddresses|GetLimitedAddresses|GetLimitedAddressesByZipcode|GetAddressesByZipcodeAndHousenumber|GetLimitedAddressesByZipcodeAndHousenumber))$' -v ./geocoding
