@@ -3,8 +3,10 @@
 // Initialize Service.Client with a route4me.Client to list vehicles.
 // Use NewV5Service to list, get, create, update, and delete v5 vehicles or retrieve
 // their latest known locations. GetTrack retrieves a vehicle's recorded track
-// with optional start and end date filters. ListPaginated retrieves a filtered and
-// sorted page. V5Vehicle keeps the v5 field types separate from the legacy model.
+// with optional start and end date filters. GetProfileByLicense retrieves a
+// vehicle and its nested profile by license plate. ListPaginated retrieves a
+// filtered and sorted page. V5Vehicle keeps the v5 field types separate from the
+// legacy model.
 // CreateCapacityProfile, GetCapacityProfile, UpdateCapacityProfile, and
 // DeleteCapacityProfile manage profiles by numeric identifier. ListCapacityProfiles
 // retains one response's pagination links and metadata without following links.
