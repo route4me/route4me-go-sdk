@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/url"
 )
 
 // AccountVendorCredential retains a vendor's credential metadata as JSON.
@@ -46,7 +45,7 @@ func (s *ConnectionService) GetVendorsInfo(apiToken string) ([]AccountVendor, er
 	if err != nil {
 		return nil, err
 	}
-	request.URL.RawQuery = url.Values{"api_token": {apiToken}}.Encode()
+	request.URL.RawQuery = apiTokenQuery(apiToken)
 	var result []AccountVendor
 	if err := doConnectionRequest(s.Client.Client, request, &result); err != nil {
 		return nil, err
