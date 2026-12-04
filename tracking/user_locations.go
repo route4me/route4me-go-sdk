@@ -101,18 +101,32 @@ func (s *Service) GetUserLocationsForRoute(routeID string) ([]UserLocation, erro
 	}
 	matches := make([]UserLocation, 0)
 	for _, location := range locations {
-		var positions UserPositions
-		for _, position := range location.Tracking {
-			if position.RouteID == routeID {
-				positions = append(positions, position)
-			}
-		}
+		positions := positionsForRoute(location.Tracking, routeID)
 		if len(positions) > 0 {
 			location.Tracking = positions
 			matches = append(matches, location)
 		}
 	}
 	return matches, nil
+}
+
+// positions belongs to this lookup. Keep its slice if every position matches.
+// For partial matches, copy the selected positions so a small result can let
+// go of a large response and its excluded device and route strings.
+func positionsForRoute(positions UserPositions, routeID string) UserPositions {
+	for i := range positions {
+		if positions[i].RouteID == routeID {
+			continue
+		}
+		matches := append(UserPositions(nil), positions[:i]...)
+		for j := i + 1; j < len(positions); j++ {
+			if positions[j].RouteID == routeID {
+				matches = append(matches, positions[j])
+			}
+		}
+		return matches
+	}
+	return positions
 }
 
 // SearchUserLocations searches by member ID, name, or email.

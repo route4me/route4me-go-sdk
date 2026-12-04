@@ -43,6 +43,20 @@ func TestUserLocationsForRoute(t *testing.T) {
 	}
 }
 
+func TestRoutePositionResultsAreIndependent(t *testing.T) {
+	service, done := userLocationFixture("", http.StatusOK, `[{"tracking":[{"route_id":"selected","device_id":"device"},{"route_id":"selected","device_id":"device"}]}]`)
+	defer done()
+	first, err := service.GetUserLocationsForRoute("selected")
+	if err != nil || len(first) != 1 || len(first[0].Tracking) != 2 {
+		t.Fatalf("first lookup returned %+v, %v", first, err)
+	}
+	first[0].Tracking[0].DeviceID = "changed"
+	second, err := service.GetUserLocationsForRoute("selected")
+	if err != nil || len(second) != 1 || len(second[0].Tracking) != 2 || second[0].Tracking[0].DeviceID != "device" {
+		t.Fatalf("second lookup returned %+v, %v", second, err)
+	}
+}
+
 func ExampleService_GetUserLocationsForRoute() {
 	service, done := userLocationFixture("", http.StatusOK, `[{"member_data":{"member_id":42},"tracking":[{"route_id":"north","device_id":"van-a"},{"route_id":"south","device_id":"van-b"}]}]`)
 	defer done()
