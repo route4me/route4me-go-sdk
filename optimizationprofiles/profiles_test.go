@@ -174,7 +174,7 @@ func TestOptimizationProfilesResponses(t *testing.T) {
 				path += "/synthetic"
 			}
 			body := `{"items":[` + profile + `,{"id":"second"}],"meta":{"total":9007199254740995}}`
-			if operation.name == "get" || operation.name == "update" {
+			if operation.name == "get" || operation.name == "update" || operation.name == "create" {
 				body = `{"data":` + profile + `,"future":{"version":9007199254740995}}`
 			} else if operation.name == "delete" {
 				body = `{"status":false,"future":9007199254740995}`
@@ -185,12 +185,15 @@ func TestOptimizationProfilesResponses(t *testing.T) {
 			var raw json.RawMessage
 			var err error
 			switch operation.name {
-			case "get", "update":
+			case "get", "update", "create":
 				var result *optimizationprofiles.ProfileResponse
-				if operation.name == "get" {
+				switch operation.name {
+				case "get":
 					result, err = service.Get("synthetic")
-				} else {
+				case "update":
 					result, err = service.Update("synthetic", json.RawMessage(updateBody))
+				case "create":
+					result, err = service.Create(json.RawMessage(updateBody))
 				}
 				if result != nil {
 					row, raw = result.Data, result.Raw
@@ -256,7 +259,7 @@ func TestOptimizationProfilesResponses(t *testing.T) {
 		if operation.byID {
 			path += "/synthetic"
 		}
-		if operation.name == "get" || operation.name == "update" {
+		if operation.name == "get" || operation.name == "update" || operation.name == "create" {
 			body = `{"data":[]}`
 		}
 		if operation.name == "delete" {
