@@ -17,4 +17,7 @@
 // Search sends vehicle IDs and a location and preserves the returned order.
 // BulkUpdate submits only the supplied writable fields for each vehicle and
 // retains the asynchronous acknowledgment without polling.
+// AssignTemporary assigns a vehicle to a member until an expiry; ExecuteOrder
+// submits the vehicle and its position. These use /assign and /execute and do
+// not follow redirects or perform additional actions.
 package vehicles
