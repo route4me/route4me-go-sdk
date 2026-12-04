@@ -29,9 +29,9 @@ type PlatformBatchOptions struct {
 // or empty ID list and nil Data are rejected before sending. Explicit {} data
 // remains valid; no required order property or ID format is inferred.
 type PlatformBatchUpdateRequest struct {
-	OrderIDs []string `json:"order_ids"`
-	Data PlatformOrderFields `json:"data"`
-	OrganizationAPIKey *string `json:"organization_api_key,omitempty"`
+	OrderIDs           []string            `json:"order_ids"`
+	Data               PlatformOrderFields `json:"data"`
+	OrganizationAPIKey *string             `json:"organization_api_key,omitempty"`
 }
 
 // PlatformBatchFilterRequest applies shared data using optional search/filter
@@ -40,8 +40,8 @@ type PlatformBatchUpdateRequest struct {
 // omitted, as in the reference request: no restrictive default is supplied.
 // Callers must choose the intended scope explicitly. Nil Data is rejected.
 type PlatformBatchFilterRequest struct {
-	Data PlatformOrderFields `json:"data"`
-	Search *PlatformSearchFields `json:"search,omitempty"`
+	Data    PlatformOrderFields   `json:"data"`
+	Search  *PlatformSearchFields `json:"search,omitempty"`
 	Filters *PlatformSearchFields `json:"filters,omitempty"`
 }
 
@@ -52,9 +52,9 @@ type PlatformBatchFilterRequest struct {
 // type assumptions about those additional fields.
 // Neither HTTP success nor this acknowledgment proves background completion.
 type PlatformBatchStatus struct {
-	Status *bool `json:"status"`
-	Async *bool `json:"async"`
-	Raw json.RawMessage `json:"-"`
+	Status *bool           `json:"status"`
+	Async  *bool           `json:"async"`
+	Raw    json.RawMessage `json:"-"`
 }
 
 // BatchCreatePlatformOrders posts {data:[...]} to the canonical platform batch
@@ -69,9 +69,13 @@ func (s *V5Service) BatchCreatePlatformOrders(records []PlatformOrderFields, opt
 			return nil, errors.New("orders: a batch record must be an object")
 		}
 	}
-	input := struct { Data []PlatformOrderFields `json:"data"` }{Data: records}
+	input := struct {
+		Data []PlatformOrderFields `json:"data"`
+	}{Data: records}
 	body, err := s.sendPlatformBatch(http.MethodPost, "/batch-create", &input, options)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	return decodePlatformBatchStatus(body)
 }
 
@@ -84,9 +88,13 @@ func (s *V5Service) BatchUpdatePlatformOrders(input *PlatformBatchUpdateRequest)
 		return nil, errors.New("orders: batch update IDs and data are required")
 	}
 	body, err := s.sendPlatformBatch(http.MethodPost, "/batch-update", input, nil)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	var response []PlatformOrderFields
-	if err := json.Unmarshal(body, &response); err != nil { return nil, &platformRequestError{cause: err} }
+	if err := json.Unmarshal(body, &response); err != nil {
+		return nil, &platformRequestError{cause: err}
+	}
 	return response, nil
 }
 
@@ -97,9 +105,13 @@ func (s *V5Service) BatchDeletePlatformOrders(orderIDs []string) (*PlatformBatch
 	if len(orderIDs) == 0 {
 		return nil, errors.New("orders: batch delete IDs are required")
 	}
-	input := struct { OrderIDs []string `json:"order_ids"` }{OrderIDs: orderIDs}
+	input := struct {
+		OrderIDs []string `json:"order_ids"`
+	}{OrderIDs: orderIDs}
 	body, err := s.sendPlatformBatch(http.MethodPost, "/batch-delete", &input, nil)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	return decodePlatformBatchStatus(body)
 }
 
@@ -116,7 +128,9 @@ func (s *V5Service) BatchUpdatePlatformOrdersByFilters(input *PlatformBatchFilte
 		return nil, errors.New("orders: batch criteria must be objects")
 	}
 	body, err := s.sendPlatformBatch(http.MethodPut, "/batch-update/filter", input, options)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	return decodePlatformBatchStatus(body)
 }
 
@@ -128,7 +142,9 @@ func (s *V5Service) sendPlatformBatch(method, suffix string, input interface{}, 
 	body, err := s.sendPlatformJSONQuery(method, platformBatchEndpoint+suffix, input, query)
 	if err != nil {
 		var statusError *PlatformHTTPError
-		if errors.As(err, &statusError) { return nil, err }
+		if errors.As(err, &statusError) {
+			return nil, err
+		}
 		return nil, &platformRequestError{cause: err}
 	}
 	return body, nil
@@ -136,8 +152,12 @@ func (s *V5Service) sendPlatformBatch(method, suffix string, input interface{}, 
 
 func decodePlatformBatchStatus(body []byte) (*PlatformBatchStatus, error) {
 	var response *PlatformBatchStatus
-	if err := json.Unmarshal(body, &response); err != nil { return nil, &platformRequestError{cause: err} }
-	if response == nil { return nil, errors.New("orders: expected a batch acknowledgment object") }
+	if err := json.Unmarshal(body, &response); err != nil {
+		return nil, &platformRequestError{cause: err}
+	}
+	if response == nil {
+		return nil, errors.New("orders: expected a batch acknowledgment object")
+	}
 	response.Raw = body
 	return response, nil
 }
