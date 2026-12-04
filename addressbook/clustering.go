@@ -25,7 +25,7 @@ type V5ClusteringOptions struct {
 // and coordinate precision without converting through float64.
 type V5ClusteringRequest struct {
 	Clustering *V5ClusteringOptions `json:"clustering,omitempty"`
-	Filter     json.RawMessage     `json:"filter,omitempty"`
+	Filter     json.RawMessage      `json:"filter,omitempty"`
 }
 
 // V5ClusterGeometry preserves the cluster geohash and exact numeric geometry.
