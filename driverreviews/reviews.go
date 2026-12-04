@@ -108,7 +108,7 @@ type Total struct {
 // Page retains the ordered review data, pagination and totals. Empty arrays
 // remain distinct from absent/null arrays.
 type Page struct {
-	Response `json:"-"`
+	Response   `json:"-"`
 	Data       []Review    `json:"data"`
 	Pagination *Pagination `json:"simple_pagination"`
 	Total      []Total     `json:"total"`
@@ -303,7 +303,9 @@ type HTTPError struct {
 	Response
 }
 
-func (err *HTTPError) Error() string { return fmt.Sprintf("driverreviews: HTTP status %d", err.StatusCode) }
+func (err *HTTPError) Error() string {
+	return fmt.Sprintf("driverreviews: HTTP status %d", err.StatusCode)
+}
 func (err *HTTPError) Unwrap() error { return route4me.InvalidStatusCode }
 
 type requestError struct{ cause error }
