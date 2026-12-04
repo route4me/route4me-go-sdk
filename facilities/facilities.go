@@ -114,6 +114,10 @@ type UpdateRequest struct {
 	Status      *int64            `json:"status,omitempty"`
 }
 
+// CreateRequest supplies the writable fields for creating a facility. Nil
+// fields are omitted. The API validates which fields are required.
+type CreateRequest UpdateRequest
+
 // HTTPError retains an unexpected HTTP status and its response body.
 type HTTPError struct {
 	StatusCode int
@@ -193,6 +197,18 @@ func (s *Service) GetType(id int64) (*FacilityType, error) {
 func (s *Service) ListTypes() (*TypeCollection, error) {
 	var result *TypeCollection
 	if err := s.request(http.MethodGet, endpoint+"/types", nil, nil, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+// Create posts a new facility and returns the facility resource in the response.
+func (s *Service) Create(input *CreateRequest) (*Facility, error) {
+	if input == nil {
+		return nil, errors.New("facilities: a create request is required")
+	}
+	var result *Facility
+	if err := s.request(http.MethodPost, endpoint, nil, input, &result); err != nil {
 		return nil, err
 	}
 	return result, nil
