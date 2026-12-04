@@ -62,3 +62,62 @@ func TestRequestPreservesURLQuery(t *testing.T) {
 		})
 	}
 }
+
+func TestRequestOptionalNilQuery(t *testing.T) {
+	type query struct {
+		Limit  int   `http:"limit"`
+		Offset *int  `http:"offset"`
+		Active *bool `http:"active"`
+	}
+	zero, inactive := 0, false
+	for _, method := range []string{http.MethodGet, http.MethodOptions} {
+		for _, endpoint := range []string{
+			"/query",
+			"/query?tag=one&tag=two&escaped=a%2Bb%26c&empty=&api_key=from-url&format=from-url",
+		} {
+			for _, tc := range []struct {
+				name string
+				data interface{}
+			}{
+				{name: "nil interface"},
+				{name: "nil pointer", data: (*query)(nil)},
+				{name: "empty query", data: &query{}},
+				{name: "explicit zeros", data: &query{Offset: &zero, Active: &inactive}},
+			} {
+				t.Run(method+endpoint+"/"+tc.name, func(t *testing.T) {
+					parsed, err := url.Parse(endpoint)
+					if err != nil {
+						t.Fatal(err)
+					}
+					want := parsed.Query()
+					if tc.name == "explicit zeros" {
+						want.Set("offset", "0")
+						want.Set("active", "0")
+					}
+					want.Add("api_key", "test-key")
+					want.Add("format", "json")
+					calls := 0
+					client := NewClientWithOptions("test-key", DefaultTimeout, "https://example.invalid")
+					client.Client.Transport = inspectBodyTransport(func(r *http.Request) {
+						calls++
+						if r.Method != method || r.URL.Scheme != "https" || r.URL.Host != "example.invalid" || r.URL.Path != "/query" {
+							t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+						}
+						if !reflect.DeepEqual(r.URL.Query(), want) {
+							t.Errorf("query = %v, want %v", r.URL.Query(), want)
+						}
+						if r.Body != http.NoBody || r.ContentLength != 0 || r.Header.Get("Content-Type") != "" {
+							t.Error("optional query produced a body or content type")
+						}
+					})
+					if _, err := client.DoNoDecode(method, endpoint, tc.data); err != nil {
+						t.Fatal(err)
+					}
+					if calls != 1 {
+						t.Fatalf("transport calls = %d, want 1", calls)
+					}
+				})
+			}
+		}
+	}
+}
