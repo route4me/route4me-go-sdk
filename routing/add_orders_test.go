@@ -66,7 +66,7 @@ func (fixture *addOrdersFixture) RoundTrip(request *http.Request) (*http.Respons
 
 func newAddOrdersFixture(payload, response string) (*routing.Service, *addOrdersFixture) {
 	fixture := &addOrdersFixture{
-		query: url.Values{"route_id": {"synthetic +/?=route"}, "api_key": {"synthetic +&key"}, "format": {"json"}},
+		query:   url.Values{"route_id": {"synthetic +/?=route"}, "api_key": {"synthetic +&key"}, "format": {"json"}},
 		payload: payload, status: http.StatusOK, headers: http.Header{"Content-Type": {"application/json"}},
 		body: &noteFileReader{Reader: strings.NewReader(response)},
 	}
