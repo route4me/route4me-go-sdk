@@ -36,6 +36,35 @@ type OAVendorUpdate struct {
 	VendorID *int64 `json:"vendor_id,omitempty"`
 }
 
+// OAAdminUpdate contains the administrator PUT fields. Nil omits a field.
+type OAAdminUpdate struct {
+	OAUserUpdateFields
+	Password *string `json:"password,omitempty"`
+}
+
+// UpdateAdmin updates the supplied fields on an existing OA administrator.
+func (s *OAService) UpdateAdmin(id string, fields *OAAdminUpdate) (*OAResponse, error) {
+	if !validOAPathID(id) || fields == nil {
+		return nil, errors.New("users: OA admin ID and update fields are required")
+	}
+	return s.writeOA(http.MethodPut, "/api/v1/user/admins/"+url.PathEscape(id), fields, "")
+}
+
+// SetVendorActive updates is_active for an OA telematics vendor. False
+// deactivates the account and true activates it.
+func (s *OAService) SetVendorActive(id string, active bool) (*OAResponse, error) {
+	return s.setOAActive("vendors", id, active)
+}
+
+// RegisterParticipant submits an OA participant registration. It uses the
+// registration endpoint and returns the original response without logging in.
+func (s *OAService) RegisterParticipant(fields *OAParticipantParams) (*OAResponse, error) {
+	if fields == nil {
+		return nil, errors.New("users: OA participant registration fields are required")
+	}
+	return s.writeOA(http.MethodPost, "/api/v1/user/participants/register", fields, "")
+}
+
 func validOAPathID(id string) bool {
 	return id != "" && id != "." && id != ".."
 }
