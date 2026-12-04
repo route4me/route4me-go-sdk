@@ -2,6 +2,8 @@
 // updating, and deleting Route4Me address book contacts and legacy v4 groups.
 //
 // Initialize Service.Client with a route4me.Client to make requests.
+// Service.AddForMember creates a legacy contact with an explicit member ID
+// in both the query and JSON body, using the existing Contact fields.
 // Service.GetContactsByGroup reads contacts or projected values from an existing
 // legacy group, preserving search totals and query metadata.
 // NewV5Service provides numeric-ID and area-based v5 deletion, preserving queued
