@@ -2,6 +2,8 @@
 // sessions, webinar registration, and member configuration settings.
 //
 // Initialize Service.Client with a route4me.Client to make requests.
+// Edit uses the canonical v4 user API. EditLegacyMember follows the separate
+// legacy view_users PUT examples and returns the raw response.
 // RecordAppLicensePurchase submits a completed mobile-app purchase receipt and
 // returns the raw reply without initiating an app-store transaction.
 // Use NewV5Service for v5 team lookup, single or bulk creation, updates and deletion.
