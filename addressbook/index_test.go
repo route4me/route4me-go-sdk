@@ -75,7 +75,9 @@ func TestV5AddressBookContactIndex(t *testing.T) {
 		{"page nil", "GET", "pagination", url.Values{}, "",
 			func(s *addressbook.V5Service) (*addressbook.V5ContactPage, error) { return s.ListPage(nil) }},
 		{"filtered page", "POST", "pagination", url.Values{}, base + `,"page":2,"per_page":0}`,
-			func(s *addressbook.V5Service) (*addressbook.V5ContactPage, error) { return s.ListPageByFilter(pageBody) }},
+			func(s *addressbook.V5Service) (*addressbook.V5ContactPage, error) {
+				return s.ListPageByFilter(pageBody)
+			}},
 		{"filtered page nil", "POST", "pagination", url.Values{}, "{}",
 			func(s *addressbook.V5Service) (*addressbook.V5ContactPage, error) { return s.ListPageByFilter(nil) }},
 		{"empty fields", "POST", "all", url.Values{}, `{"fields":[]}`,
