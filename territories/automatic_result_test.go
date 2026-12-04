@@ -6,8 +6,12 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"reflect"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/route4me/route4me-go-sdk/territories"
 )
 
 func TestAutomaticTerritoriesResultJSONCompatibility(t *testing.T) {
@@ -119,5 +123,65 @@ func TestAutomaticTerritoriesResultOwnership(t *testing.T) {
 	extended[0] = '['
 	if second[0] != '{' {
 		t.Fatal("appending reused the returned result's backing storage")
+	}
+}
+
+func TestAutomaticTerritoriesResultWithHeaders(t *testing.T) {
+	headers := http.Header{"X-Job-Id": {"job-1"}, "X-Extra": {"one", "two"}, "Location": {"/unrelated"}}
+	want := headers.Clone()
+	for _, tc := range []struct {
+		status int
+		body   string
+	}{
+		{http.StatusOK, `{"clusters":[]}`},
+		{http.StatusConflict, "still processing"},
+	} {
+		service := automaticExample(http.MethodGet, "/job-tracker/result/job-1", "", tc.status, headers, tc.body)
+		result, err := service.GetAutomaticTerritoriesJobResult("job-1")
+		if tc.status == http.StatusOK {
+			if err != nil || string(result) != tc.body {
+				t.Fatalf("result = %s, %v", result, err)
+			}
+		} else {
+			var httpErr *territories.AutomaticTerritoriesHTTPError
+			if result != nil || !errors.As(err, &httpErr) || httpErr.StatusCode != tc.status || string(httpErr.Body) != tc.body {
+				t.Fatalf("unexpected error response: %s, %v", result, err)
+			}
+		}
+		if !reflect.DeepEqual(headers, want) {
+			t.Fatal("result lookup changed transport-owned headers")
+		}
+	}
+}
+
+// Use the same payload and transport to compare the full public result call
+// across revisions. Only the number of response header entries changes.
+func BenchmarkAutomaticTerritoriesResultHeaders(b *testing.B) {
+	const payload = `{"clusters":[{"id":9007199254740993}]}`
+	for _, count := range []int{0, 8, 64} {
+		b.Run("Headers"+strconv.Itoa(count), func(b *testing.B) {
+			headers := make(http.Header, count)
+			for i := 0; i < count; i++ {
+				headers["X-Example-"+strconv.Itoa(i)] = []string{"first", "second"}
+			}
+			service := territories.NewV5ServiceWithOptions("example-key", 0, "https://example.invalid")
+			service.Client.Client.Transport = exampleTransport(func(r *http.Request) (*http.Response, error) {
+				return &http.Response{StatusCode: http.StatusOK, Header: headers, Body: io.NopCloser(strings.NewReader(payload)), Request: r}, nil
+			})
+			var result json.RawMessage
+			var err error
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				result, err = service.GetAutomaticTerritoriesJobResult("job-1")
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+			b.StopTimer()
+			if string(result) != payload {
+				b.Fatal("result bytes changed")
+			}
+		})
 	}
 }

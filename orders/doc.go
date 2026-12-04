@@ -6,4 +6,6 @@
 // order changes without automatic polling or cursor advancement.
 // NewV5Service uses the separate v5 host for GetHistory, retaining response
 // cursors and raw history diff/model values without following pagination.
+// V5Service.GetCustomFields lists numeric-ID field definitions from the v5
+// /order-custom-user-fields endpoint, separately from the UUID platform API.
 package orders
