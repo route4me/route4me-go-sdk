@@ -19,6 +19,7 @@ type v5VehicleFixture struct {
 	status                       int
 	transportErr                 error
 	responseBody                 io.ReadCloser
+	responseHeader               http.Header
 	calls                        int
 }
 
@@ -76,7 +77,11 @@ func (fixture *v5VehicleFixture) RoundTrip(request *http.Request) (*http.Respons
 	if responseBody == nil {
 		responseBody = io.NopCloser(strings.NewReader(fixture.response))
 	}
-	return &http.Response{StatusCode: fixture.status, Body: responseBody, Header: make(http.Header), Request: request}, nil
+	headers := fixture.responseHeader
+	if headers == nil {
+		headers = make(http.Header)
+	}
+	return &http.Response{StatusCode: fixture.status, Body: responseBody, Header: headers, Request: request}, nil
 }
 
 // The examples replace the HTTP transport with synthetic responses. For account
