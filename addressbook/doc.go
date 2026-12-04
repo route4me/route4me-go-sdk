@@ -17,6 +17,9 @@
 // access the separate v5 address-book location-type definitions.
 // GetLocationsList and GetLocationsCombined POST location filters and return one
 // page, preserving exact row fields and combined configuration without paging.
+// GetLocationsClustering, GetLocationsHeatmap and GetLocationsTerritories POST
+// the corresponding location requests and preserve geometry, numeric rows and
+// territory metadata without interpreting column meanings or fetching pages.
 // GetByID and GetByIDs retrieve v5 contacts while preserving JSON fields and
 // numeric precision; the batch result also retains field names and total.
 // GetClusters and GetClustersByFilter retrieve v5 address clusters with exact
