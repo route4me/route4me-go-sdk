@@ -42,7 +42,22 @@ func (s *RouteStatusService) SetStopStatus(destinationIDs []int64, status string
 	}
 	req.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
 	req.Header.Set("Content-Type", "application/json")
-	client := *s.Client.Client
+	body, err := sendStopStatusRequest(s.Client.Client, req)
+	if err != nil {
+		return nil, err
+	}
+	var result *StopStatusResult
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, err
+	}
+	if result == nil {
+		return nil, errors.New("routing: expected a stop status acknowledgment")
+	}
+	return result, nil
+}
+
+func sendStopStatusRequest(configured *http.Client, req *http.Request) ([]byte, error) {
+	client := *configured
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	resp, err := client.Do(req)
 	if err != nil {
@@ -56,12 +71,5 @@ func (s *RouteStatusService) SetStopStatus(destinationIDs []int64, status string
 	if resp.StatusCode != http.StatusOK {
 		return nil, &RouteStatusHTTPError{StatusCode: resp.StatusCode, Body: body}
 	}
-	var result *StopStatusResult
-	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, err
-	}
-	if result == nil {
-		return nil, errors.New("routing: expected a stop status acknowledgment")
-	}
-	return result, nil
+	return body, nil
 }
