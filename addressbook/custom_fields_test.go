@@ -20,6 +20,7 @@ type contactListFixture struct {
 	path     string
 	response string
 	status   int
+	header   http.Header
 	err      error
 	body     io.ReadCloser
 	calls    int
@@ -48,7 +49,7 @@ func (fixture *contactListFixture) RoundTrip(request *http.Request) (*http.Respo
 	if body == nil {
 		body = io.NopCloser(strings.NewReader(fixture.response))
 	}
-	return &http.Response{StatusCode: fixture.status, Body: body, Request: request}, nil
+	return &http.Response{StatusCode: fixture.status, Header: fixture.header, Body: body, Request: request}, nil
 }
 
 func contactListService(path, response string) (*addressbook.V5Service, *contactListFixture) {
