@@ -7,4 +7,5 @@
 // RouteStatusService reads current route status and status history from v5.
 // V5Service reads standard and fallback route datatable configuration.
 // It also retrieves bare route lists and pages with retained metadata.
+// ExportRoute returns v5 route export files as unchanged bytes with headers.
 package routing

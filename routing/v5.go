@@ -9,7 +9,7 @@ import (
 // V5BaseURL is the published host and base path for API v5 routes.
 const V5BaseURL = "https://wh.route4me.com/modules"
 
-// V5Service reads API v5 route resources. Legacy v4 methods remain on Service.
+// V5Service provides API v5 route resources. Legacy v4 methods remain on Service.
 type V5Service struct {
 	Client *route4me.Client
 }
