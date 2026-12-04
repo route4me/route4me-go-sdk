@@ -107,6 +107,17 @@ func requestQuery(endpoint *url.URL, data interface{}) url.Values {
 	return params
 }
 
+func encodedRequestQuery(endpoint *url.URL, data interface{}, apiKey string) string {
+	if data == nil && endpoint.RawQuery == "" {
+		// These two fixed keys are already in url.Values.Encode order.
+		return "api_key=" + url.QueryEscape(apiKey) + "&format=json"
+	}
+	params := requestQuery(endpoint, data)
+	params.Add("api_key", apiKey)
+	params.Add("format", "json")
+	return params.Encode()
+}
+
 func (c *Client) doNoDecode(method string, endpoint string, data interface{}, copyHeaders bool) (response []byte, status int, headers http.Header, err error) {
 	var requestBody bytes.Buffer
 	var contentType string
@@ -122,10 +133,7 @@ func (c *Client) doNoDecode(method string, endpoint string, data interface{}, co
 	}
 
 	request.Header.Set("Content-Type", contentType)
-	params := requestQuery(request.URL, data)
-	params.Add("api_key", c.APIKey)
-	params.Add("format", "json")
-	request.URL.RawQuery = params.Encode()
+	request.URL.RawQuery = encodedRequestQuery(request.URL, data, c.APIKey)
 
 	// b, err := httputil.DumpRequestOut(request, true)
 	// if err != nil {
