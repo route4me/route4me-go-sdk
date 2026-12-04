@@ -13,6 +13,8 @@
 // NewV5Service provides numeric-ID and area-based v5 deletion, preserving queued
 // job acknowledgements separately from immediate deletion results.
 // GetCustomFields retrieves v5 address-book field definitions for filtering.
+// GetLocationTypes, GetLocationType, UpdateLocationType and DeleteLocationType
+// access the separate v5 address-book location-type definitions.
 // GetByID and GetByIDs retrieve v5 contacts while preserving JSON fields and
 // numeric precision; the batch result also retains field names and total.
 // GetClusters and GetClustersByFilter retrieve v5 address clusters with exact
