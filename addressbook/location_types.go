@@ -37,6 +37,19 @@ type LocationTypeUpdate struct {
 	IsChildType  bool    `json:"is_child_type"`
 }
 
+// LocationTypeCreate supplies the name, optional description and both
+// parent/child flags in a new location-type request.
+type LocationTypeCreate LocationTypeUpdate
+
+// CreateLocationType posts a location type to the collection and returns the
+// created object. The name must contain a non-whitespace character.
+func (s *V5Service) CreateLocationType(input *LocationTypeCreate) (LocationTypeFields, error) {
+	if input == nil || strings.TrimSpace(input.Name) == "" {
+		return nil, errors.New("addressbook: a location-type name is required")
+	}
+	return s.requestLocationTypeFields(http.MethodPost, locationTypesEndpoint, input)
+}
+
 // LocationTypeDeletion retains the deletion acknowledgment. Status preserves
 // absent/null versus false; callers must inspect it rather than infer deletion
 // from HTTP success. Raw retains any additional acknowledgment fields.
@@ -89,6 +102,10 @@ func (s *V5Service) locationTypeByID(method, id string, input interface{}) (Loca
 	if err != nil {
 		return nil, err
 	}
+	return s.requestLocationTypeFields(method, path, input)
+}
+
+func (s *V5Service) requestLocationTypeFields(method, path string, input interface{}) (LocationTypeFields, error) {
 	body, err := s.locationTypeRequest(method, path, input)
 	if err != nil {
 		return nil, err
