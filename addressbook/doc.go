@@ -5,4 +5,6 @@
 // NewV5Service provides numeric-ID and area-based v5 deletion, preserving queued
 // job acknowledgements separately from immediate deletion results.
 // GetCustomFields retrieves v5 address-book field definitions for filtering.
+// UpdateByID updates a v5 contact using an explicit path ID and JSON fields
+// that retain omitted, empty, null and numeric values separately.
 package addressbook
