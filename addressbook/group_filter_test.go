@@ -19,7 +19,7 @@ func TestAddressBookSearchGroupFilter(t *testing.T) {
 	}
 	const request = `{"fields":["address_id","address_alias","address_id"],"offset":0,"limit":1,"filter":{"display":"all","query":"Depot"}}`
 	const response = `{"results":[[9007199254740993,"Depot",9007199254740993]],"total":9007199254740995,"fields":["address_id","address_alias","address_id"],"index_query":"next"}`
-	s, calls, body := legacySearchFixture("https://example.invalid/custom", "/api.v4/address_book.php", "835", request, 200, response)
+	s, calls, body := legacyContactPostFixture("https://example.invalid/custom", "/api.v4/address_book.php", "835", request, 200, response)
 	page, err := s.GetContactsByGroupFilter(&query)
 	if err != nil || page == nil || *calls != 1 || !body.closed || len(page.Results) != 1 ||
 		string(page.Results[0]) != `[9007199254740993,"Depot",9007199254740993]` || page.Total != 9007199254740995 ||
@@ -28,7 +28,7 @@ func TestAddressBookSearchGroupFilter(t *testing.T) {
 	}
 	empty := []string{}
 	query = addressbook.GroupContactSearch{Fields: &empty, Filter: map[string]json.RawMessage{"custom": json.RawMessage(`[false,9007199254740993,null]`)}}
-	s, _, _ = legacySearchFixture("https://example.invalid", "/api.v4/address_book.php", "", `{"fields":[],"filter":{"custom":[false,9007199254740993,null]}}`, 200, `{"results":[],"total":0}`)
+	s, _, _ = legacyContactPostFixture("https://example.invalid", "/api.v4/address_book.php", "", `{"fields":[],"filter":{"custom":[false,9007199254740993,null]}}`, 200, `{"results":[],"total":0}`)
 	if page, err := s.GetContactsByGroupFilter(&query); err != nil || page == nil || page.Results == nil || len(page.Results) != 0 {
 		t.Fatalf("empty result = %+v, %v", page, err)
 	}
@@ -41,13 +41,13 @@ func TestAddressBookSearchGroupFilterErrors(t *testing.T) {
 		status int
 		body   string
 	}{{200, "null"}, {200, "{"}, {200, "[]"}, {503, "failure"}} {
-		s, calls, body := legacySearchFixture("https://example.invalid", "/api.v4/address_book.php", "", request, tc.status, tc.body)
+		s, calls, body := legacyContactPostFixture("https://example.invalid", "/api.v4/address_book.php", "", request, tc.status, tc.body)
 		page, err := s.GetContactsByGroupFilter(query)
 		if err == nil || page != nil || !body.closed || *calls != 1 || (tc.status == 503 && !errors.Is(err, route4me.InvalidStatusCode)) {
 			t.Fatalf("unexpected response for %d: %+v, %v", tc.status, page, err)
 		}
 	}
-	s, calls, _ := legacySearchFixture("https://example.invalid", "/api.v4/address_book.php", "", "", 200, "{}")
+	s, calls, _ := legacyContactPostFixture("https://example.invalid", "/api.v4/address_book.php", "", "", 200, "{}")
 	for _, input := range []*addressbook.GroupContactSearch{nil, {}, {Filter: map[string]json.RawMessage{"query": json.RawMessage("{")}}} {
 		if page, err := s.GetContactsByGroupFilter(input); page != nil || err == nil || *calls != 0 {
 			t.Fatal("invalid filter sent a request")
@@ -57,7 +57,7 @@ func TestAddressBookSearchGroupFilterErrors(t *testing.T) {
 
 func ExampleService_GetContactsByGroupFilter() {
 	const request = `{"filter":{"query":"Depot"}}`
-	s, _, _ := legacySearchFixture("https://example.invalid", "/api.v4/address_book.php", "", request, 200, `{"results":[["Depot"]],"fields":["address_alias"],"total":1}`)
+	s, _, _ := legacyContactPostFixture("https://example.invalid", "/api.v4/address_book.php", "", request, 200, `{"results":[["Depot"]],"fields":["address_alias"],"total":1}`)
 	page, err := s.GetContactsByGroupFilter(&addressbook.GroupContactSearch{
 		Filter: map[string]json.RawMessage{"query": json.RawMessage(`"Depot"`)},
 	})
