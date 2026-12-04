@@ -4,4 +4,6 @@
 // NewService uses the published API host. NewServiceWithOptions or Service.Client
 // allows a custom base URL and client. GetUpdates retrieves timestamp-selected
 // order changes without automatic polling or cursor advancement.
+// NewV5Service uses the separate v5 host for GetHistory, retaining response
+// cursors and raw history diff/model values without following pagination.
 package orders
