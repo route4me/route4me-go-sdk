@@ -4,6 +4,8 @@
 // Initialize Service.Client with a route4me.Client to make requests. Use
 // OptimizationParameters to configure an optimization and RouteQuery to select
 // routes and response details.
+// UpdateAddressCustomFields and UpdateAddressCustomData select the wrapped
+// and raw v4 destination custom-data requests and retain the address JSON.
 // RouteStatusService reads current route status and status history from v5.
 // V5Service reads standard and fallback route datatable configuration.
 // It also retrieves bare route lists and pages with retained metadata.
