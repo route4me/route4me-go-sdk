@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 	"time"
 
@@ -89,6 +90,11 @@ func (c *Client) DoNoDecodeWithHeaders(method string, endpoint string, data inte
 
 func requestQuery(endpoint *url.URL, data interface{}) url.Values {
 	if data == nil {
+		return endpoint.Query()
+	}
+	value := reflect.ValueOf(data)
+	if value.Kind() == reflect.Ptr && value.IsNil() && value.Type().Elem().Kind() == reflect.Struct {
+		// Optional query pointers remain nil when boxed in an interface.
 		return endpoint.Query()
 	}
 	params := utils.StructToURLValues("http", data)
