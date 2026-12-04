@@ -127,7 +127,9 @@ func (s *V5Service) DeleteLocationType(id string) (*LocationTypeDeletion, error)
 
 type locationTypeRequestError struct{ cause error }
 
-func (err *locationTypeRequestError) Error() string { return "addressbook: location-type request failed" }
+func (err *locationTypeRequestError) Error() string {
+	return "addressbook: location-type request failed"
+}
 func (err *locationTypeRequestError) Unwrap() error { return err.cause }
 func (err *locationTypeRequestError) Timeout() bool {
 	var timeout interface{ Timeout() bool }
