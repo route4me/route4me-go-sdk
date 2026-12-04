@@ -17,4 +17,7 @@
 // Search sends vehicle IDs and a location and preserves the returned order.
 // BulkUpdate submits only the supplied writable fields for each vehicle and
 // retains the asynchronous acknowledgment without polling.
+// Service.GetVehiclesPage adds offset/limit selection to the legacy view list.
+// Service.ListPaginated uses the separate legacy modules host and retains page
+// metadata. Both keep the caller's configured client; see their host examples.
 package vehicles
