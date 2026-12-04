@@ -7,6 +7,8 @@
 // GetCustomFields retrieves v5 address-book field definitions for filtering.
 // GetByID and GetByIDs retrieve v5 contacts while preserving JSON fields and
 // numeric precision; the batch result also retains field names and total.
+// GetClusters and GetClustersByFilter retrieve v5 address clusters with exact
+// numeric geometry and counts, retaining flat and nested response shapes.
 // UpdateByID updates a v5 contact using an explicit path ID and JSON fields
 // that retain omitted, empty, null and numeric values separately.
 package addressbook
