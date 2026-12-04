@@ -205,7 +205,7 @@ func exampleRouteBreakTrigger(kind routing.RouteBreakType) {
 	service, _ := newRouteBreaksFixture("", payload, `{"status":true}`)
 	result, err := service.InsertRouteBreaks(&routing.RouteBreaksRequest{
 		RouteIDs: []string{"synthetic-a", "synthetic-b"},
-		Breaks: []routing.RouteBreak{{Type: kind, Duration: 30, Params: []int64{10, 10}}},
+		Breaks:   []routing.RouteBreak{{Type: kind, Duration: 30, Params: []int64{10, 10}}},
 	})
 	if err != nil {
 		fmt.Println(err)
