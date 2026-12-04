@@ -1,16 +1,11 @@
 package routing
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strconv"
-
-	"github.com/route4me/route4me-go-sdk"
 )
 
 const barcodeEndpoint = "/api/v5.0/address-barcodes"
@@ -88,49 +83,6 @@ func (s *V5Service) SaveAddressBarcodes(routeID string, destinationID int64, sca
 	}
 	if !isJSONObject(body) {
 		return nil, errors.New("routing: expected a barcode acknowledgment object")
-	}
-	return body, nil
-}
-
-// v5JSONRequest sends a request with query-key authentication and no default
-// format parameter. The caller owns query and payload. Redirects are returned
-// as errors so the configured client cannot replay a write on another endpoint.
-func (s *V5Service) v5JSONRequest(method, path string, query url.Values, payload []byte) ([]byte, error) {
-	var reader io.Reader
-	if payload != nil {
-		reader = bytes.NewReader(payload)
-	}
-	req, err := http.NewRequest(method, s.Client.BaseURL+path, reader)
-	if err != nil {
-		return nil, err
-	}
-	if len(query) == 0 {
-		req.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
-	} else {
-		query.Set("api_key", s.Client.APIKey)
-		req.URL.RawQuery = query.Encode()
-	}
-	req.Header.Set("Accept", "application/json")
-	if payload != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	client := *s.Client.Client
-	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	resp, err := client.Do(req)
-	if err != nil {
-		var requestErr *url.Error
-		if errors.As(err, &requestErr) {
-			return nil, requestErr.Err
-		}
-		return nil, err
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("routing: HTTP status %d: %w", resp.StatusCode, route4me.InvalidStatusCode)
 	}
 	return body, nil
 }
