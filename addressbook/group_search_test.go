@@ -29,10 +29,10 @@ func (body *groupSearchBody) Close() error {
 // groupSearchFixture validates exactly one synthetic request and never
 // delegates to the network, including when using the published API host.
 func groupSearchFixture(baseURL, wantBody string, status int, response string) (*addressbook.Service, *int, *groupSearchBody) {
-	return legacySearchFixture(baseURL, "/api/address_book/get_search_group_addresses.php", "", wantBody, status, response)
+	return legacyContactPostFixture(baseURL, "/api/address_book/get_search_group_addresses.php", "", wantBody, status, response)
 }
 
-func legacySearchFixture(baseURL, path, version, wantBody string, status int, response string) (*addressbook.Service, *int, *groupSearchBody) {
+func legacyContactPostFixture(baseURL, path, version, wantBody string, status int, response string) (*addressbook.Service, *int, *groupSearchBody) {
 	client := route4me.NewClientWithOptions("example-key", 3*time.Second, baseURL)
 	service := &addressbook.Service{Client: client}
 	expected, err := url.Parse(baseURL)
@@ -50,12 +50,12 @@ func legacySearchFixture(baseURL, path, version, wantBody string, status int, re
 		if calls != 1 || request.Method != http.MethodPost || request.URL.Scheme != expected.Scheme || request.URL.Host != expected.Host ||
 			request.URL.EscapedPath() != expected.EscapedPath()+path || !reflect.DeepEqual(request.URL.Query(), query) ||
 			request.Header.Get("Content-Type") != "application/json" || request.Body == nil {
-			return nil, errors.New("unexpected contact group-search request")
+			return nil, errors.New("unexpected legacy contact POST request")
 		}
 		defer request.Body.Close()
 		sent, err := io.ReadAll(request.Body)
 		if err != nil || strings.TrimSpace(string(sent)) != wantBody || request.ContentLength != int64(len(sent)) {
-			return nil, errors.New("unexpected contact group-search body")
+			return nil, errors.New("unexpected legacy contact POST body")
 		}
 		return &http.Response{StatusCode: status, Body: body}, nil
 	})
