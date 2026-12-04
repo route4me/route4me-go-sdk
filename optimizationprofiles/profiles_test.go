@@ -90,6 +90,10 @@ var operations = []struct {
 	byID                          bool
 	call                          func(*optimizationprofiles.Service, string, json.RawMessage) error
 }{
+	{"create", "POST", "", updateBody, false, func(s *optimizationprofiles.Service, _ string, body json.RawMessage) error {
+		_, err := s.Create(body)
+		return err
+	}},
 	{"list", "GET", "/data-list", "", false, func(s *optimizationprofiles.Service, _ string, _ json.RawMessage) error {
 		_, err := s.List()
 		return err
@@ -313,6 +317,11 @@ func TestOptimizationProfilesErrors(t *testing.T) {
 
 func TestOptimizationProfilesValidation(t *testing.T) {
 	service, f := newFixture("", "GET", "", "", "")
+	for _, body := range []string{"", "null", "[]", "{}", `{"PROFILE_NAME":"wrong key"}`, `{"profile_name":true}`, `{"profile_name":" \t "}`, `{"profile_name":"ok"} {}`} {
+		if result, err := service.Create(json.RawMessage(body)); result != nil || err == nil {
+			t.Fatal("invalid create fields accepted")
+		}
+	}
 	for _, id := range []string{"", " \t\n", ".", ".."} {
 		for _, operation := range operations {
 			if operation.byID && operation.call(service, id, json.RawMessage(operation.payload)) == nil {
@@ -383,6 +392,19 @@ func ExampleService_Update() {
 	}
 	fmt.Println("Name:", string(result.Data["profile_name"]))
 	// Output: Name: "Updated"
+}
+
+func ExampleService_Create() {
+	const request = `{"profile_name":"City","is_default":false}`
+	const response = `{"data":{"optimization_profile_id":"new","profile_name":"City"},"unknown":9007199254740993}`
+	service, _ := newFixture("", "POST", profilePath, request, response)
+	result, err := service.Create(json.RawMessage(request))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(string(result.Data["optimization_profile_id"]))
+	// Output: "new"
 }
 
 func ExampleService_Delete() {
