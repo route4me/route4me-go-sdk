@@ -6,4 +6,6 @@
 // ConnectionService uses the main Route4Me API host for v4 connections; it does
 // not use the vendor catalog host. RegisterMember returns the member API token
 // needed for its connection operations.
+// GatewayService lists connections on the production telematics gateway using
+// an existing API token, separately from the legacy v4 service.
 package telematics
