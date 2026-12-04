@@ -12,7 +12,7 @@ import (
 // GatewayBaseURL is the public production telematics gateway host.
 const GatewayBaseURL = "https://production-api-telematics.route4me.com"
 
-// GatewayService reads telematics gateway connections with an existing API token.
+// GatewayService accesses telematics gateway connections with an existing API token.
 // It is separate from the legacy v4 ConnectionService and performs no registration.
 type GatewayService struct {
 	Client   *http.Client
