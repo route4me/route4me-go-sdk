@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"testing"
 
@@ -15,9 +16,12 @@ import (
 
 func userLocationFixture(query string, status int, body string) (*tracking.Service, func()) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		values := r.URL.Query()
+		want := url.Values{"api_key": {"test-key"}, "format": {"json"}}
+		if query != "" {
+			want.Set("query", query)
+		}
 		if r.Method != http.MethodGet || r.URL.Path != "/api/track/view_user_locations.php" ||
-			values.Get("query") != query || (len(values["query"]) > 0) != (query != "") {
+			!reflect.DeepEqual(r.URL.Query(), want) {
 			http.Error(w, "unexpected lookup", http.StatusBadRequest)
 			return
 		}
