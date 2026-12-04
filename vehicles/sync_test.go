@@ -9,7 +9,7 @@ import (
 )
 
 func TestV5VehiclesSyncPending(t *testing.T) {
-	const gatewayID int64 = 9007199254740993
+	gatewayID := int64(9007199254740993)
 	empty, sedan, diesel, year, zero := "", "sedan", "diesel", 2024, int64(0)
 	minimal := vehicles.PendingVehicle{Alias: "van", GatewayConnectionID: gatewayID, GatewayVehicleID: 42}
 	full := minimal
