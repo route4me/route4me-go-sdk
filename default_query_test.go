@@ -1,6 +1,7 @@
 package route4me
 
 import (
+	"io"
 	"net/http"
 	"net/url"
 	"testing"
@@ -46,16 +47,69 @@ func TestDefaultRequestQueryBytes(t *testing.T) {
 	}
 }
 
+func TestRequestQueryWithOnlyBodyFields(t *testing.T) {
+	type input struct {
+		Body   string  `json:"body"`
+		Limit  int     `http:"limit" json:"-"`
+		Format *string `http:"format" json:"-"`
+	}
+	empty := ""
+	for _, tc := range []struct {
+		name, url string
+		input     *input
+		extra     url.Values
+	}{
+		{"body fields", "/query", &input{Body: "example"}, nil},
+		{"empty query marker", "/query?", &input{Body: "example"}, nil},
+		{"ignored malformed query", "/query?ignored=%zz", &input{Body: "example"}, nil},
+		{"existing empty value", "/query?limit=", &input{Body: "example"}, url.Values{"limit": {""}}},
+		{"tagged and repeated defaults", "/query?format=xml", &input{Body: "example", Limit: 2, Format: &empty}, url.Values{"format": {"xml", ""}, "limit": {"2"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const key = "synthetic +&/"
+			want := tc.extra
+			if want == nil {
+				want = url.Values{}
+			}
+			want.Add("api_key", key)
+			want.Add("format", "json")
+			client := NewClientWithOptions(key, DefaultTimeout, "https://example.invalid")
+			calls := 0
+			client.Client.Transport = inspectBodyTransport(func(r *http.Request) {
+				calls++
+				if r.URL.RawQuery != want.Encode() || r.Header.Get("Content-Type") != "application/json" {
+					t.Fatalf("unexpected query or media type on %s", tc.name)
+				}
+				defer r.Body.Close()
+				body, err := io.ReadAll(r.Body)
+				if err != nil || string(body) != "{\"body\":\"example\"}\n" {
+					t.Fatalf("JSON body = %q, %v", body, err)
+				}
+			})
+			if _, err := client.DoNoDecode(http.MethodPost, tc.url, tc.input); err != nil || calls != 1 {
+				t.Fatalf("request returned %v, calls %d", err, calls)
+			}
+		})
+	}
+}
+
 func BenchmarkDefaultRequestQuery(b *testing.B) {
 	endpoint := &url.URL{Path: "/query"}
-	for _, tc := range []struct{ name, key string }{
-		{"plain", "example-key"}, {"escaped", "example +/%&= 東京"},
+	for _, tc := range []struct {
+		name, key string
+		input     interface{}
+	}{
+		{"plain", "example-key", nil}, {"escaped", "example +/%&= 東京", nil},
+		{"JSON body", "example-key", &struct{ Body string }{"example"}},
+		{"omitted filter", "example-key", &struct {
+			Limit int `http:"limit"`
+		}{}},
 	} {
 		b.Run(tc.name+"/values", func(b *testing.B) {
 			var encoded string
 			b.ReportAllocs()
 			for i := 0; i < b.N; i++ {
-				params := requestQuery(endpoint, nil)
+				params := requestQuery(endpoint, tc.input)
 				params.Add("api_key", tc.key)
 				params.Add("format", "json")
 				encoded = params.Encode()
@@ -68,7 +122,7 @@ func BenchmarkDefaultRequestQuery(b *testing.B) {
 			var encoded string
 			b.ReportAllocs()
 			for i := 0; i < b.N; i++ {
-				encoded = encodedRequestQuery(endpoint, nil, tc.key)
+				encoded = encodedRequestQuery(endpoint, tc.input, tc.key)
 			}
 			if encoded == "" {
 				b.Fatal("missing query")
