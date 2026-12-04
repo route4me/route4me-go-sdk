@@ -59,14 +59,21 @@ func (s *OAService) UpdateParticipant(id string, fields *OAParticipantUpdate) (*
 // RenameParticipantConnection updates the name of a participant's telematics
 // connection. The published PUT sends only the name in its JSON body.
 func (s *OAService) RenameParticipantConnection(participantID, connectionID, name string) (*OAResponse, error) {
-	if !validOAPathID(participantID) || !validOAPathID(connectionID) {
-		return nil, errors.New("users: OA participant and connection IDs are required")
+	path, err := participantConnectionPath(participantID, connectionID)
+	if err != nil {
+		return nil, err
 	}
 	fields := struct {
 		Name string `json:"name"`
 	}{name}
-	path := "/api/v1/user/participants/" + url.PathEscape(participantID) + "/telematics-connection/" + url.PathEscape(connectionID)
 	return s.writeOA(http.MethodPut, path, fields, "")
+}
+
+func participantConnectionPath(participantID, connectionID string) (string, error) {
+	if !validOAPathID(participantID) || !validOAPathID(connectionID) {
+		return "", errors.New("users: OA participant and connection IDs are required")
+	}
+	return "/api/v1/user/participants/" + url.PathEscape(participantID) + "/telematics-connection/" + url.PathEscape(connectionID), nil
 }
 
 // UpdateVendor sends the supplied account fields to one OA telematics vendor.
