@@ -118,6 +118,41 @@ func TestV5RouteListsRequests(t *testing.T) {
 	}
 }
 
+func TestV5RouteListsRetainedRequests(t *testing.T) {
+	for _, operation := range routeListReads {
+		search := "original + query"
+		filter := json.RawMessage(`"first"`)
+		query := &routing.RouteListQuery{Query: &search, Filters: routing.RouteListFilters{"name": filter}}
+		service := routing.NewV5ServiceWithOptions("sample", 0, "https://example.invalid")
+		var retained *http.Request
+		service.Client.Client.Transport = calendarTransport(func(req *http.Request) (*http.Response, error) {
+			retained = req
+			defer req.Body.Close()
+			// A transport may retain the request while the caller reuses its query.
+			search = "changed"
+			filter[1] = 'X'
+			*query = routing.RouteListQuery{}
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(operation.empty)), Request: req}, nil
+		})
+		if _, err := operation.get(service, query); err != nil {
+			t.Fatal(err)
+		}
+		wantQuery := url.Values{"api_key": {"sample"}, "format": {"json"}, "query": {"original + query"}}
+		if retained == nil || retained.URL.RawQuery != wantQuery.Encode() || retained.GetBody == nil {
+			t.Fatal("retained request lost the encoded query or body replay")
+		}
+		body, err := retained.GetBody()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(body)
+		body.Close()
+		if err != nil || string(data) != "{\"filters\":{\"name\":\"first\"}}\n" {
+			t.Fatal("retained request body changed when the caller reused the query")
+		}
+	}
+}
+
 func TestV5RouteListsResponse(t *testing.T) {
 	const rows = `[{"route_id":"second","member_id":9007199254740993,"addresses":[{"lat":0.1234567890123456789,"custom_data":{"future":false}}]},{"route_id":"first","future":null},{"route_id":"second"}]`
 	service, _, _ := routeListFixture("https://example.invalid", "/api/v5.0/routes", `{}`, rows, nil, 200)
