@@ -24,7 +24,7 @@ func TestAddressBookSearchFilters(t *testing.T) {
 		"fields": {"address_id,address_alias"}, "display": {"unrouted"}, "limit": {"5"},
 		"offset": {"0"}, "start": {"0"}, "end": {"12"},
 	}
-	const response = `{"results":[[9007199254740993,null],{"address_id":101,"custom":{"enabled":false}}],"total":9007199254740995,"fields":["address_id","address_alias"],"index_query":"query metadata"}`
+	const response = `{"results":[["101",""],{"address_id":9007199254740993,"custom":{"enabled":false,"note":null}}],"total":9007199254740995,"fields":["address_id","address_alias"],"index_query":"query metadata"}`
 	service, fixture := contactPageService(wantQuery, response)
 	before := *query
 	page, err := service.Search(query)
@@ -32,8 +32,8 @@ func TestAddressBookSearchFilters(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantRows := []json.RawMessage{
-		json.RawMessage(`[9007199254740993,null]`),
-		json.RawMessage(`{"address_id":101,"custom":{"enabled":false}}`),
+		json.RawMessage(`["101",""]`),
+		json.RawMessage(`{"address_id":9007199254740993,"custom":{"enabled":false,"note":null}}`),
 	}
 	if page.Total != 9007199254740995 || page.IndexQuery != "query metadata" ||
 		!reflect.DeepEqual(page.Fields, []string{"address_id", "address_alias"}) || !reflect.DeepEqual(page.Results, wantRows) {
@@ -88,7 +88,7 @@ func TestAddressBookSearchErrors(t *testing.T) {
 func ExampleService_Search() {
 	limit := 1
 	service, _ := contactPageService(url.Values{"fields": {"address_id,address_alias"}, "limit": {"1"}},
-		`{"results":[[9007199254740993,"East Depot"]],"fields":["address_id","address_alias"],"total":4}`)
+		`{"results":[["9007199254740993","East Depot"]],"fields":["address_id","address_alias"],"total":4}`)
 	page, err := service.Search(&addressbook.SearchQuery{Fields: "address_id,address_alias", Limit: &limit})
 	if err != nil {
 		fmt.Println(err)
@@ -100,5 +100,5 @@ func ExampleService_Search() {
 	}
 	// Output:
 	// [address_id address_alias] of 4
-	// [9007199254740993,"East Depot"]
+	// ["9007199254740993","East Depot"]
 }
