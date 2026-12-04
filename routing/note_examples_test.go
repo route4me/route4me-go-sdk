@@ -17,6 +17,10 @@ type noteFixture struct {
 	query, form            url.Values
 	status, calls          int
 	transportErr           error
+	baseURL                string
+	filename, fileContents string
+	responseBody           io.ReadCloser
+	responseHeader         http.Header
 }
 
 // newNoteFixture supplies synthetic responses entirely in memory. In an
@@ -27,7 +31,7 @@ func newNoteFixture(method, path string, query, form url.Values, response string
 	for key, values := range query {
 		expectedQuery[key] = append([]string(nil), values...)
 	}
-	fixture := &noteFixture{method: method, path: path, query: expectedQuery, form: form, response: response, status: http.StatusOK}
+	fixture := &noteFixture{method: method, path: path, query: expectedQuery, form: form, response: response, status: http.StatusOK, baseURL: "https://example.invalid"}
 	client := route4me.NewClientWithOptions("example-key", route4me.DefaultTimeout, "https://example.invalid")
 	client.Client.Transport = fixture
 	return &routing.Service{Client: client}, fixture
@@ -38,7 +42,7 @@ func (fixture *noteFixture) RoundTrip(request *http.Request) (*http.Response, er
 	if request.Body != nil {
 		defer request.Body.Close()
 	}
-	if request.Method != fixture.method || request.URL.Scheme != "https" || request.URL.Host != "example.invalid" || request.URL.Path != fixture.path {
+	if fixture.calls != 1 || request.Method != fixture.method || request.URL.Scheme+"://"+request.URL.Host+request.URL.EscapedPath() != fixture.baseURL+fixture.path {
 		return nil, fmt.Errorf("unexpected note request")
 	}
 	if !reflect.DeepEqual(request.URL.Query(), fixture.query) {
@@ -60,6 +64,7 @@ func (fixture *noteFixture) RoundTrip(request *http.Request) (*http.Response, er
 			return nil, err
 		}
 		form := url.Values{}
+		files := 0
 		for {
 			part, err := reader.NextPart()
 			if err == io.EOF {
@@ -69,8 +74,14 @@ func (fixture *noteFixture) RoundTrip(request *http.Request) (*http.Response, er
 				return nil, err
 			}
 			if part.FileName() != "" {
+				files++
+				contents, readErr := io.ReadAll(part)
 				part.Close()
-				return nil, fmt.Errorf("unexpected note attachment")
+				if readErr != nil || files != 1 || fixture.filename == "" || part.FormName() != "strFilename" || part.FileName() != fixture.filename ||
+					part.Header.Get("Content-Type") != "application/octet-stream" || string(contents) != fixture.fileContents {
+					return nil, fmt.Errorf("unexpected note attachment")
+				}
+				continue
 			}
 			value, err := io.ReadAll(part)
 			part.Close()
@@ -79,17 +90,25 @@ func (fixture *noteFixture) RoundTrip(request *http.Request) (*http.Response, er
 			}
 			form.Add(part.FormName(), string(value))
 		}
-		if !reflect.DeepEqual(form, fixture.form) {
+		if !reflect.DeepEqual(form, fixture.form) || (fixture.filename != "" && files != 1) {
 			return nil, fmt.Errorf("unexpected note form")
 		}
 	}
 	if fixture.transportErr != nil {
 		return nil, fixture.transportErr
 	}
+	body := fixture.responseBody
+	if body == nil {
+		body = io.NopCloser(strings.NewReader(fixture.response))
+	}
+	headers := fixture.responseHeader
+	if headers == nil {
+		headers = http.Header{"Content-Type": []string{"application/json"}}
+	}
 	return &http.Response{
 		StatusCode: fixture.status,
-		Header:     http.Header{"Content-Type": []string{"application/json"}},
-		Body:       io.NopCloser(strings.NewReader(fixture.response)),
+		Header:     headers,
+		Body:       body,
 		Request:    request,
 	}, nil
 }
@@ -114,9 +133,9 @@ func ExampleService_GetAddressNotes() {
 }
 
 // AddAddressNote sends text and an activity type in multipart fields, with
-// optional device coordinates in the query. This existing method has no file
-// attachment or custom spatial-point input; device coordinates are not those
-// separate variants.
+// optional caller-supplied device coordinates in the query. The cited clients
+// use dev_lat/dev_lng for these coordinates; no separate spatial payload is
+// established. Use AddAddressNoteWithFile for a multipart attachment.
 func ExampleService_AddAddressNote() {
 	service, _ := newNoteFixture(http.MethodPost, "/actions/addRouteNotes.php",
 		url.Values{"route_id": []string{"demo-route"}, "address_id": []string{"7"}, "dev_lat": []string{"40.1250"}, "dev_lng": []string{"-73.5000"}, "device_type": []string{"web"}},
