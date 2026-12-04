@@ -162,6 +162,41 @@ func TestDestinationCustomDataErrors(t *testing.T) {
 	}
 }
 
+func TestDestinationCustomDataRedirects(t *testing.T) {
+	for _, operation := range destinationCustomDataOperations {
+		for _, status := range []int{http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
+			expectedBody := `{}`
+			if operation.name == "wrapped" {
+				expectedBody = `{"custom_fields":{}}`
+			}
+			service, calls, body := destinationCustomDataFixture("https://example.invalid/custom", "route", 42, expectedBody, `{}`, status)
+			client := service.Client.Client
+			transport := client.Transport
+			client.Transport = calendarTransport(func(request *http.Request) (*http.Response, error) {
+				response, err := transport.RoundTrip(request)
+				if response != nil {
+					response.Header = http.Header{"Location": {"https://example.invalid/replay"}}
+				}
+				return response, err
+			})
+			redirectCalls := 0
+			client.CheckRedirect = func(*http.Request, []*http.Request) error {
+				redirectCalls++
+				return nil
+			}
+			redirectPolicy := reflect.ValueOf(client.CheckRedirect).Pointer()
+			configuredTransport := reflect.ValueOf(client.Transport).Pointer()
+			result, err := operation.call(service, "route", 42, nil)
+			if result != nil || !errors.Is(err, route4me.InvalidStatusCode) || *calls != 1 || !body.closed || redirectCalls != 0 {
+				t.Fatalf("%s status %d replayed a request: %v", operation.name, status, err)
+			}
+			if service.Client.Client != client || client.Timeout != 11*time.Second || reflect.ValueOf(client.CheckRedirect).Pointer() != redirectPolicy || reflect.ValueOf(client.Transport).Pointer() != configuredTransport {
+				t.Fatal("configured client changed")
+			}
+		}
+	}
+}
+
 func ExampleService_UpdateAddressCustomFields() {
 	service, _ := newOptimizationFixture(http.MethodPut, "/api.v4/address.php", url.Values{"route_id": {"example-route"}, "route_destination_id": {"42"}},
 		`{"custom_fields":{"door":"north"}}`, `{"route_destination_id":42,"custom_fields":{"door":"north"},"custom_fields_config":{"door":"string"}}`)
