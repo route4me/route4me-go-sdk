@@ -18,10 +18,10 @@ import (
 
 type gatewayFixture struct {
 	host, token, response string
-	status int
-	err error
-	body io.ReadCloser
-	calls int
+	status                int
+	err                   error
+	body                  io.ReadCloser
+	calls                 int
 }
 
 // All fixture values are synthetic. This transport never delegates to a network.
@@ -30,7 +30,9 @@ func (fixture *gatewayFixture) RoundTrip(request *http.Request) (*http.Response,
 	if request.Body != nil {
 		defer request.Body.Close()
 		body, err := io.ReadAll(request.Body)
-		if err != nil || len(body) != 0 { return nil, errors.New("unexpected gateway request body") }
+		if err != nil || len(body) != 0 {
+			return nil, errors.New("unexpected gateway request body")
+		}
 	}
 	if fixture.calls != 1 || request.Method != http.MethodGet || request.URL.Scheme != "https" ||
 		request.URL.Host != fixture.host || request.URL.EscapedPath() != "/api/connections" ||
@@ -39,9 +41,13 @@ func (fixture *gatewayFixture) RoundTrip(request *http.Request) (*http.Response,
 		!reflect.DeepEqual(request.URL.Query(), url.Values{"api_token": {fixture.token}}) {
 		return nil, errors.New("unexpected gateway request")
 	}
-	if fixture.err != nil { return nil, fixture.err }
+	if fixture.err != nil {
+		return nil, fixture.err
+	}
 	body := fixture.body
-	if body == nil { body = io.NopCloser(strings.NewReader(fixture.response)) }
+	if body == nil {
+		body = io.NopCloser(strings.NewReader(fixture.response))
+	}
 	return &http.Response{StatusCode: fixture.status, Body: body, Request: request}, nil
 }
 
@@ -80,9 +86,15 @@ func TestGatewayConnectionsRequest(t *testing.T) {
 	}
 }
 
-type gatewayBody struct { io.Reader; closed bool }
+type gatewayBody struct {
+	io.Reader
+	closed bool
+}
+
 func (body *gatewayBody) Close() error { body.closed = true; return nil }
+
 type gatewayReadError struct{}
+
 func (gatewayReadError) Read([]byte) (int, error) { return 0, io.ErrUnexpectedEOF }
 
 func TestGatewayConnectionsResponse(t *testing.T) {
@@ -97,13 +109,20 @@ func TestGatewayConnectionsResponse(t *testing.T) {
 	if first.ID != "9007199254740993" || first.UserID != "9223372036854775807" || first.Name != "Primary" || first.Vendor != "synthetic-vendor" || first.VendorID != "17" || first.IsEnabled == nil || !bool(*first.IsEnabled) || first.Token != "dummy-connection-token" {
 		t.Fatal("gateway identifiers, fields or boolean changed")
 	}
-	for _, item := range []struct{value *string; want string}{
-		{first.Host,"synthetic.invalid"},{first.ProviderAPIKey,"dummy-provider-key"},{first.AccountID,"dummy-account"},{first.Username,"dummy-user"},{first.Password,"dummy-password"},{first.CreatedAt,"2026-01-01"},
+	for _, item := range []struct {
+		value *string
+		want  string
+	}{
+		{first.Host, "synthetic.invalid"}, {first.ProviderAPIKey, "dummy-provider-key"}, {first.AccountID, "dummy-account"}, {first.Username, "dummy-user"}, {first.Password, "dummy-password"}, {first.CreatedAt, "2026-01-01"},
 	} {
-		if item.value == nil || *item.value != item.want { t.Fatal("gateway optional string changed") }
+		if item.value == nil || *item.value != item.want {
+			t.Fatal("gateway optional string changed")
+		}
 	}
-	for _, count := range []*int64{first.VehiclePositionRefreshRate,first.MaxIdleTime,first.SyncedVehiclesCount,first.TotalAddressesCount} {
-		if count == nil || *count != 0 { t.Fatal("gateway explicit zero changed") }
+	for _, count := range []*int64{first.VehiclePositionRefreshRate, first.MaxIdleTime, first.SyncedVehiclesCount, first.TotalAddressesCount} {
+		if count == nil || *count != 0 {
+			t.Fatal("gateway explicit zero changed")
+		}
 	}
 	if first.TotalVehiclesCount == nil || *first.TotalVehiclesCount != 9007199254740993 || string(first.LastVehiclesReload) != `"2026-01-01 00:00:00"` || string(first.LastPositionReload) != "1767225600" || string(first.LastAddressesReload) != "null" || string(first.Metadata) != `{"exact":9007199254740993}` || first.UpdatedAt != nil {
 		t.Fatal("gateway counts, raw timestamps or metadata changed")
@@ -114,47 +133,71 @@ func TestGatewayConnectionsResponse(t *testing.T) {
 }
 
 type gatewayTimeoutError struct{}
-func (gatewayTimeoutError) Error() string { return "synthetic timeout" }
-func (gatewayTimeoutError) Timeout() bool { return true }
+
+func (gatewayTimeoutError) Error() string   { return "synthetic timeout" }
+func (gatewayTimeoutError) Timeout() bool   { return true }
 func (gatewayTimeoutError) Temporary() bool { return true }
 
 func TestGatewayConnectionsErrors(t *testing.T) {
 	failure := gatewayTimeoutError{}
-	for _, tc := range []struct{name,response string;status int;readError bool}{
-		{"transport","",0,false},
-		{"created",`[]`,201,false},
-		{"no content","",204,false},
-		{"rejected",`{"error":"dummy-sensitive-response"}`,403,false},
-		{"unavailable","dummy-sensitive-response",503,false},
-		{"syntax",`[`,200,false},
-		{"trailing JSON",`[] []`,200,false},
-		{"wrong envelope",`{"data":[]}`,200,false},
-		{"partial records",`[{"id":1},{"vendor_id":false}]`,200,false},
-		{"read","partial",200,true},
-		{"error body read","partial",503,true},
+	for _, tc := range []struct {
+		name, response string
+		status         int
+		readError      bool
+	}{
+		{"transport", "", 0, false},
+		{"created", `[]`, 201, false},
+		{"no content", "", 204, false},
+		{"rejected", `{"error":"dummy-sensitive-response"}`, 403, false},
+		{"unavailable", "dummy-sensitive-response", 503, false},
+		{"syntax", `[`, 200, false},
+		{"trailing JSON", `[] []`, 200, false},
+		{"wrong envelope", `{"data":[]}`, 200, false},
+		{"partial records", `[{"id":1},{"vendor_id":false}]`, 200, false},
+		{"read", "partial", 200, true},
+		{"error body read", "partial", 503, true},
 	} {
-		t.Run(tc.name,func(t *testing.T){
-			service,fixture:=newGatewayFixture(tc.response)
-			fixture.status=tc.status
-			body:=&gatewayBody{Reader:strings.NewReader(tc.response)}
-			fixture.body=body
-			if tc.name=="transport"{fixture.err=failure}
-			if tc.readError{body.Reader=io.MultiReader(body.Reader,gatewayReadError{})}
-			result,err:=service.List()
-			if result!=nil || err==nil || fixture.calls!=1 {t.Fatal("expected one failed gateway request")}
-			if tc.name!="transport" && !body.closed {t.Fatal("gateway response body was not closed")}
+		t.Run(tc.name, func(t *testing.T) {
+			service, fixture := newGatewayFixture(tc.response)
+			fixture.status = tc.status
+			body := &gatewayBody{Reader: strings.NewReader(tc.response)}
+			fixture.body = body
+			if tc.name == "transport" {
+				fixture.err = failure
+			}
+			if tc.readError {
+				body.Reader = io.MultiReader(body.Reader, gatewayReadError{})
+			}
+			result, err := service.List()
+			if result != nil || err == nil || fixture.calls != 1 {
+				t.Fatal("expected one failed gateway request")
+			}
+			if tc.name != "transport" && !body.closed {
+				t.Fatal("gateway response body was not closed")
+			}
 			switch {
-			case tc.name=="transport":
-				var timeout interface{Timeout() bool;Temporary() bool}
-				if !errors.Is(err,failure) || !errors.As(err,&timeout) || !timeout.Timeout() || !timeout.Temporary() || strings.Contains(err.Error(),"synthetic +&? token") || strings.Contains(err.Error(),"api_token") || strings.Contains(err.Error(),"example.invalid") {t.Fatal("gateway transport error behavior changed")}
+			case tc.name == "transport":
+				var timeout interface {
+					Timeout() bool
+					Temporary() bool
+				}
+				if !errors.Is(err, failure) || !errors.As(err, &timeout) || !timeout.Timeout() || !timeout.Temporary() || strings.Contains(err.Error(), "synthetic +&? token") || strings.Contains(err.Error(), "api_token") || strings.Contains(err.Error(), "example.invalid") {
+					t.Fatal("gateway transport error behavior changed")
+				}
 			case tc.readError:
-				if !errors.Is(err,io.ErrUnexpectedEOF){t.Fatal("gateway body read error changed")}
-			case tc.status!=http.StatusOK:
+				if !errors.Is(err, io.ErrUnexpectedEOF) {
+					t.Fatal("gateway body read error changed")
+				}
+			case tc.status != http.StatusOK:
 				var statusError *telematics.HTTPError
-				if !errors.As(err,&statusError) || !errors.Is(err,route4me.InvalidStatusCode) || statusError.StatusCode!=tc.status || string(statusError.Body)!=tc.response || strings.Contains(err.Error(),"dummy-sensitive-response"){t.Fatal("gateway status or body handling changed")}
-			case tc.name=="syntax" || tc.name=="trailing JSON":
+				if !errors.As(err, &statusError) || !errors.Is(err, route4me.InvalidStatusCode) || statusError.StatusCode != tc.status || string(statusError.Body) != tc.response || strings.Contains(err.Error(), "dummy-sensitive-response") {
+					t.Fatal("gateway status or body handling changed")
+				}
+			case tc.name == "syntax" || tc.name == "trailing JSON":
 				var syntaxError *json.SyntaxError
-				if !errors.As(err,&syntaxError){t.Fatal("gateway JSON syntax error changed")}
+				if !errors.As(err, &syntaxError) {
+					t.Fatal("gateway JSON syntax error changed")
+				}
 			}
 		})
 	}
@@ -163,9 +206,14 @@ func TestGatewayConnectionsErrors(t *testing.T) {
 func ExampleGatewayService_List() {
 	// This strict synthetic transport makes no provider or authentication calls.
 	// Use NewGatewayService(existingAPIToken) for a configured gateway account.
-	service,_:=newGatewayFixture(`[{"id":17,"name":"Example fleet","vendor":"synthetic-vendor"}]`)
-	connections,err:=service.List()
-	if err!=nil{fmt.Println("Connection listing failed:",err);return}
-	for _,connection:=range connections{fmt.Println(connection.ID,connection.Name,connection.Vendor)}
+	service, _ := newGatewayFixture(`[{"id":17,"name":"Example fleet","vendor":"synthetic-vendor"}]`)
+	connections, err := service.List()
+	if err != nil {
+		fmt.Println("Connection listing failed:", err)
+		return
+	}
+	for _, connection := range connections {
+		fmt.Println(connection.ID, connection.Name, connection.Vendor)
+	}
 	// Output: 17 Example fleet synthetic-vendor
 }

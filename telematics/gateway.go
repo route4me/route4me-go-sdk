@@ -15,8 +15,8 @@ const GatewayBaseURL = "https://production-api-telematics.route4me.com"
 // GatewayService reads telematics gateway connections with an existing API token.
 // It is separate from the legacy v4 ConnectionService and performs no registration.
 type GatewayService struct {
-	Client *http.Client
-	baseURL string
+	Client   *http.Client
+	baseURL  string
 	apiToken string
 }
 
@@ -45,7 +45,7 @@ type GatewayConnection struct {
 	Username                   *string         `json:"username"`
 	Password                   *string         `json:"password"`
 	Token                      string          `json:"connection_token"`
-	IsEnabled                  *route4me.Bool   `json:"is_enabled"`
+	IsEnabled                  *route4me.Bool  `json:"is_enabled"`
 	VehiclePositionRefreshRate *int64          `json:"vehicle_position_refresh_rate"`
 	MaxIdleTime                *int64          `json:"max_idle_time"`
 	SyncedVehiclesCount        *int64          `json:"synced_vehicles_count"`
