@@ -42,8 +42,9 @@ type DynamicInsertMatchedRoute struct {
 
 // LookupRoutesForNewDestination predicts insertion positions and time/distance
 // changes with POST /api/v5.0/routes/lookup-for-new-destination. It does not insert
-// a stop or change a route. It uses the configured client and makes one request,
-// without starting or polling an asynchronous job. An empty array is non-nil;
+// a stop or change a route. It submits one lookup using the configured client
+// and its redirect policy, without starting or polling an asynchronous job.
+// An empty array is non-nil;
 // a JSON null response is nil. A nil request is rejected before transport.
 func (s *V5Service) LookupRoutesForNewDestination(request *DynamicInsertRequest) ([]DynamicInsertMatchedRoute, error) {
 	if request == nil {
