@@ -90,12 +90,30 @@ var operations = []struct {
 	byID                          bool
 	call                          func(*optimizationprofiles.Service, string, json.RawMessage) error
 }{
-	{"list", "GET", "/data-list", "", false, func(s *optimizationprofiles.Service, _ string, _ json.RawMessage) error { _, err := s.List(); return err }},
-	{"get", "GET", "", "", true, func(s *optimizationprofiles.Service, id string, _ json.RawMessage) error { _, err := s.Get(id); return err }},
-	{"update", "PUT", "", updateBody, true, func(s *optimizationprofiles.Service, id string, body json.RawMessage) error { _, err := s.Update(id, body); return err }},
-	{"delete", "DELETE", "", "", true, func(s *optimizationprofiles.Service, id string, _ json.RawMessage) error { _, err := s.Delete(id); return err }},
-	{"save entities", "POST", "/save-entities", saveBody, false, func(s *optimizationprofiles.Service, _ string, body json.RawMessage) error { _, err := s.SaveEntities(body); return err }},
-	{"delete entities", "POST", "/delete-entities", deleteBody, false, func(s *optimizationprofiles.Service, _ string, body json.RawMessage) error { _, err := s.DeleteEntities(body); return err }},
+	{"list", "GET", "/data-list", "", false, func(s *optimizationprofiles.Service, _ string, _ json.RawMessage) error {
+		_, err := s.List()
+		return err
+	}},
+	{"get", "GET", "", "", true, func(s *optimizationprofiles.Service, id string, _ json.RawMessage) error {
+		_, err := s.Get(id)
+		return err
+	}},
+	{"update", "PUT", "", updateBody, true, func(s *optimizationprofiles.Service, id string, body json.RawMessage) error {
+		_, err := s.Update(id, body)
+		return err
+	}},
+	{"delete", "DELETE", "", "", true, func(s *optimizationprofiles.Service, id string, _ json.RawMessage) error {
+		_, err := s.Delete(id)
+		return err
+	}},
+	{"save entities", "POST", "/save-entities", saveBody, false, func(s *optimizationprofiles.Service, _ string, body json.RawMessage) error {
+		_, err := s.SaveEntities(body)
+		return err
+	}},
+	{"delete entities", "POST", "/delete-entities", deleteBody, false, func(s *optimizationprofiles.Service, _ string, body json.RawMessage) error {
+		_, err := s.DeleteEntities(body)
+		return err
+	}},
 }
 
 func TestOptimizationProfilesRequests(t *testing.T) {
@@ -131,7 +149,11 @@ func TestOptimizationProfilesRequests(t *testing.T) {
 			}
 			service, f := newFixture("", operation.method, path, operation.payload, `{}`)
 			input := json.RawMessage(operation.payload)
-			f.beforeRead = func() { for i := range input { input[i] = 'X' } }
+			f.beforeRead = func() {
+				for i := range input {
+					input[i] = 'X'
+				}
+			}
 			if err := operation.call(service, "synthetic", input); err != nil {
 				t.Fatal("request body shares caller storage")
 			}
@@ -166,51 +188,80 @@ func TestOptimizationProfilesResponses(t *testing.T) {
 				} else {
 					result, err = service.Update("synthetic", json.RawMessage(updateBody))
 				}
-				if result != nil { row, raw = result.Data, result.Raw }
+				if result != nil {
+					row, raw = result.Data, result.Raw
+				}
 			case "delete":
 				var result *optimizationprofiles.Deletion
 				result, err = service.Delete("synthetic")
-				if result == nil || result.Status == nil || *result.Status { t.Fatal("false deletion acknowledgment changed") }
+				if result == nil || result.Status == nil || *result.Status {
+					t.Fatal("false deletion acknowledgment changed")
+				}
 				raw = result.Raw
 			default:
 				var result *optimizationprofiles.Collection
 				switch operation.name {
-				case "list": result, err = service.List()
-				case "save entities": result, err = service.SaveEntities(json.RawMessage(saveBody))
-				case "delete entities": result, err = service.DeleteEntities(json.RawMessage(deleteBody))
+				case "list":
+					result, err = service.List()
+				case "save entities":
+					result, err = service.SaveEntities(json.RawMessage(saveBody))
+				case "delete entities":
+					result, err = service.DeleteEntities(json.RawMessage(deleteBody))
 				}
-				if result == nil || len(result.Items) != 2 || string(result.Items[1]["id"]) != `"second"` { t.Fatal("collection order changed") }
+				if result == nil || len(result.Items) != 2 || string(result.Items[1]["id"]) != `"second"` {
+					t.Fatal("collection order changed")
+				}
 				row, raw = result.Items[0], result.Raw
 			}
-			if err != nil || string(raw) != body || f.body.closed != 1 || f.calls != 1 { t.Fatalf("response changed: %v", err) }
-			if operation.name != "delete" && (string(row["driver_id"]) != "9007199254740993" || string(row["max_volume"]) != "0.1234567890123456789" || string(row["vehicle_id"]) != "null" || string(row["is_default"]) != "false") { t.Fatal("JSON value types or precision changed") }
+			if err != nil || string(raw) != body || f.body.closed != 1 || f.calls != 1 {
+				t.Fatalf("response changed: %v", err)
+			}
+			if operation.name != "delete" && (string(row["driver_id"]) != "9007199254740993" || string(row["max_volume"]) != "0.1234567890123456789" || string(row["vehicle_id"]) != "null" || string(row["is_default"]) != "false") {
+				t.Fatal("JSON value types or precision changed")
+			}
 		}
 	}
 	for _, body := range []string{`{}`, `{"items":null}`, `{"items":[]}`} {
 		service, _ := newFixture("", "GET", profilePath+"/data-list", "", body)
 		result, err := service.List()
-		if err != nil || result == nil || len(result.Items) != 0 || (result.Items == nil) == strings.Contains(body, "[]") { t.Fatal("empty/missing/null items changed") }
+		if err != nil || result == nil || len(result.Items) != 0 || (result.Items == nil) == strings.Contains(body, "[]") {
+			t.Fatal("empty/missing/null items changed")
+		}
 	}
 	service, _ := newFixture("", "POST", profilePath+"/save-entities", saveBody, saveBody)
 	entities, err := service.SaveEntities(json.RawMessage(saveBody))
-	if err != nil || entities == nil || len(entities.Items) != 1 || string(entities.Raw) != saveBody || string(entities.Items[0]["parts"]) != `[{"guid":"part-a","data":{"is_default":false,"driver_id":9007199254740993},"config":{}},{"guid":"part-b","data":{"precision":0.1234567890123456789,"nullable":null}}]` { t.Fatal("nested entity response fields changed") }
+	if err != nil || entities == nil || len(entities.Items) != 1 || string(entities.Raw) != saveBody || string(entities.Items[0]["parts"]) != `[{"guid":"part-a","data":{"is_default":false,"driver_id":9007199254740993},"config":{}},{"guid":"part-b","data":{"precision":0.1234567890123456789,"nullable":null}}]` {
+		t.Fatal("nested entity response fields changed")
+	}
 	for _, body := range []string{`{}`, `{"data":null}`, `{"data":{}}`} {
 		service, _ := newFixture("", "GET", profilePath+"/synthetic", "", body)
 		result, err := service.Get("synthetic")
-		if err != nil || result == nil || (result.Data == nil) == strings.Contains(body, `"data":{}`) { t.Fatal("empty/missing/null data changed") }
+		if err != nil || result == nil || (result.Data == nil) == strings.Contains(body, `"data":{}`) {
+			t.Fatal("empty/missing/null data changed")
+		}
 	}
 	for _, body := range []string{`{}`, `{"status":null}`, `{"status":true}`} {
 		service, _ := newFixture("", "DELETE", profilePath+"/synthetic", "", body)
 		result, err := service.Delete("synthetic")
-		if err != nil || result == nil || (result.Status == nil) == strings.Contains(body, "true") { t.Fatal("nullable status changed") }
+		if err != nil || result == nil || (result.Status == nil) == strings.Contains(body, "true") {
+			t.Fatal("nullable status changed")
+		}
 	}
 	for _, operation := range operations {
 		path, body := profilePath+operation.suffix, `{"items":[17]}`
-		if operation.byID { path += "/synthetic" }
-		if operation.name == "get" || operation.name == "update" { body = `{"data":[]}` }
-		if operation.name == "delete" { body = `{"status":"true"}` }
+		if operation.byID {
+			path += "/synthetic"
+		}
+		if operation.name == "get" || operation.name == "update" {
+			body = `{"data":[]}`
+		}
+		if operation.name == "delete" {
+			body = `{"status":"true"}`
+		}
 		service, f := newFixture("", operation.method, path, operation.payload, body)
-		if err := operation.call(service, "synthetic", json.RawMessage(operation.payload)); err == nil || f.body.closed != 1 { t.Fatal("invalid envelope field type was coerced") }
+		if err := operation.call(service, "synthetic", json.RawMessage(operation.payload)); err == nil || f.body.closed != 1 {
+			t.Fatal("invalid envelope field type was coerced")
+		}
 	}
 }
 
@@ -221,7 +272,9 @@ func (readFailure) Read([]byte) (int, error) { return 0, io.ErrUnexpectedEOF }
 func TestOptimizationProfilesErrors(t *testing.T) {
 	for _, operation := range operations {
 		path := profilePath + operation.suffix
-		if operation.byID { path += "/synthetic" }
+		if operation.byID {
+			path += "/synthetic"
+		}
 		for _, status := range []int{302, 307, 308, 400, 404, 500} {
 			service, f := newFixture("", operation.method, path, operation.payload, "synthetic error")
 			f.status = status
@@ -229,52 +282,83 @@ func TestOptimizationProfilesErrors(t *testing.T) {
 			service.Client.Client.CheckRedirect = func(*http.Request, []*http.Request) error { redirects++; return nil }
 			err := operation.call(service, "synthetic", json.RawMessage(operation.payload))
 			var httpErr *optimizationprofiles.HTTPError
-			if !errors.Is(err, route4me.InvalidStatusCode) || !errors.As(err, &httpErr) || httpErr.StatusCode != status || string(httpErr.Body) != "synthetic error" || f.calls != 1 || f.body.closed != 1 || redirects != 0 || strings.Contains(err.Error(), "synthetic") { t.Fatal("HTTP error or redirect refusal changed") }
+			if !errors.Is(err, route4me.InvalidStatusCode) || !errors.As(err, &httpErr) || httpErr.StatusCode != status || string(httpErr.Body) != "synthetic error" || f.calls != 1 || f.body.closed != 1 || redirects != 0 || strings.Contains(err.Error(), "synthetic") {
+				t.Fatal("HTTP error or redirect refusal changed")
+			}
 		}
 		for _, body := range []string{"", "null", "[]", "17", "{", "{} {}"} {
 			service, f := newFixture("", operation.method, path, operation.payload, body)
-			if err := operation.call(service, "synthetic", json.RawMessage(operation.payload)); err == nil || f.body.closed != 1 { t.Fatal("invalid envelope accepted or left open") }
+			if err := operation.call(service, "synthetic", json.RawMessage(operation.payload)); err == nil || f.body.closed != 1 {
+				t.Fatal("invalid envelope accepted or left open")
+			}
 		}
 		for _, status := range []int{200, 500} {
 			service, f := newFixture("", operation.method, path, operation.payload, "partial")
 			f.status = status
 			f.body.Reader = io.MultiReader(f.body.Reader, readFailure{})
 			err := operation.call(service, "synthetic", json.RawMessage(operation.payload))
-			if !errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, route4me.InvalidStatusCode) || f.calls != 1 || f.body.closed != 1 { t.Fatal("read-error precedence changed") }
+			if !errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, route4me.InvalidStatusCode) || f.calls != 1 || f.body.closed != 1 {
+				t.Fatal("read-error precedence changed")
+			}
 		}
 		service, f := newFixture("", operation.method, path, operation.payload, "")
 		f.err = context.DeadlineExceeded
 		err := operation.call(service, "synthetic", json.RawMessage(operation.payload))
 		var timeout interface{ Timeout() bool }
-		if !errors.Is(err, context.DeadlineExceeded) || !errors.As(err, &timeout) || !timeout.Timeout() || f.calls != 1 || strings.Contains(err.Error(), "api_key") || strings.Contains(err.Error(), "synthetic") { t.Fatal("safe error or transport cause changed") }
+		if !errors.Is(err, context.DeadlineExceeded) || !errors.As(err, &timeout) || !timeout.Timeout() || f.calls != 1 || strings.Contains(err.Error(), "api_key") || strings.Contains(err.Error(), "synthetic") {
+			t.Fatal("safe error or transport cause changed")
+		}
 	}
 }
 
 func TestOptimizationProfilesValidation(t *testing.T) {
 	service, f := newFixture("", "GET", "", "", "")
 	for _, id := range []string{"", " \t\n", ".", ".."} {
-		for _, operation := range operations { if operation.byID && operation.call(service, id, json.RawMessage(operation.payload)) == nil { t.Fatal("invalid profile ID accepted") } }
+		for _, operation := range operations {
+			if operation.byID && operation.call(service, id, json.RawMessage(operation.payload)) == nil {
+				t.Fatal("invalid profile ID accepted")
+			}
+		}
 	}
 	for _, body := range []json.RawMessage{nil, json.RawMessage("null"), json.RawMessage("[]"), json.RawMessage("{} {}"), json.RawMessage("\u00a0{}\u00a0")} {
-		if _, err := service.Update("synthetic", body); err == nil { t.Fatal("invalid update object accepted") }
-		if _, err := service.SaveEntities(body); err == nil { t.Fatal("invalid save object accepted") }
-		if _, err := service.DeleteEntities(body); err == nil { t.Fatal("invalid delete object accepted") }
+		if _, err := service.Update("synthetic", body); err == nil {
+			t.Fatal("invalid update object accepted")
+		}
+		if _, err := service.SaveEntities(body); err == nil {
+			t.Fatal("invalid save object accepted")
+		}
+		if _, err := service.DeleteEntities(body); err == nil {
+			t.Fatal("invalid delete object accepted")
+		}
 	}
 	for _, body := range []string{`{}`, `{"items":null}`, `{"items":[]}`, `{"items":{}}`, `{"items":"invalid"}`} {
-		if _, err := service.SaveEntities(json.RawMessage(body)); err == nil { t.Fatal("invalid entity items accepted") }
-		if _, err := service.DeleteEntities(json.RawMessage(body)); err == nil { t.Fatal("invalid delete items accepted") }
+		if _, err := service.SaveEntities(json.RawMessage(body)); err == nil {
+			t.Fatal("invalid entity items accepted")
+		}
+		if _, err := service.DeleteEntities(json.RawMessage(body)); err == nil {
+			t.Fatal("invalid delete items accepted")
+		}
 	}
 	service.Client.BaseURL = ":invalid-private"
-	if _, err := service.List(); err == nil || strings.Contains(err.Error(), "private") { t.Fatal("invalid URL accepted or rendered") }
-	if f.calls != 0 { t.Fatal("invalid input reached transport") }
+	if _, err := service.List(); err == nil || strings.Contains(err.Error(), "private") {
+		t.Fatal("invalid URL accepted or rendered")
+	}
+	if f.calls != 0 {
+		t.Fatal("invalid input reached transport")
+	}
 	service, _ = newFixture("", "PUT", profilePath+"/synthetic", `{}`, `{"data":{}}`)
-	if _, err := service.Update("synthetic", json.RawMessage(`{}`)); err != nil { t.Fatal("empty update object changed") }
+	if _, err := service.Update("synthetic", json.RawMessage(`{}`)); err != nil {
+		t.Fatal("empty update object changed")
+	}
 }
 
 func ExampleService_List() {
 	service, _ := newFixture("", "GET", profilePath+"/data-list", "", `{"items":[{"optimization_profile_id":"synthetic-profile"}]}`)
 	result, err := service.List()
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("Profiles:", len(result.Items))
 	// Output: Profiles: 1
 }
@@ -282,7 +366,10 @@ func ExampleService_List() {
 func ExampleService_Get() {
 	service, _ := newFixture("", "GET", profilePath+"/synthetic", "", `{"data":{"profile_name":"Synthetic"}}`)
 	result, err := service.Get("synthetic")
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("Name:", string(result.Data["profile_name"]))
 	// Output: Name: "Synthetic"
 }
@@ -290,7 +377,10 @@ func ExampleService_Get() {
 func ExampleService_Update() {
 	service, _ := newFixture("", "PUT", profilePath+"/synthetic", `{"profile_name":"Updated","is_default":false}`, `{"data":{"profile_name":"Updated"}}`)
 	result, err := service.Update("synthetic", json.RawMessage(`{"profile_name":"Updated","is_default":false}`))
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("Name:", string(result.Data["profile_name"]))
 	// Output: Name: "Updated"
 }
@@ -298,7 +388,10 @@ func ExampleService_Update() {
 func ExampleService_Delete() {
 	service, _ := newFixture("", "DELETE", profilePath+"/synthetic", "", `{"status":true}`)
 	result, err := service.Delete("synthetic")
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("Acknowledged:", result.Status != nil && *result.Status)
 	// Output: Acknowledged: true
 }
@@ -306,7 +399,10 @@ func ExampleService_Delete() {
 func ExampleService_SaveEntities() {
 	service, _ := newFixture("", "POST", profilePath+"/save-entities", saveBody, `{"items":[{"id":"synthetic-id"}]}`)
 	result, err := service.SaveEntities(json.RawMessage(saveBody))
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("Returned entities:", len(result.Items))
 	// Output: Returned entities: 1
 }
@@ -314,7 +410,10 @@ func ExampleService_SaveEntities() {
 func ExampleService_DeleteEntities() {
 	service, _ := newFixture("", "POST", profilePath+"/delete-entities", deleteBody, `{"items":[]}`)
 	result, err := service.DeleteEntities(json.RawMessage(deleteBody))
-	if err != nil { fmt.Println(err); return }
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("Returned entities:", len(result.Items))
 	// Output: Returned entities: 0
 }
