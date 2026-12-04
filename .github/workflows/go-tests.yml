@@ -29,6 +29,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           go test -count=1 -short -v ./utils
+          go test -count=1 -short -run '^(TestV5Notes.*|ExampleService_(Get|GetByRoute|GetByDestination|GetCustomTypes))$' -v ./notes
           go test -count=1 -short -run '^(TestDriverReviews.*|ExampleService_(Create|Get|List|Update|Patch|GetSettings|GetSettingsByMember|UploadSettings))$' -v ./driverreviews
           go test -count=1 -short -run '^(TestOAAnalysis.*|ExampleService_(GetReport|GetMemberSummary|GetOriginalRouteSummary|GetAnalyzedRouteSummary|GetMonitoring|DownloadReport|DownloadRoutesComparisonReport))$' -v ./analysis
           go test -count=1 -short -run '^(TestRouteBreaks.*|ExampleV5Service_InsertRouteBreaks.*)$' -v ./routing
