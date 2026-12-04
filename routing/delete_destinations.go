@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
-	"strings"
 
 	"github.com/route4me/route4me-go-sdk"
 )
@@ -58,18 +57,22 @@ func (s *Service) DeleteRouteDestinations(destinationIDs []int64) (*RouteDestina
 	if len(destinationIDs) == 0 {
 		return nil, errors.New("routing: at least one route destination ID is required")
 	}
-	var csv strings.Builder
-	var scratch [20]byte
-	for index, id := range destinationIDs {
-		if index != 0 {
-			csv.WriteByte(',')
-		}
-		csv.Write(strconv.AppendInt(scratch[:0], id, 10))
-	}
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	if err := writer.WriteField("route_destination_ids", csv.String()); err != nil {
+	part, err := writer.CreateFormField("route_destination_ids")
+	if err != nil {
 		return nil, err
+	}
+	var scratch [21]byte
+	for index, id := range destinationIDs {
+		value := scratch[:0]
+		if index != 0 {
+			value = append(value, ',')
+		}
+		value = strconv.AppendInt(value, id, 10)
+		if _, err := part.Write(value); err != nil {
+			return nil, err
+		}
 	}
 	if err := writer.Close(); err != nil {
 		return nil, err
@@ -79,7 +82,7 @@ func (s *Service) DeleteRouteDestinations(destinationIDs []int64) (*RouteDestina
 		return nil, &routeDestinationDeleteRequestError{cause: err}
 	}
 	request.GetBody = nil
-	request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}, "format": {"json"}}.Encode()
+	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey) + "&format=json"
 	request.Header.Set("Content-Type", writer.FormDataContentType())
 	request.Header.Set("Accept", "application/json")
 	client := *s.Client.Client
