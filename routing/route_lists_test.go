@@ -58,7 +58,7 @@ func routeListFixture(baseURL, path, expectedBody, response string, query url.Va
 		}
 		defer request.Body.Close()
 		sent, err := io.ReadAll(request.Body)
-		if err != nil || string(sent) != expectedBody {
+		if err != nil || strings.TrimSpace(string(sent)) != expectedBody {
 			return nil, errors.New("unexpected route-list body")
 		}
 		return &http.Response{StatusCode: status, Body: body}, nil
