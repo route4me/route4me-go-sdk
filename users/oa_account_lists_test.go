@@ -16,10 +16,14 @@ import (
 const oaListBody = `{"data":[{"unknown":9007199254740993}],"metadata":{"total":1}}`
 
 func oaListFixture(path string, params url.Values, code int) (*users.OAService, *int, *appLicenseBody) {
+	return oaReadFixture(path, params, code, oaListBody)
+}
+
+func oaReadFixture(path string, params url.Values, code int, response string) (*users.OAService, *int, *appLicenseBody) {
 	const key = "synthetic +&/"
 	service := users.NewOAServiceWithOptions(key, 0, "https://example.invalid/base")
 	calls := 0
-	body := &appLicenseBody{Reader: strings.NewReader(oaListBody)}
+	body := &appLicenseBody{Reader: strings.NewReader(response)}
 	service.Client.Client.Transport = userReadTransport(func(r *http.Request) (*http.Response, error) {
 		calls++
 		query := url.Values{"api_key": {key}}
