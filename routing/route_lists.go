@@ -54,8 +54,9 @@ func newRouteListRequest(query *RouteListQuery) *routeListRequest {
 	if query == nil {
 		return &routeListRequest{}
 	}
-	request := routeListRequest(*query)
-	return &request
+	// The client reads both query and body fields while building the HTTP
+	// request. The transport receives only their independently encoded values.
+	return (*routeListRequest)(query)
 }
 
 // RouteListPage retains the data array and pagination metadata returned by
