@@ -5,4 +5,5 @@
 // OptimizationParameters to configure an optimization and RouteQuery to select
 // routes and response details.
 // RouteStatusService reads current route status and status history from v5.
+// V5Service reads standard and fallback route datatable configuration.
 package routing
