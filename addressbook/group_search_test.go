@@ -29,6 +29,10 @@ func (body *groupSearchBody) Close() error {
 // groupSearchFixture validates exactly one synthetic request and never
 // delegates to the network, including when using the published API host.
 func groupSearchFixture(baseURL, wantBody string, status int, response string) (*addressbook.Service, *int, *groupSearchBody) {
+	return legacySearchFixture(baseURL, "/api/address_book/get_search_group_addresses.php", "", wantBody, status, response)
+}
+
+func legacySearchFixture(baseURL, path, version, wantBody string, status int, response string) (*addressbook.Service, *int, *groupSearchBody) {
 	client := route4me.NewClientWithOptions("example-key", 3*time.Second, baseURL)
 	service := &addressbook.Service{Client: client}
 	expected, err := url.Parse(baseURL)
@@ -36,12 +40,15 @@ func groupSearchFixture(baseURL, wantBody string, status int, response string) (
 		panic(err)
 	}
 	calls := 0
+	query := url.Values{"api_key": {"example-key"}, "format": {"json"}}
+	if version != "" {
+		query.Set("app_version", version)
+	}
 	body := &groupSearchBody{Reader: strings.NewReader(response)}
 	client.Client.Transport = v5DeletionTransport(func(request *http.Request) (*http.Response, error) {
 		calls++
 		if calls != 1 || request.Method != http.MethodPost || request.URL.Scheme != expected.Scheme || request.URL.Host != expected.Host ||
-			request.URL.EscapedPath() != expected.EscapedPath()+"/api/address_book/get_search_group_addresses.php" ||
-			!reflect.DeepEqual(request.URL.Query(), url.Values{"api_key": {"example-key"}, "format": {"json"}}) ||
+			request.URL.EscapedPath() != expected.EscapedPath()+path || !reflect.DeepEqual(request.URL.Query(), query) ||
 			request.Header.Get("Content-Type") != "application/json" || request.Body == nil {
 			return nil, errors.New("unexpected contact group-search request")
 		}
