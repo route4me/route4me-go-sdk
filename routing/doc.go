@@ -12,4 +12,6 @@
 // ExportRoute returns v5 route export files as unchanged bytes with headers.
 // AddOrdersToRoute sends existing order addresses and optional route parameters,
 // returning the updated v4 Route without following update redirects.
+// DeleteRouteDestinations submits the separate bulk deletion action and retains
+// its raw response; callers can explicitly select the published API host.
 package routing
