@@ -52,12 +52,12 @@ func (s *Service) AddOrdersToRoute(query *AddOrdersToRouteQuery, addresses []jso
 		return nil, errors.New("routing: a route ID and addresses are required")
 	}
 	if parameters != nil {
-		if !routeOrderObject(parameters) {
+		if !isJSONObject(parameters) {
 			return nil, errors.New("routing: route parameters must be a JSON object or nil")
 		}
 	}
 	for _, address := range addresses {
-		if !routeOrderObject(address) {
+		if !isJSONObject(address) {
 			return nil, errors.New("routing: each order address must be a JSON object")
 		}
 	}
@@ -88,6 +88,6 @@ func (s *Service) AddOrdersToRoute(query *AddOrdersToRouteQuery, addresses []jso
 	return result, nil
 }
 
-func routeOrderObject(data json.RawMessage) bool {
+func isJSONObject(data json.RawMessage) bool {
 	return json.Valid(data) && bytes.TrimSpace(data)[0] == '{'
 }
