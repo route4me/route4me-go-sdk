@@ -16,7 +16,7 @@ const RouteStatusBaseURL = "https://wh.route4me.com/modules"
 
 const routeStatusEndpoint = "/api/v5.0/route-status"
 
-// RouteStatusService reads v5 route status and status history. It is separate
+// RouteStatusService reads v5 route status and history and updates stop status. It is separate
 // from Service.GetRoute, which retrieves route details from the legacy v4 API.
 type RouteStatusService struct {
 	Client *route4me.Client
