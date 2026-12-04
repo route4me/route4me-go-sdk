@@ -8,7 +8,8 @@ import (
 
 const customFieldsEndpoint = "/api.v4/order_custom_user_fields.php"
 
-// CustomField is an order custom field definition returned by the v4 API.
+// CustomField is a numeric-ID order custom field definition returned by the
+// v4 API and the v5 /order-custom-user-fields endpoint.
 type CustomField struct {
 	ID                json.Number     `json:"order_custom_field_id"`
 	Name              string          `json:"order_custom_field_name"`
