@@ -52,15 +52,15 @@ type LocationCombinedData struct {
 	Items                         []LocationFields `json:"items"`
 	CurrentPageIndex              *json.Number     `json:"current_page_index"`
 	TotalItemsCount               *json.Number     `json:"total_items_count"`
-	GroupsSubtotals                json.RawMessage `json:"groups_subtotals"`
-	ExtendedGroupsSubtotals        json.RawMessage `json:"extended_groups_subtotals"`
-	GroupBy                       *string         `json:"group_by"`
-	CurrentSorting                json.RawMessage `json:"current_sorting"`
-	CurrentFilterData             json.RawMessage `json:"current_filter_data"`
-	Totals                        json.RawMessage `json:"totals"`
-	Columns                       json.RawMessage `json:"columns"`
-	ColumnsConfiguratorKey        *string         `json:"columns_configurator_key"`
-	ColumnsConfiguratorRouteNames json.RawMessage `json:"columns_configurator_route_names"`
+	GroupsSubtotals               json.RawMessage  `json:"groups_subtotals"`
+	ExtendedGroupsSubtotals       json.RawMessage  `json:"extended_groups_subtotals"`
+	GroupBy                       *string          `json:"group_by"`
+	CurrentSorting                json.RawMessage  `json:"current_sorting"`
+	CurrentFilterData             json.RawMessage  `json:"current_filter_data"`
+	Totals                        json.RawMessage  `json:"totals"`
+	Columns                       json.RawMessage  `json:"columns"`
+	ColumnsConfiguratorKey        *string          `json:"columns_configurator_key"`
+	ColumnsConfiguratorRouteNames json.RawMessage  `json:"columns_configurator_route_names"`
 }
 
 // LocationCombinedResult keeps the data and config objects separate. Raw
