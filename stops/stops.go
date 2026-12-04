@@ -78,7 +78,7 @@ func (s *Service) Detect(params json.RawMessage) (*Response, error) {
 	if err != nil {
 		return nil, &requestError{cause: err}
 	}
-	request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
+	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
 	client := *s.Client.Client
