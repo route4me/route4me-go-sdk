@@ -60,17 +60,16 @@ func (e *AutomaticTerritoriesHTTPError) Error() string {
 	return fmt.Sprintf("automatic territories: HTTP %d", e.StatusCode)
 }
 
-func automaticTerritoriesResponse(client *route4me.Client, method, path string, data interface{}, allowed ...int) ([]byte, int, http.Header, error) {
-	body, status, headers, err := client.DoNoDecodeWithHeaders(method, path, data)
+func automaticTerritoriesError(body []byte, status int, err error, allowed ...int) error {
 	if err != nil && err != route4me.InvalidStatusCode {
-		return body, status, headers, err
+		return err
 	}
 	for _, code := range allowed {
 		if status == code {
-			return body, status, headers, nil
+			return nil
 		}
 	}
-	return body, status, headers, &AutomaticTerritoriesHTTPError{StatusCode: status, Body: body}
+	return &AutomaticTerritoriesHTTPError{StatusCode: status, Body: body}
 }
 
 // CreateAutomaticTerritoriesJob submits points for asynchronous clustering.
@@ -87,8 +86,8 @@ func (s *V5Service) CreateAutomaticTerritoriesJob(request *AutomaticTerritoriesR
 	if data.Params == nil {
 		data.Params = []interface{}{}
 	}
-	body, status, headers, err := automaticTerritoriesResponse(s.Client, http.MethodPost, automaticTerritoriesPath, &data, http.StatusOK, http.StatusAccepted)
-	if err != nil {
+	body, status, headers, err := s.Client.DoNoDecodeWithHeaders(http.MethodPost, automaticTerritoriesPath, &data)
+	if err := automaticTerritoriesError(body, status, err, http.StatusOK, http.StatusAccepted); err != nil {
 		return nil, err
 	}
 	result := &AutomaticTerritoriesJob{
@@ -118,8 +117,8 @@ func (s *V5Service) GetAutomaticTerritoriesJobStatus(jobID string) (*AutomaticTe
 	httpClient := *client.Client
 	httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	client.Client = &httpClient
-	body, status, headers, err := automaticTerritoriesResponse(&client, http.MethodGet, automaticTerritoriesPath+"/job-tracker/status/"+url.PathEscape(jobID), nil, http.StatusOK, http.StatusSeeOther)
-	if err != nil {
+	body, status, headers, err := client.DoNoDecodeWithHeaders(http.MethodGet, automaticTerritoriesPath+"/job-tracker/status/"+url.PathEscape(jobID), nil)
+	if err := automaticTerritoriesError(body, status, err, http.StatusOK, http.StatusSeeOther); err != nil {
 		return nil, err
 	}
 	result := &AutomaticTerritoriesJobStatus{Location: headers.Get("Location"), StatusCode: status, Body: body}
@@ -142,8 +141,8 @@ func (s *V5Service) GetAutomaticTerritoriesJobResult(jobID string) (json.RawMess
 	if jobID == "" {
 		return nil, errors.New("automatic territories: job ID is required")
 	}
-	body, _, _, err := automaticTerritoriesResponse(s.Client, http.MethodGet, automaticTerritoriesPath+"/job-tracker/result/"+url.PathEscape(jobID), nil, http.StatusOK)
-	if err != nil {
+	body, status, err := s.Client.DoNoDecodeWithStatus(http.MethodGet, automaticTerritoriesPath+"/job-tracker/result/"+url.PathEscape(jobID), nil)
+	if err := automaticTerritoriesError(body, status, err, http.StatusOK); err != nil {
 		return nil, err
 	}
 	// ReadAll already gives this call ownership of the response bytes. Compact
