@@ -157,6 +157,12 @@ func TestAddressNotesFileResponseErrors(t *testing.T) {
 			if test.want != nil && !errors.Is(err, test.want) {
 				t.Fatal("file request error cause changed")
 			}
+			if test.name == "transport" {
+				var requestErr *url.Error
+				if !errors.As(err, &requestErr) || strings.Contains(err.Error(), "api_key") || strings.Contains(err.Error(), "example.invalid") || strings.Contains(err.Error(), "synthetic") {
+					t.Fatal("transport error lost its type or exposed request details")
+				}
+			}
 			if test.name == "api" && err.Error() != "first,second" {
 				t.Fatal("note API errors were lost")
 			}

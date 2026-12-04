@@ -14,6 +14,11 @@ import (
 	"github.com/route4me/route4me-go-sdk/utils"
 )
 
+type noteFileRequestError struct{ cause error }
+
+func (err *noteFileRequestError) Error() string { return "routing: note attachment request failed" }
+func (err *noteFileRequestError) Unwrap() error { return err.cause }
+
 // AddAddressNoteWithFile adds an attachment using the strFilename multipart
 // field. The reader is consumed from its current position and buffered for this
 // request; it is never sought or closed. The caller retains ownership. Only the
@@ -58,7 +63,7 @@ func (s *Service) AddAddressNoteWithFile(query *NoteQuery, noteContents, filenam
 	}
 	request, err := http.NewRequest(http.MethodPost, s.Client.BaseURL+notesEndpoint, &body)
 	if err != nil {
-		return nil, err
+		return nil, &noteFileRequestError{cause: err}
 	}
 	params := utils.StructToURLValues("http", &addAddressNoteRequest{
 		RouteID: query.RouteID, AddressID: query.AddressID, Latitude: query.Latitude,
@@ -72,7 +77,7 @@ func (s *Service) AddAddressNoteWithFile(query *NoteQuery, noteContents, filenam
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, err
+		return nil, &noteFileRequestError{cause: err}
 	}
 	defer response.Body.Close()
 	data, err := io.ReadAll(response.Body)
