@@ -33,7 +33,7 @@ func TestOptionalReadQueries(t *testing.T) {
 		{
 			name: "routes", path: "/api.v4/route.php", response: `[{"route_id":"route-1"}]`,
 			queries: []interface{}{(*routing.RouteQuery)(nil), &routing.RouteQuery{}, &routing.RouteQuery{Query: "Depot & East", Limit: 2}},
-			filter: url.Values{"query": {"Depot & East"}, "limit": {"2"}},
+			filter:  url.Values{"query": {"Depot & East"}, "limit": {"2"}},
 			call: func(t *testing.T, client *route4me.Client, query interface{}) {
 				items, err := (&routing.Service{Client: client}).GetTeamRoutes(query.(*routing.RouteQuery))
 				if err != nil || len(items) != 1 || items[0].ID != "route-1" {
@@ -44,7 +44,7 @@ func TestOptionalReadQueries(t *testing.T) {
 		{
 			name: "orders", path: "/api.v4/order.php", response: `{"results":[{"order_id":42}],"total":7}`,
 			queries: []interface{}{(*orders.Query)(nil), &orders.Query{}, &orders.Query{Query: "Depot & East", Limit: 2}},
-			filter: url.Values{"query": {"Depot & East"}, "limit": {"2"}},
+			filter:  url.Values{"query": {"Depot & East"}, "limit": {"2"}},
 			call: func(t *testing.T, client *route4me.Client, query interface{}) {
 				items, total, err := (&orders.Service{Client: client}).GetAll(query.(*orders.Query))
 				if err != nil || len(items) != 1 || items[0].ID != 42 || total != 7 {
@@ -55,7 +55,7 @@ func TestOptionalReadQueries(t *testing.T) {
 		{
 			name: "activity", path: "/api/get_activities.php", response: `{"results":[{"activity_id":"activity-1"}],"total":1}`,
 			queries: []interface{}{(*activity.Query)(nil), &activity.Query{}, &activity.Query{Type: activity.UserMessage, Limit: 2}},
-			filter: url.Values{"activity_type": {"user_message"}, "limit": {"2"}},
+			filter:  url.Values{"activity_type": {"user_message"}, "limit": {"2"}},
 			call: func(t *testing.T, client *route4me.Client, query interface{}) {
 				items, err := (&activity.Service{Client: client}).Get(query.(*activity.Query))
 				if err != nil || len(items) != 1 || items[0].ID != "activity-1" {
