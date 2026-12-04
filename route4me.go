@@ -108,11 +108,14 @@ func requestQuery(endpoint *url.URL, data interface{}) url.Values {
 }
 
 func encodedRequestQuery(endpoint *url.URL, data interface{}, apiKey string) string {
-	if data == nil && endpoint.RawQuery == "" {
+	var params url.Values
+	if data != nil || endpoint.RawQuery != "" {
+		params = requestQuery(endpoint, data)
+	}
+	if len(params) == 0 {
 		// These two fixed keys are already in url.Values.Encode order.
 		return "api_key=" + url.QueryEscape(apiKey) + "&format=json"
 	}
-	params := requestQuery(endpoint, data)
 	params.Add("api_key", apiKey)
 	params.Add("format", "json")
 	return params.Encode()
