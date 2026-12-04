@@ -15,7 +15,7 @@ import (
 type V5ContactsResult struct {
 	Fields  []string          `json:"fields"`
 	Results []V5ContactFields `json:"results"`
-	Total   *json.Number     `json:"total"`
+	Total   *json.Number      `json:"total"`
 }
 
 // contactRequest handles contact operations whose documented success is HTTP
