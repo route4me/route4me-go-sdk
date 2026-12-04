@@ -31,7 +31,7 @@ func TestRecurringRoutesCreateMaster(t *testing.T) {
 		RouteID: "r1", RouteName: &empty, Sync: &async,
 		RouteScheduleReplacement: routing.RouteScheduleReplacement{
 			RouteScheduleUpdate: routing.RouteScheduleUpdate{ScheduleUID: &uid, MemberID: &member, VehicleID: &empty},
-			AdvanceInterval: &zero, ScheduleBlacklist: &dates, Rule: json.RawMessage(`"daily"`),
+			AdvanceInterval:     &zero, ScheduleBlacklist: &dates, Rule: json.RawMessage(`"daily"`),
 		},
 	}
 	for _, tc := range []struct {
