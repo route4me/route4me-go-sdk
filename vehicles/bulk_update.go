@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"strings"
 )
 
 // BulkVehicleUpdate contains the writable fields in the v5 bulk-update schema.
@@ -36,7 +35,8 @@ func (s *V5Service) BulkUpdate(updates []BulkVehicleUpdate) (*BulkResponse, erro
 	if len(updates) == 0 {
 		return nil, errors.New("vehicles: at least one vehicle update is required")
 	}
-	for _, update := range updates {
+	for i := range updates {
+		update := &updates[i]
 		if update.ID == "" {
 			return nil, errors.New("vehicles: each bulk update requires a vehicle ID")
 		}
@@ -54,9 +54,15 @@ func validBulkVehicleType(raw json.RawMessage) bool {
 	if !json.Valid(raw) {
 		return false
 	}
-	if bytes.TrimSpace(raw)[0] == '"' {
+	token := bytes.TrimSpace(raw)
+	if token[0] == '"' {
 		return true
 	}
-	var number json.Number
-	return json.Unmarshal(raw, &number) == nil && number != "" && !strings.ContainsAny(string(number), ".eE")
+	// Valid JSON numbers start with a digit or minus. Fractions and exponents
+	// are the only numeric forms excluded by the integer-token contract.
+	first := token[0]
+	if first != '-' && (first < '0' || first > '9') {
+		return false
+	}
+	return bytes.IndexAny(token, ".eE") == -1
 }
