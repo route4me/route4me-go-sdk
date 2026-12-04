@@ -20,4 +20,7 @@
 // Service.GetVehiclesPage adds offset/limit selection to the legacy view list.
 // Service.ListPaginated uses the separate legacy modules host and retains page
 // metadata. Both keep the caller's configured client; see their host examples.
+// AssignTemporary assigns a vehicle to a member until an expiry; ExecuteOrder
+// submits the vehicle and its position. These use /assign and /execute and do
+// not follow redirects or perform additional actions.
 package vehicles
