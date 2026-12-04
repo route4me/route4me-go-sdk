@@ -168,9 +168,8 @@ func ExampleV5Service_ExportRoute() {
 		panic(err)
 	}
 	fmt.Println(result.Headers.Get("Content-Type"))
-	fmt.Print(string(result.Body))
+	fmt.Printf("%q\n", result.Body)
 	// Output:
 	// text/csv
-	// Route_ID,Route_Name
-	// example-route,Delivery
+	// "Route_ID,Route_Name\r\nexample-route,Delivery\r\n"
 }
