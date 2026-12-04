@@ -265,11 +265,7 @@ func (s *Service) request(method, path string, query url.Values, input, output i
 	if err != nil {
 		return &requestError{cause: err}
 	}
-	if query == nil {
-		query = url.Values{}
-	}
-	query.Set("api_key", s.Client.APIKey)
-	request.URL.RawQuery = query.Encode()
+	request.URL.RawQuery = facilityQuery(s.Client.APIKey, query)
 	request.Header.Set("Accept", "application/json")
 	if input != nil {
 		request.Header.Set("Content-Type", "application/json")
@@ -299,4 +295,12 @@ func (s *Service) request(method, path string, query url.Values, input, output i
 		return &requestError{cause: err}
 	}
 	return nil
+}
+
+func facilityQuery(apiKey string, query url.Values) string {
+	if len(query) == 0 {
+		return "api_key=" + url.QueryEscape(apiKey)
+	}
+	query.Set("api_key", apiKey)
+	return query.Encode()
 }
