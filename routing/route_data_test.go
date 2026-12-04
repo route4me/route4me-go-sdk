@@ -49,7 +49,7 @@ func newRouteDataFixture(path, body string) (*routing.OAService, *routeDataFixtu
 		host: "route-data.invalid", path: "/custom/api/v1/route-data-proxy/" + path,
 		key: "synthetic +&?=雪", status: http.StatusOK,
 		header: http.Header{"Content-Type": {"application/json"}, "X-Synthetic": {"one", "two"}},
-		body: &routeDataBody{Reader: strings.NewReader(body)},
+		body:   &routeDataBody{Reader: strings.NewReader(body)},
 	}
 	s := routing.NewOAServiceWithOptions(f.key, 7*time.Second, "https://route-data.invalid/custom")
 	s.Client.Client.Transport = f
