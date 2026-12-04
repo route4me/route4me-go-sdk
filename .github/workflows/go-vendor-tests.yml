@@ -29,6 +29,6 @@ jobs:
           GOSUMDB: 'off'
           GOTOOLCHAIN: local
         run: |
-          go test -count=1 -short -run '^(TestVendorSearchQuery|TestVendorComparison.*|TestSearchVendorsSendsQueryAndReturnsVendors|TestCompareVendorsRequestJSON|TestConnectionService.*|TestConnectionErrors.*|TestGatewayConnections.*|ExampleTelematicsService_.*|ExampleConnectionService_.*|ExampleConnectionErrorsService_List|ExampleGatewayService_(List|GetByToken))$' -v ./telematics
+          go test -count=1 -short -run '^(TestVendorSearchQuery|TestVendorComparison.*|TestSearchVendorsSendsQueryAndReturnsVendors|TestCompareVendorsRequestJSON|TestConnectionService.*|TestConnectionErrors.*|TestGatewayConnections.*|TestGatewayVehicles.*|ExampleTelematicsService_.*|ExampleConnectionService_.*|ExampleConnectionErrorsService_List|ExampleGatewayService_(List|GetByToken|GetVehicles|GetVehicleLocations|ResyncVehicles))$' -v ./telematics
           go test -count=1 -short -run '^(TestServiceConstructors|TestGetAllRequestAndDecoding|TestGetAllEmpty|TestGetAllErrors|ExampleService_GetAll)$' -v ./vendors
           go test -count=1 -short -run '^(TestSystemAlgos.*|ExampleService_GetAll)$' -v ./algos

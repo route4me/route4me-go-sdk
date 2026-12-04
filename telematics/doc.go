@@ -10,4 +10,7 @@
 // preserving credential metadata separately from public vendor catalog models.
 // GatewayService lists and looks up connections on the production gateway using
 // an existing API token, separately from the legacy v4 service.
+// Its vehicle and location reads preserve complete gateway response bytes.
+// ResyncVehicles submits the published GET resync request without retries or
+// polling; an acknowledgment does not establish synchronization completion.
 package telematics
