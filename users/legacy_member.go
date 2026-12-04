@@ -43,8 +43,12 @@ func (s *Service) EditLegacyMember(fields LegacyMemberFields) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
 	request.Header.Set("Content-Type", "application/json")
+	return s.doLegacyMemberRequest(request)
+}
+
+func (s *Service) doLegacyMemberRequest(request *http.Request) ([]byte, error) {
+	request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
 	client := *s.Client.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
@@ -52,7 +56,7 @@ func (s *Service) EditLegacyMember(fields LegacyMemberFields) ([]byte, error) {
 		return nil, &legacyMemberTransportError{cause: err}
 	}
 	defer response.Body.Close()
-	body, err = io.ReadAll(response.Body)
+	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		return body, err
 	}
