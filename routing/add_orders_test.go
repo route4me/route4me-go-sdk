@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"net/http"
 	"net/url"
 	"reflect"
@@ -77,11 +76,12 @@ func newAddOrdersFixture(payload, response string) (*routing.Service, *addOrders
 }
 
 func TestAddOrdersToRouteRequest(t *testing.T) {
-	addresses := []routing.Address{
-		{AddressString: "Synthetic depot", IsDepot: true, Latitude: 0, Longitude: 0},
-		{OrderID: 701, AddressString: "Synthetic destination", Latitude: 12.25, Longitude: 0, Alias: "Drop +&\"雪", Time: 120, CustomFields: map[string]string{"reference": "synthetic\nmetadata"}},
+	addresses := []json.RawMessage{
+		json.RawMessage(`{"address":"Synthetic depot","is_depot":true,"lat":0,"lng":0}`),
+		json.RawMessage(`{"order_id":701,"address":"Synthetic destination","lat":12.25,"lng":0,"alias":"Drop +&\"雪","time":120,"custom_fields":{"reference":"synthetic\nmetadata"}}`),
+		json.RawMessage(`{"order_id":702}`),
 	}
-	const addressJSON = `[{"address":"Synthetic depot","is_depot":true,"lat":0,"lng":0},{"order_id":701,"address":"Synthetic destination","lat":12.25,"lng":0,"alias":"Drop +&\"雪","time":120,"custom_fields":{"reference":"synthetic\nmetadata"}}]`
+	const addressJSON = `[{"address":"Synthetic depot","is_depot":true,"lat":0,"lng":0},{"order_id":701,"address":"Synthetic destination","lat":12.25,"lng":0,"alias":"Drop +&\"雪","time":120,"custom_fields":{"reference":"synthetic\nmetadata"}},{"order_id":702}]`
 	for _, redirect := range []*int{nil, new(int), func() *int { value := 1; return &value }()} {
 		for _, parameters := range []json.RawMessage{nil, json.RawMessage(`{}`), json.RawMessage(`{"disable_optimization":false,"route_time":0,"route_name":"","rt":false,"route_date":9007199254740993}`)} {
 			payload := `{"addresses":` + addressJSON
@@ -90,7 +90,7 @@ func TestAddOrdersToRouteRequest(t *testing.T) {
 			}
 			payload += `}`
 			service, fixture := newAddOrdersFixture(payload,
-				`{"route_id":"updated-route","optimization_problem_id":"synthetic-optimization","member_id":9007199254740993,"parameters":{"route_name":"Updated","route_time":0,"disable_optimization":false},"addresses":[{"is_depot":true,"lat":0,"lng":0},{"order_id":701,"route_destination_id":"9007199254740995","lat":12.25,"lng":0,"custom_fields":{"reference":"retained"}}]}`)
+				`{"route_id":"updated-route","optimization_problem_id":"synthetic-optimization","member_id":9007199254740993,"parameters":{"route_name":"Updated","route_time":0,"disable_optimization":false},"addresses":[{"is_depot":true,"lat":0,"lng":0},{"order_id":701,"route_destination_id":"9007199254740995","lat":12.25,"lng":0,"custom_fields":{"reference":"retained"}},{"order_id":702}]}`)
 			query := &routing.AddOrdersToRouteQuery{RouteID: "synthetic +/?=route", Redirect: redirect}
 			if redirect != nil {
 				fixture.query.Set("redirect", fmt.Sprint(*redirect))
@@ -103,7 +103,7 @@ func TestAddOrdersToRouteRequest(t *testing.T) {
 			client, httpClient := service.Client, service.Client.Client
 			route, err := service.AddOrdersToRoute(query, addresses, parameters)
 			after, marshalErr := json.Marshal(addresses)
-			if err != nil || route == nil || route.ID != "updated-route" || route.ProblemID != "synthetic-optimization" || route.MemberID != 9007199254740993 || route.Parameters.Name != "Updated" || len(route.Addresses) != 2 || route.Addresses[1].OrderID != 701 || route.Addresses[1].RouteDestinationID.String() != "9007199254740995" || route.Addresses[1].CustomFields["reference"] != "retained" {
+			if err != nil || route == nil || route.ID != "updated-route" || route.ProblemID != "synthetic-optimization" || route.MemberID != 9007199254740993 || route.Parameters.Name != "Updated" || len(route.Addresses) != 3 || route.Addresses[1].OrderID != 701 || route.Addresses[2].OrderID != 702 || route.Addresses[1].RouteDestinationID.String() != "9007199254740995" || route.Addresses[1].CustomFields["reference"] != "retained" {
 				t.Fatal("updated route response was not preserved")
 			}
 			if marshalErr != nil || string(before) != string(after) || !reflect.DeepEqual(*query, queryBefore) || string(parameters) != paramsBefore || fixture.calls != 1 || !fixture.body.closed {
@@ -118,14 +118,14 @@ func TestAddOrdersToRouteRequest(t *testing.T) {
 
 func TestAddOrdersToRouteInvalidInput(t *testing.T) {
 	service, fixture := newAddOrdersFixture("", "")
-	address := []routing.Address{{OrderID: 701}}
+	address := []json.RawMessage{json.RawMessage(`{"order_id":701}`)}
 	for _, query := range []*routing.AddOrdersToRouteQuery{nil, {}} {
 		if route, err := service.AddOrdersToRoute(query, address, nil); route != nil || err == nil {
 			t.Fatal("missing route ID accepted")
 		}
 	}
 	query := &routing.AddOrdersToRouteQuery{RouteID: "route"}
-	for _, addresses := range [][]routing.Address{nil, {}, {{Latitude: math.NaN()}}} {
+	for _, addresses := range [][]json.RawMessage{nil, {}, {nil}, {json.RawMessage(`null`)}, {json.RawMessage(`[]`)}, {json.RawMessage(`false`)}, {json.RawMessage(`1`)}, {json.RawMessage(`{`)}, {json.RawMessage(" \n\t")}, {json.RawMessage(`{} {}`)}} {
 		if route, err := service.AddOrdersToRoute(query, addresses, nil); route != nil || err == nil {
 			t.Fatal("missing or invalid addresses accepted")
 		}
@@ -144,7 +144,7 @@ func TestAddOrdersToRouteErrorsAndRedirects(t *testing.T) {
 	cause := errors.New("synthetic transport detail")
 	for _, failure := range []string{"transport", "read", "http-read", "json", "null", "http", "201", "302", "307"} {
 		t.Run(failure, func(t *testing.T) {
-			service, fixture := newAddOrdersFixture(`{"addresses":[{"order_id":701,"lat":0,"lng":0}]}`, `{`)
+			service, fixture := newAddOrdersFixture(`{"addresses":[{"order_id":701}]}`, `{`)
 			switch failure {
 			case "transport":
 				fixture.transportErr = cause
@@ -167,7 +167,7 @@ func TestAddOrdersToRouteErrorsAndRedirects(t *testing.T) {
 			fixture.query.Set("redirect", "1")
 			policy := errors.New("original redirect policy")
 			service.Client.Client.CheckRedirect = func(*http.Request, []*http.Request) error { redirects++; return policy }
-			route, err := service.AddOrdersToRoute(&routing.AddOrdersToRouteQuery{RouteID: "synthetic +/?=route", Redirect: &redirect}, []routing.Address{{OrderID: 701}}, nil)
+			route, err := service.AddOrdersToRoute(&routing.AddOrdersToRouteQuery{RouteID: "synthetic +/?=route", Redirect: &redirect}, []json.RawMessage{json.RawMessage(`{"order_id":701}`)}, nil)
 			if route != nil || err == nil || fixture.calls != 1 || redirects != 0 || (failure != "transport" && !fixture.body.closed) || service.Client.Client.CheckRedirect(nil, nil) != policy || redirects != 1 {
 				t.Fatal("route update replayed or changed error/closure/policy behavior")
 			}
@@ -203,11 +203,17 @@ func TestAddOrdersToRouteErrorsAndRedirects(t *testing.T) {
 
 func ExampleService_AddOrdersToRoute() {
 	// The in-memory transport validates a synthetic route update without a provider.
-	service, _ := newAddOrdersFixture(`{"addresses":[{"address":"Synthetic depot","is_depot":true,"lat":0,"lng":0},{"order_id":701,"address":"Synthetic destination","lat":12.25,"lng":-45.5,"custom_fields":{"reference":"example"}}],"parameters":{"disable_optimization":false,"route_time":0}}`,
-		`{"route_id":"synthetic-route","addresses":[{"is_depot":true,"lat":0,"lng":0},{"order_id":701,"lat":12.25,"lng":-45.5}]}`)
-	addresses := []routing.Address{
-		{AddressString: "Synthetic depot", IsDepot: true, Latitude: 0, Longitude: 0},
-		{OrderID: 701, AddressString: "Synthetic destination", Latitude: 12.25, Longitude: -45.5, CustomFields: map[string]string{"reference": "example"}},
+	service, _ := newAddOrdersFixture(`{"addresses":[{"address":"Synthetic depot","is_depot":true,"lat":0,"lng":0},{"order_id":701,"address":"Synthetic destination","lat":12.25,"lng":-45.5,"custom_fields":{"reference":"example"}},{"order_id":702}],"parameters":{"disable_optimization":false,"route_time":0}}`,
+		`{"route_id":"synthetic-route","addresses":[{"is_depot":true,"lat":0,"lng":0},{"order_id":701,"lat":12.25,"lng":-45.5},{"order_id":702}]}`)
+	typedAddress, err := json.Marshal(routing.Address{OrderID: 701, AddressString: "Synthetic destination", Latitude: 12.25, Longitude: -45.5, CustomFields: map[string]string{"reference": "example"}})
+	if err != nil {
+		fmt.Println("Encode address failed:", err)
+		return
+	}
+	addresses := []json.RawMessage{
+		json.RawMessage(`{"address":"Synthetic depot","is_depot":true,"lat":0,"lng":0}`),
+		typedAddress,
+		json.RawMessage(`{"order_id":702}`),
 	}
 	route, err := service.AddOrdersToRoute(&routing.AddOrdersToRouteQuery{RouteID: "synthetic +/?=route"}, addresses,
 		json.RawMessage(`{"disable_optimization":false,"route_time":0}`))
@@ -215,6 +221,6 @@ func ExampleService_AddOrdersToRoute() {
 		fmt.Println("Add orders failed:", err)
 		return
 	}
-	fmt.Printf("%s has %d destinations; added order %d\n", route.ID, len(route.Addresses), route.Addresses[1].OrderID)
-	// Output: synthetic-route has 2 destinations; added order 701
+	fmt.Printf("%s has %d destinations; orders %d, %d\n", route.ID, len(route.Addresses), route.Addresses[1].OrderID, route.Addresses[2].OrderID)
+	// Output: synthetic-route has 3 destinations; orders 701, 702
 }
