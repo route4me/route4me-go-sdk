@@ -29,6 +29,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           go test -count=1 -short -v ./utils
+          go test -count=1 -short -run '^(TestRouteBreaks.*|ExampleV5Service_InsertRouteBreaks.*)$' -v ./routing
           go test -count=1 -short -run '^(TestLocationLists.*|ExampleV5Service_GetLocations(List|Combined))$' -v ./addressbook
           go test -count=1 -short -run '^(TestFacilities.*|ExampleService_(Get|List|GetType|ListTypes|Update|Delete))$' -v ./facilities
           go test -count=1 -short -run '^(TestStopDetection.*|ExampleService_Detect)$' -v ./stops
