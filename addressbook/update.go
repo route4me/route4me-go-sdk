@@ -5,8 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
-
-	"github.com/route4me/route4me-go-sdk"
 )
 
 // V5ContactFields preserves the JSON fields of a v5 address-book contact,
@@ -38,13 +36,14 @@ func (s *V5Service) UpdateByID(id int64, fields V5ContactFields) (V5ContactField
 		return nil, errors.New("addressbook: contact fields are required")
 	}
 	path := v5AddressesEndpoint + "/" + strconv.FormatInt(id, 10)
-	body, status, err := s.Client.DoNoDecodeWithStatus(http.MethodPut, path, &contactUpdateBody{Fields: fields})
-	if err != nil && err != route4me.InvalidStatusCode {
+	body, err := s.contactRequest(http.MethodPut, path, &contactUpdateBody{Fields: fields})
+	if err != nil {
 		return nil, err
 	}
-	if status != http.StatusOK {
-		return nil, &HTTPError{StatusCode: status, Body: body}
-	}
+	return decodeV5Contact(body)
+}
+
+func decodeV5Contact(body []byte) (V5ContactFields, error) {
 	var response V5ContactFields
 	if err := json.Unmarshal(body, &response); err != nil {
 		return nil, err
