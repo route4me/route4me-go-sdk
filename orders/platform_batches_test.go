@@ -83,7 +83,7 @@ func newBatchFixture(baseURL string, tc batchCase, status int, response io.Reade
 		body, err := io.ReadAll(request.Body)
 		if err != nil || string(body) != tc.payload || request.ContentLength != int64(len(body)) || request.GetBody != nil ||
 			f.calls != 1 || request.Method != tc.method || request.URL.Scheme != base.Scheme || request.URL.Host != base.Host ||
-			request.URL.EscapedPath() != base.EscapedPath()+"/api/v5.0/orders-platform"+tc.suffix || !reflect.DeepEqual(request.URL.Query(), query) ||
+			request.URL.EscapedPath() != base.EscapedPath()+"/api/v5.0/orders-platform"+tc.suffix || !reflect.DeepEqual(request.URL.Query(), query) || request.URL.RawQuery != query.Encode() ||
 			request.Header.Get("Content-Type") != "application/json" || request.Header.Get("Accept") != "application/json" || request.Header.Get("Authorization") != "" {
 			return nil, errors.New("unexpected batch request")
 		}
