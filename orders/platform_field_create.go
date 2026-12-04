@@ -60,6 +60,10 @@ func (err *platformRequestError) Error() string { return "orders: platform reque
 func (err *platformRequestError) Unwrap() error { return err.cause }
 
 func (s *V5Service) sendPlatformJSON(method, path string, input interface{}) ([]byte, error) {
+	return s.sendPlatformJSONQuery(method, path, input, nil)
+}
+
+func (s *V5Service) sendPlatformJSONQuery(method, path string, input interface{}, organizationAPIKey *string) ([]byte, error) {
 	body, err := json.Marshal(input)
 	if err != nil {
 		return nil, err
@@ -70,6 +74,9 @@ func (s *V5Service) sendPlatformJSON(method, path string, input interface{}) ([]
 	}
 	request.GetBody = nil
 	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
+	if organizationAPIKey != nil {
+		request.URL.RawQuery += "&organization_api_key=" + url.QueryEscape(*organizationAPIKey)
+	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
 	client := *s.Client.Client
