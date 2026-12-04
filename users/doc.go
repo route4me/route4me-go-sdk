@@ -9,4 +9,7 @@
 // Use NewV5Service for v5 team lookup, single or bulk creation, updates and deletion.
 // TeamUserParams distinguishes omitted write fields from explicit empty,
 // false and zero values.
+// NewOAService provides separate OA user creation, activity flags, participant
+// connections and API key creation. OA responses retain raw bytes and may contain
+// credentials; examples decode selected fields without logging the full reply.
 package users
