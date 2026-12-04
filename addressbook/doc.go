@@ -9,4 +9,6 @@
 // numeric precision; the batch result also retains field names and total.
 // UpdateByID updates a v5 contact using an explicit path ID and JSON fields
 // that retain omitted, empty, null and numeric values separately.
+// ExportByAreaIDs and ExportByAreas submit exports while preserving immediate
+// responses and queued job headers without polling or downloading a result.
 package addressbook
