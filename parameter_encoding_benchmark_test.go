@@ -4,6 +4,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"reflect"
+	"strconv"
 	"testing"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -69,6 +71,124 @@ func BenchmarkParameterEncoding(b *testing.B) {
 				if _, err := client.DoNoDecode(tc.method, "/parameters", tc.input); err != nil {
 					b.Fatal(err)
 				}
+			}
+		})
+	}
+}
+
+// Field names distinguish the Go types without changing the layout, tags or
+// values seen by the encoder. Construct and retain all inputs outside timing.
+func parameterTypeInputs(tag string, count int) []interface{} {
+	inputs := make([]interface{}, count)
+	zero := 0
+	for i := range inputs {
+		fields := []reflect.StructField{
+			{Name: "Search" + strconv.Itoa(i), Type: reflect.TypeOf(""), Tag: reflect.StructTag(tag + `:"search"`)},
+			{Name: "Offset", Type: reflect.TypeOf(&zero), Tag: reflect.StructTag(tag + `:"offset"`)},
+			{Name: "Unused", Type: reflect.TypeOf(""), Tag: reflect.StructTag(tag + `:"unused"`)},
+		}
+		input := reflect.New(reflect.StructOf(fields))
+		input.Elem().Field(0).SetString("north & west")
+		input.Elem().Field(1).Set(reflect.ValueOf(&zero))
+		inputs[i] = input.Interface()
+	}
+	return inputs
+}
+
+var parameterWireCases = []struct {
+	tag    string
+	method string
+}{
+	{"http", http.MethodGet},
+	{"form", http.MethodPost},
+}
+
+// BenchmarkParameterTypeDiversity cycles through a fixed set of types on each
+// path. This measures repeated encoding with stable type sets. First-use costs
+// and memory retained by the runtime's type registry need separate measurements.
+func BenchmarkParameterTypeDiversity(b *testing.B) {
+	for _, tc := range parameterWireCases {
+		for _, count := range []int{1, 16, 256} {
+			inputs := parameterTypeInputs(tc.tag, count)
+			name := tc.tag + "/Types" + strconv.Itoa(count)
+			b.Run(name+"/Encoder", func(b *testing.B) {
+				var last url.Values
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					last = utils.StructToURLValues(tc.tag, inputs[i%count])
+				}
+				b.StopTimer()
+				if !reflect.DeepEqual(last, url.Values{"search": {"north & west"}, "offset": {"0"}}) {
+					b.Fatal("encoded parameters changed")
+				}
+			})
+			b.Run(name+"/OfflineClient", func(b *testing.B) {
+				client := route4me.NewClientWithOptions("example-key", 0, "https://example.invalid")
+				client.Client.Transport = parameterBenchmarkTransport{}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					if _, err := client.DoNoDecode(tc.method, "/parameters", inputs[i%count]); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
+type parameterWireGuard struct {
+	t      *testing.T
+	method string
+	calls  int
+}
+
+func (guard *parameterWireGuard) RoundTrip(r *http.Request) (*http.Response, error) {
+	guard.calls++
+	if r.Method != guard.method || r.URL.Scheme != "https" || r.URL.Host != "example.invalid" || r.URL.Path != "/parameters" {
+		guard.t.Fatal("unexpected parameter request")
+	}
+	wantQuery := url.Values{"api_key": {"example-key"}, "format": {"json"}}
+	if r.Method == http.MethodGet {
+		wantQuery.Set("search", "north & west")
+		wantQuery.Set("offset", "0")
+		if r.Body != http.NoBody || r.Header.Get("Content-Type") != "" {
+			guard.t.Fatal("query fields produced a body")
+		}
+	} else {
+		defer r.Body.Close()
+		if err := r.ParseMultipartForm(1 << 16); err != nil {
+			guard.t.Fatal(err)
+		}
+		defer r.MultipartForm.RemoveAll()
+		wantForm := url.Values{"search": {"north & west"}, "offset": {"0"}}
+		if !reflect.DeepEqual(url.Values(r.MultipartForm.Value), wantForm) || len(r.MultipartForm.File) != 0 {
+			guard.t.Fatal("multipart fields changed")
+		}
+	}
+	if !reflect.DeepEqual(r.URL.Query(), wantQuery) {
+		guard.t.Fatal("query parameters changed")
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+}
+
+func TestParameterTypeDiversity(t *testing.T) {
+	for _, tc := range parameterWireCases {
+		t.Run(tc.tag, func(t *testing.T) {
+			inputs := parameterTypeInputs(tc.tag, 256)
+			seen := make(map[reflect.Type]bool, len(inputs))
+			client := route4me.NewClientWithOptions("example-key", 0, "https://example.invalid")
+			guard := &parameterWireGuard{t: t, method: tc.method}
+			client.Client.Transport = guard
+			for _, input := range inputs {
+				seen[reflect.TypeOf(input)] = true
+				if _, err := client.DoNoDecode(tc.method, "/parameters", input); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if len(seen) != 256 || guard.calls != len(inputs) {
+				t.Fatalf("tested %d distinct types in %d requests", len(seen), guard.calls)
 			}
 		})
 	}
