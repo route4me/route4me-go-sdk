@@ -32,7 +32,7 @@ jobs:
           go test -count=1 -short -run '^(TestOAAnalysis.*|ExampleService_(GetReport|GetMemberSummary|GetOriginalRouteSummary|GetAnalyzedRouteSummary|GetMonitoring|DownloadReport|DownloadRoutesComparisonReport))$' -v ./analysis
           go test -count=1 -short -run '^(TestRouteBreaks.*|ExampleV5Service_InsertRouteBreaks.*)$' -v ./routing
           go test -count=1 -short -run '^(TestLocationLists.*|TestLocationSpatial.*|TestLocationExports.*|ExampleV5Service_ExportLocations|ExampleV5Service_GetLocations(List|Combined|Clustering|Heatmap|Territories|ExportColumns))$' -v ./addressbook
-          go test -count=1 -short -run '^(TestFacilities.*|ExampleService_(Get|List|GetType|ListTypes|Update|Delete))$' -v ./facilities
+          go test -count=1 -short -run '^(TestFacilities.*|ExampleService_(Create|Get|List|GetType|ListTypes|Update|Delete))$' -v ./facilities
           go test -count=1 -short -run '^(TestStopDetection.*|ExampleService_Detect)$' -v ./stops
           go test -count=1 -short -run '^(TestV5RouteExport.*|ExampleV5Service_ExportRoute|TestDestinationCustomData.*|ExampleService_UpdateAddressCustom(Fields|Data))$' -v ./routing
           go test -count=1 -short -run '^(ExampleV5Service_Batch(Create|UpdateByIDs)|ExampleV5Service_Export(ByIDs)?)$' -v ./addressbook
@@ -41,7 +41,7 @@ jobs:
           go test -count=1 -short -run '^(TestGeocoderMethods.*|ExampleService_(GetGeocodes.*|BatchGeocode.*|GeocodeAddress))$' -v ./geocoding
           go test -count=1 -short -run '^(TestReoptimizeRoute|TestRouteReoptimization.*|ExampleService_(ReoptimizeRoute|OptimizeRouteByCriteria)|TestV5RouteLists.*|ExampleV5Service_GetRoutes(List)?|TestDynamicRouteLookup.*|ExampleV5Service_LookupRoutesForNewDestination)$' -v ./routing
           go test -count=1 -short -v ./vehicleprofiles
-          go test -count=1 -short -run '^(TestOptimizationProfiles.*|ExampleService_(List|Get|Update|Delete|SaveEntities|DeleteEntities))$' -v ./optimizationprofiles
+          go test -count=1 -short -run '^(TestOptimizationProfiles.*|ExampleService_(List|Get|Create|Update|Delete|SaveEntities|DeleteEntities))$' -v ./optimizationprofiles
           go test -count=1 -short -run '^(TestPODWorkflows.*|ExampleService_(Create|List|Get|Update|Delete))$' -v ./podworkflows
           go test -count=1 -short -run '^(TestOADepot.*|ExampleService_(Get|List))$' -v ./depots
           go test -count=1 -short -run '^(TestOADetectedRoutes.*|ExampleService_(Get|List))$' -v ./detectedroutes
