@@ -155,3 +155,15 @@ func ExampleV5Service_Delete() {
 	fmt.Println("Deleted vehicle:", vehicle.ID)
 	// Output: Deleted vehicle: van-1
 }
+
+func ExampleV5Service_SyncPending() {
+	service, _ := newV5VehicleFixture(http.MethodPost, "/sync/pending", nil,
+		`{"vehicle_alias":"Van","r4m_telematics_gateway_connection_id":12,"r4m_telematics_gateway_vehicle_id":34}`, `{"vehicle_id":"van-1"}`)
+	vehicle, err := service.SyncPending(&vehicles.PendingVehicle{Alias: "Van", GatewayConnectionID: 12, GatewayVehicleID: 34})
+	if err != nil {
+		fmt.Println("Vehicle sync failed:", err)
+		return
+	}
+	fmt.Println(vehicle.ID)
+	// Output: van-1
+}
