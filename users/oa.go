@@ -167,6 +167,19 @@ func (s *OAService) writeOA(method, path string, params interface{}, authToken s
 	if authToken == "" && s.Client.APIKey == "" {
 		return nil, errors.New("users: OA API key is required")
 	}
+	request, err := s.newOAJSONRequest(method, path, params)
+	if err != nil {
+		return nil, err
+	}
+	if authToken != "" {
+		request.Header.Set("x-auth-token", authToken)
+	} else {
+		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
+	}
+	return s.sendOA(request)
+}
+
+func (s *OAService) newOAJSONRequest(method, path string, params interface{}) (*http.Request, error) {
 	body, err := json.Marshal(params)
 	if err != nil {
 		return nil, err
@@ -175,13 +188,8 @@ func (s *OAService) writeOA(method, path string, params interface{}, authToken s
 	if err != nil {
 		return nil, &oaRequestError{cause: err}
 	}
-	if authToken != "" {
-		request.Header.Set("x-auth-token", authToken)
-	} else {
-		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
-	}
 	request.Header.Set("Content-Type", "application/json")
-	return s.sendOA(request)
+	return request, nil
 }
 
 func (s *OAService) sendOA(request *http.Request) (*OAResponse, error) {
