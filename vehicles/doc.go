@@ -15,4 +15,6 @@
 // BulkActivate, BulkDeactivate, BulkDelete, and BulkRestore submit asynchronous
 // ID-based operations and retain the accepted response without polling.
 // Search sends vehicle IDs and a location and preserves the returned order.
+// BulkUpdate submits only the supplied writable fields for each vehicle and
+// retains the asynchronous acknowledgment without polling.
 package vehicles

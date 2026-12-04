@@ -56,7 +56,11 @@ func (s *V5Service) bulkVehicleIDs(operation string, ids []string) (*BulkRespons
 		}
 		endpoint += "?" + query.Encode()
 	}
-	body, status, headers, err := s.Client.DoNoDecodeWithHeaders(http.MethodPost, endpoint, nil)
+	return s.bulkRequest(endpoint, nil)
+}
+
+func (s *V5Service) bulkRequest(endpoint string, input interface{}) (*BulkResponse, error) {
+	body, status, headers, err := s.Client.DoNoDecodeWithHeaders(http.MethodPost, endpoint, input)
 	if err != nil && err != route4me.InvalidStatusCode {
 		return nil, err
 	}
