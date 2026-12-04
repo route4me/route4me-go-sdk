@@ -23,7 +23,7 @@ func (s *GatewayService) GetByToken(connectionToken string) (*GatewayConnection,
 	if err != nil {
 		return nil, &connectionRequestError{cause: err}
 	}
-	request.URL.RawQuery = url.Values{"api_token": {s.apiToken}}.Encode()
+	request.URL.RawQuery = apiTokenQuery(s.apiToken)
 	request.Header.Set("Accept", "application/json")
 	var result *GatewayConnection
 	if err := doConnectionRequest(s.Client, request, &result); err != nil {

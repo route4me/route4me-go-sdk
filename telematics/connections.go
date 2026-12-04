@@ -106,6 +106,11 @@ func (s *ConnectionService) Delete(apiToken, connectionToken string) (*Connectio
 	return s.connection(http.MethodDelete, apiToken, connectionToken, nil)
 }
 
+// apiTokenQuery encodes the complete query for endpoints with just api_token.
+func apiTokenQuery(token string) string {
+	return "api_token=" + url.QueryEscape(token)
+}
+
 func connectionQuery(apiToken, connectionToken string) url.Values {
 	query := url.Values{"api_token": []string{apiToken}}
 	if connectionToken != "" {
