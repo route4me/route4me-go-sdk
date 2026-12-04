@@ -17,9 +17,9 @@ type ExportResult struct {
 	Body       []byte
 }
 
-// ExportOptions supplies the optional query parameters documented for exports
-// by selected areas. Nil fields are omitted; non-nil pointers retain empty
-// values. Extension accepts csv (the API default), tsv, xls or xlsx.
+// ExportOptions supplies the optional query parameters documented for contact
+// and selected-area exports. Nil fields are omitted; a non-nil Filename retains
+// an empty name. Extension accepts csv (the API default), tsv, xls or xlsx.
 type ExportOptions struct {
 	Filename  *string
 	Extension *string
