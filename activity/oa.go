@@ -14,12 +14,13 @@ import (
 const OABaseURL = "https://oa.route4me.com"
 
 // OAService accesses the OA activity feed without changing the legacy/v4 or
-// account-v5 services. Only API-key query authentication is selected here.
+// account-v5 services. Only API-key query authentication is selected here;
+// requests require a non-empty key and do not select alternate schema auth modes.
 type OAService struct {
 	Client *route4me.Client
 }
 
-// NewOAService selects the published OA host and the SDK's default timeout.
+// NewOAService selects https://oa.route4me.com and the SDK's default timeout.
 func NewOAService(apiKey string) *OAService {
 	return NewOAServiceWithOptions(apiKey, route4me.DefaultTimeout, OABaseURL)
 }

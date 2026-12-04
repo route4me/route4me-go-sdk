@@ -49,6 +49,8 @@ type CustomActivityParams struct {
 
 // LogCustomActivity posts canonical JSON to /api.v4/activity_feed.php, using the
 // configured host and API key. The published host is https://api.route4me.com.
+// A default route4me.Client keeps its historical www.route4me.com host; select
+// the published host explicitly with route4me.NewClientWithOptions.
 // A 200 response must contain status:true. Existing Log and Activity serialization
 // remain unchanged; the uncorroborated legacy POST path is not used as fallback.
 func (s *Service) LogCustomActivity(params *CustomActivityParams) error {
@@ -79,6 +81,9 @@ func (s *Service) LogCustomActivity(params *CustomActivityParams) error {
 // Requests retain the configured transport and timeout. A private client copy
 // refuses redirects; this helper adds no retry, fallback or authentication call.
 func sendOperation(configured *route4me.Client, method, path string, query url.Values, body []byte) (*RawResponse, error) {
+	if configured.APIKey == "" {
+		return nil, errors.New("activity: an API key is required")
+	}
 	request, err := http.NewRequest(method, configured.BaseURL+path, bytes.NewReader(body))
 	if err != nil {
 		return nil, &operationRequestError{cause: err}

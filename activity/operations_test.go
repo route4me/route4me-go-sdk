@@ -247,6 +247,20 @@ func TestActivityOperationsInvalidInput(t *testing.T) {
 	if err := (&activity.Service{Client: service.Client}).LogCustomActivity(nil); err == nil {
 		t.Fatal("nil custom activity accepted")
 	}
+	service.Client.APIKey = ""
+	for _, call := range []func() (*activity.RawResponse, error){
+		func() (*activity.RawResponse, error) { return service.GetFeed(nil) },
+		func() (*activity.RawResponse, error) { return service.GetEvent("event") },
+		func() (*activity.RawResponse, error) { return service.SetEventHidden("event", true) },
+	} {
+		if result, err := call(); err == nil || result != nil {
+			t.Fatal("unauthenticated OA request accepted")
+		}
+	}
+	if err := (&activity.Service{Client: service.Client}).LogCustomActivity(&activity.CustomActivityParams{}); err == nil {
+		t.Fatal("unauthenticated canonical log accepted")
+	}
+	service.Client.APIKey = "synthetic +&key"
 	service.Client.BaseURL = ":invalid"
 	if result, err := service.GetEvent("event"); err == nil || result != nil || strings.Contains(err.Error(), ":invalid") {
 		t.Fatal("invalid URL accepted or rendered")
