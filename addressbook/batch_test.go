@@ -22,9 +22,13 @@ func TestV5AddressBookBatchContacts(t *testing.T) {
 		call                          func(*addressbook.V5Service) (*addressbook.BatchContactResult, error)
 	}{
 		{"create", http.MethodPost, "batch-create", `{"data":[{"address_1":"A","cached_lat":0,"cached_lng":2.34567890123456789},{"address_1":"B","cached_lat":0,"cached_lng":0}]}`,
-			func(s *addressbook.V5Service) (*addressbook.BatchContactResult, error) { return s.BatchCreate(contacts) }},
+			func(s *addressbook.V5Service) (*addressbook.BatchContactResult, error) {
+				return s.BatchCreate(contacts)
+			}},
 		{"update", http.MethodPut, "batch-update", `{"address_2":"","address_ids":[9007199254740993,27,9007199254740993],"custom":{"flag":false,"note":null}}`,
-			func(s *addressbook.V5Service) (*addressbook.BatchContactResult, error) { return s.BatchUpdateByIDs(ids, fields) }},
+			func(s *addressbook.V5Service) (*addressbook.BatchContactResult, error) {
+				return s.BatchUpdateByIDs(ids, fields)
+			}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const records = `[{"address_id":9007199254740993,"extra":[null]},{"address_id":27}]`
