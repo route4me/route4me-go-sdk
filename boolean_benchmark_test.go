@@ -11,6 +11,27 @@ import (
 )
 
 func BenchmarkBooleanToken(b *testing.B) {
+	benchmarkBooleanToken(b, route4me.UnmarshalJSON)
+}
+
+func BenchmarkBooleanTokenExactSpellings(b *testing.B) {
+	benchmarkBooleanToken(b, decodeCommonBooleanToken)
+}
+
+// The benchmark candidate handles frequent wire spellings directly and passes
+// other input to the SDK, preserving its mixed-case and diagnostic behavior.
+func decodeCommonBooleanToken(data []byte) (bool, error) {
+	switch string(data) {
+	case "true", "1", `"true"`, `"TRUE"`, `"1"`:
+		return true, nil
+	case "false", "0", "null", `"false"`, `"FALSE"`, `"0"`:
+		return false, nil
+	default:
+		return route4me.UnmarshalJSON(data)
+	}
+}
+
+func benchmarkBooleanToken(b *testing.B, decode func([]byte) (bool, error)) {
 	for _, tc := range []struct {
 		name    string
 		token   string
@@ -33,13 +54,40 @@ func BenchmarkBooleanToken(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				got, err = route4me.UnmarshalJSON(data)
+				got, err = decode(data)
 			}
 			b.StopTimer()
 			if got != tc.want || (err != nil) != tc.wantErr {
 				b.Fatalf("token %q decoded as %v with error %v", tc.token, got, err)
 			}
 		})
+	}
+}
+
+func TestBooleanTokenCandidateCompatibility(t *testing.T) {
+	for _, word := range []string{"true", "false", "null"} {
+		for mask := 0; mask < 1<<len(word); mask++ {
+			mixed := []byte(word)
+			for i := range mixed {
+				if mask&(1<<i) != 0 {
+					mixed[i] -= 'a' - 'A'
+				}
+			}
+			checkBooleanTokenCandidate(t, mixed)
+			checkBooleanTokenCandidate(t, []byte(strconv.Quote(string(mixed))))
+		}
+	}
+	for _, token := range []string{"", "0", "1", `"0"`, `"1"`, `""`, `"true`, `false"`, "2", "FaLſE", " false ", "\xff"} {
+		checkBooleanTokenCandidate(t, []byte(token))
+	}
+}
+
+func checkBooleanTokenCandidate(t *testing.T, token []byte) {
+	t.Helper()
+	want, wantErr := route4me.UnmarshalJSON(token)
+	got, err := decodeCommonBooleanToken(token)
+	if got != want || (err == nil) != (wantErr == nil) || (err != nil && err.Error() != wantErr.Error()) {
+		t.Fatalf("token %q: got (%t, %v), want (%t, %v)", token, got, err, want, wantErr)
 	}
 }
 
