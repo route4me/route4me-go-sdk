@@ -59,7 +59,7 @@ func newAutocompleteFixture(base, address string, includeAB, includeOrders bool,
 	fixture := &autocompleteFixture{
 		host: host, path: path, status: http.StatusOK,
 		query: url.Values{"api_key": {key}, "address": {address}, "include_ab": {strconv.FormatBool(includeAB)}, "include_orders": {strconv.FormatBool(includeOrders)}},
-		body: &autocompleteBody{Reader: strings.NewReader(response)},
+		body:  &autocompleteBody{Reader: strings.NewReader(response)},
 	}
 	service.Client.Client.Transport = fixture
 	return service, fixture
@@ -100,7 +100,7 @@ func TestAutocompleteResponses(t *testing.T) {
 	}
 	for field, want := range map[string]string{
 		"name": `"Example Lane"`, "bbox": `[{"lat":0,"lng":1.25}]`,
-		"coordinates": `{"lat":1.234567890123456789,"lng":0}`,
+		"coordinates":     `{"lat":1.234567890123456789,"lng":0}`,
 		"address_book_id": `9007199254740993`, "memberFullName": `null`,
 		"curbside_coordinates": `{"lat":0,"lng":0}`, "future": `{"enabled":false}`,
 	} {
