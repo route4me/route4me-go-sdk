@@ -14,4 +14,5 @@
 // HTTP status and complete JSON body without polling or inferring completion.
 // BulkActivate, BulkDeactivate, BulkDelete, and BulkRestore submit asynchronous
 // ID-based operations and retain the accepted response without polling.
+// Search sends vehicle IDs and a location and preserves the returned order.
 package vehicles
