@@ -38,11 +38,11 @@ func makePaginationWorkloadPage(tb testing.TB, number, count int) paginationWork
 	}
 	payload, err := json.Marshal(struct {
 		Results     []addressbook.V5ContactFields `json:"results"`
-		Fields      []string                    `json:"fields"`
-		Total       json.Number                 `json:"total"`
-		CurrentPage int                         `json:"current_page"`
-		LastPage    int                         `json:"last_page"`
-		PerPage     int                         `json:"per_page"`
+		Fields      []string                      `json:"fields"`
+		Total       json.Number                   `json:"total"`
+		CurrentPage int                           `json:"current_page"`
+		LastPage    int                           `json:"last_page"`
+		PerPage     int                           `json:"per_page"`
 	}{rows, []string{"address_alias", "address_id", "address_alias"}, "9007199254740995", number, 99, count})
 	if err != nil {
 		tb.Fatal(err)
