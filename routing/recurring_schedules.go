@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"strconv"
 )
 
 const recurringSchedulesEndpoint = "/api/v5.0/recurring-routes/schedules"
@@ -75,4 +76,14 @@ func (s *RecurringRoutesService) UpdateSchedule(uid string, schedule *RecurringS
 	changes := *schedule
 	changes.ScheduleUID = ""
 	return s.schedules(http.MethodPut, endpoint, &changes)
+}
+
+// DeleteSchedule deletes a schedule definition. Pass true to also delete its
+// associated routes; false keeps the routes. The API returns the schedule list.
+func (s *RecurringRoutesService) DeleteSchedule(uid string, withRoutes bool) ([]RecurringSchedule, error) {
+	endpoint, err := scheduleDefinitionPath(uid)
+	if err != nil {
+		return nil, err
+	}
+	return s.schedules(http.MethodDelete, endpoint+"?with_routes="+strconv.FormatBool(withRoutes), nil)
 }
