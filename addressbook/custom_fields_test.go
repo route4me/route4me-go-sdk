@@ -16,7 +16,8 @@ import (
 	"github.com/route4me/route4me-go-sdk/addressbook"
 )
 
-type customFieldsFixture struct {
+type contactListFixture struct {
+	path     string
 	response string
 	status   int
 	err      error
@@ -25,20 +26,20 @@ type customFieldsFixture struct {
 }
 
 // This transport checks the complete request and never delegates to a network.
-func (fixture *customFieldsFixture) RoundTrip(request *http.Request) (*http.Response, error) {
+func (fixture *contactListFixture) RoundTrip(request *http.Request) (*http.Response, error) {
 	fixture.calls++
 	if request.Body != nil {
 		defer request.Body.Close()
 		body, err := io.ReadAll(request.Body)
 		if err != nil || len(body) != 0 {
-			return nil, errors.New("unexpected custom-fields request body")
+			return nil, errors.New("unexpected contact list request body")
 		}
 	}
 	if fixture.calls != 1 || request.Method != http.MethodGet || request.URL.Scheme != "https" ||
-		request.URL.Host != "example.invalid" || request.URL.EscapedPath() != "/modules/api/v5.0/address-book/addresses/custom-fields" ||
+		request.URL.Host != "example.invalid" || request.URL.EscapedPath() != "/modules/api/v5.0/address-book/addresses/"+fixture.path ||
 		request.ContentLength != 0 || request.Header.Get("Content-Type") != "" ||
 		!reflect.DeepEqual(request.URL.Query(), url.Values{"api_key": {"example-key"}, "format": {"json"}}) {
-		return nil, errors.New("unexpected custom-fields request")
+		return nil, errors.New("unexpected contact list request")
 	}
 	if fixture.err != nil {
 		return nil, fixture.err
@@ -50,11 +51,15 @@ func (fixture *customFieldsFixture) RoundTrip(request *http.Request) (*http.Resp
 	return &http.Response{StatusCode: fixture.status, Body: body, Request: request}, nil
 }
 
-func customFieldsService(response string) (*addressbook.V5Service, *customFieldsFixture) {
+func contactListService(path, response string) (*addressbook.V5Service, *contactListFixture) {
 	service := addressbook.NewV5ServiceWithOptions("example-key", 3*time.Second, "https://example.invalid/modules")
-	fixture := &customFieldsFixture{response: response, status: http.StatusOK}
+	fixture := &contactListFixture{path: path, response: response, status: http.StatusOK}
 	service.Client.Client.Transport = fixture
 	return service, fixture
+}
+
+func customFieldsService(response string) (*addressbook.V5Service, *contactListFixture) {
+	return contactListService("custom-fields", response)
 }
 
 func ExampleV5Service_GetCustomFields() {
