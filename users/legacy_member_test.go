@@ -18,7 +18,7 @@ import (
 
 type memberEditFixture struct {
 	baseURL        *url.URL
-	path, payload  string
+	method, path, payload string
 	query          url.Values
 	status         int
 	headers        http.Header
@@ -30,7 +30,7 @@ type memberEditFixture struct {
 // This fixture validates one complete request without delegating to a network.
 func (fixture *memberEditFixture) RoundTrip(request *http.Request) (*http.Response, error) {
 	fixture.calls++
-	if fixture.calls != 1 || request.Method != http.MethodPut || request.URL.Scheme != fixture.baseURL.Scheme ||
+	if fixture.calls != 1 || request.Method != fixture.method || request.URL.Scheme != fixture.baseURL.Scheme ||
 		request.URL.Host != fixture.baseURL.Host || request.URL.EscapedPath() != fixture.baseURL.EscapedPath()+fixture.path ||
 		!reflect.DeepEqual(request.URL.Query(), fixture.query) || request.Header.Get("Content-Type") != "application/json" || request.Body == nil {
 		return nil, errors.New("unexpected member edit request")
@@ -60,7 +60,7 @@ func newMemberEditFixture(path, payload, response string) (*users.Service, *memb
 		panic(err)
 	}
 	fixture := &memberEditFixture{
-		baseURL: baseURL, path: path, payload: payload, status: http.StatusOK,
+		baseURL: baseURL, method: http.MethodPut, path: path, payload: payload, status: http.StatusOK,
 		query: url.Values{"api_key": {"synthetic +&?=key"}}, body: &appLicenseBody{Reader: strings.NewReader(response)},
 	}
 	client := route4me.NewClientWithOptions("synthetic +&?=key", 9*time.Second, baseURL.String())
