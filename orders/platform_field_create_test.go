@@ -15,6 +15,10 @@ import (
 )
 
 func fieldCreateFixture(wantBody string, status int, response io.Reader) (*orders.V5Service, *updatesBody, *int) {
+	return ordersPostFixture("/api/v5.0/orders-platform/order-custom-user-fields", wantBody, status, response)
+}
+
+func ordersPostFixture(path, wantBody string, status int, response io.Reader) (*orders.V5Service, *updatesBody, *int) {
 	s := orders.NewV5ServiceWithOptions("example +&", 3*time.Second, "https://example.invalid/modules")
 	body := &updatesBody{Reader: response}
 	calls := 0
@@ -29,7 +33,7 @@ func fieldCreateFixture(wantBody string, status int, response io.Reader) (*order
 			return nil, errors.New("unexpected create field payload")
 		}
 		if calls != 1 || r.Method != http.MethodPost || r.URL.Scheme != "https" || r.URL.Host != "example.invalid" ||
-			r.URL.Path != "/modules/api/v5.0/orders-platform/order-custom-user-fields" || r.URL.RawQuery != "api_key=example+%2B%26" ||
+			r.URL.Path != "/modules"+path || r.URL.RawQuery != "api_key=example+%2B%26" ||
 			r.Header.Get("Accept") != "application/json" || r.Header.Get("Content-Type") != "application/json" {
 			return nil, errors.New("unexpected create field request")
 		}
