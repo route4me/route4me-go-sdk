@@ -11,21 +11,21 @@ import (
 // ID is required. Nil pointers omit fields; non-nil pointers send explicit empty
 // strings or zero values. These fields do not encode JSON null values.
 type BulkVehicleUpdate struct {
-	ID             string  `json:"vehicle_id"`
-	Alias          *string `json:"vehicle_alias,omitempty"`
-	VIN            *string `json:"vehicle_vin,omitempty"`
-	RegStateID     *int64  `json:"vehicle_reg_state_id,omitempty"`
-	RegCountryID   *int64  `json:"vehicle_reg_country_id,omitempty"`
-	LicensePlate   *string `json:"vehicle_license_plate,omitempty"`
+	ID           string  `json:"vehicle_id"`
+	Alias        *string `json:"vehicle_alias,omitempty"`
+	VIN          *string `json:"vehicle_vin,omitempty"`
+	RegStateID   *int64  `json:"vehicle_reg_state_id,omitempty"`
+	RegCountryID *int64  `json:"vehicle_reg_country_id,omitempty"`
+	LicensePlate *string `json:"vehicle_license_plate,omitempty"`
 	// TypeID accepts a JSON integer token (schema) or string (.NET/Node),
 	// preserving the supplied representation. Nil omits it; null is invalid.
-	TypeID         json.RawMessage `json:"vehicle_type_id,omitempty"`
-	Make           *string `json:"vehicle_make,omitempty"`
-	ModelYear      *int    `json:"vehicle_model_year,omitempty"`
-	Model          *string `json:"vehicle_model,omitempty"`
-	YearAcquired   *int    `json:"vehicle_year_acquired,omitempty"`
-	FuelType       *string `json:"fuel_type,omitempty"`
-	ProfileID      *string `json:"vehicle_profile_id,omitempty"`
+	TypeID       json.RawMessage `json:"vehicle_type_id,omitempty"`
+	Make         *string         `json:"vehicle_make,omitempty"`
+	ModelYear    *int            `json:"vehicle_model_year,omitempty"`
+	Model        *string         `json:"vehicle_model,omitempty"`
+	YearAcquired *int            `json:"vehicle_year_acquired,omitempty"`
+	FuelType     *string         `json:"fuel_type,omitempty"`
+	ProfileID    *string         `json:"vehicle_profile_id,omitempty"`
 }
 
 // BulkUpdate submits vehicle changes as one JSON request and returns the HTTP
