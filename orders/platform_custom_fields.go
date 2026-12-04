@@ -63,8 +63,8 @@ func (s *V5Service) DeletePlatformCustomField(uuid string) (*PlatformCustomField
 }
 
 func (s *V5Service) writePlatformCustomField(method, uuid string, input interface{}) (*PlatformCustomField, error) {
-	if uuid == "" {
-		return nil, errors.New("orders: platform custom field UUID is required")
+	if uuid == "" || uuid == "." || uuid == ".." {
+		return nil, errors.New("orders: platform custom field UUID must not be empty or a dot segment")
 	}
 	var response *struct {
 		Data *PlatformCustomField `json:"data"`

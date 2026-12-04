@@ -194,11 +194,13 @@ func TestOrderPlatformFieldsErrors(t *testing.T) {
 	if field, err := service.UpdatePlatformCustomField("field-one", nil); field != nil || err == nil {
 		t.Fatal("nil update parameters accepted")
 	}
-	if field, err := service.UpdatePlatformCustomField("", &orders.PlatformCustomFieldParams{}); field != nil || err == nil {
-		t.Fatal("empty update UUID accepted")
-	}
-	if field, err := service.DeletePlatformCustomField(""); field != nil || err == nil {
-		t.Fatal("empty delete UUID accepted")
+	for _, uuid := range []string{"", ".", ".."} {
+		if field, err := service.UpdatePlatformCustomField(uuid, &orders.PlatformCustomFieldParams{}); field != nil || err == nil {
+			t.Fatal("invalid update UUID accepted")
+		}
+		if field, err := service.DeletePlatformCustomField(uuid); field != nil || err == nil {
+			t.Fatal("invalid delete UUID accepted")
+		}
 	}
 	if field, err := service.UpdatePlatformCustomField("field-one", &orders.PlatformCustomFieldParams{TypeInfo: json.RawMessage(`{`)}); field != nil || err == nil {
 		t.Fatal("malformed metadata accepted")
