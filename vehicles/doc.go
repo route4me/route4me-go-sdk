@@ -10,4 +10,6 @@
 // CreateCapacityProfile, GetCapacityProfile, UpdateCapacityProfile, and
 // DeleteCapacityProfile manage profiles by numeric identifier. ListCapacityProfiles
 // retains one response's pagination links and metadata without following links.
+// GetJobStatus and GetJobResult read one vehicle job response, preserving its
+// HTTP status and complete JSON body without polling or inferring completion.
 package vehicles
