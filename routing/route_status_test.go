@@ -26,8 +26,8 @@ func (body *routeStatusBody) Close() error {
 }
 
 // routeStatusFixture never delegates to the network, including for default-host
-// tests. It accepts exactly one bodyless GET with only the normal auth query.
-func routeStatusFixture(baseURL, path string, status int, response string) (*routing.RouteStatusService, *int, *routeStatusBody) {
+// tests. It accepts one bodyless GET with the specified query fields.
+func routeStatusFixture(baseURL, path string, status int, response string, filters ...url.Values) (*routing.RouteStatusService, *int, *routeStatusBody) {
 	var service *routing.RouteStatusService
 	if baseURL == "" {
 		service = routing.NewRouteStatusService("example-key")
@@ -40,12 +40,18 @@ func routeStatusFixture(baseURL, path string, status int, response string) (*rou
 		panic(err)
 	}
 	calls := 0
+	wantQuery := url.Values{"api_key": {"example-key"}, "format": {"json"}}
+	for _, values := range filters {
+		for name, entries := range values {
+			wantQuery[name] = entries
+		}
+	}
 	body := &routeStatusBody{Reader: strings.NewReader(response)}
 	service.Client.Client.Transport = calendarTransport(func(request *http.Request) (*http.Response, error) {
 		calls++
 		if calls != 1 || request.Method != http.MethodGet || request.URL.Scheme != expected.Scheme ||
 			request.URL.Host != expected.Host || request.URL.EscapedPath() != expected.EscapedPath()+"/api/v5.0/route-status/"+path ||
-			!reflect.DeepEqual(request.URL.Query(), url.Values{"api_key": {"example-key"}, "format": {"json"}}) ||
+			!reflect.DeepEqual(request.URL.Query(), wantQuery) ||
 			request.ContentLength != 0 || request.Header.Get("Content-Type") != "" {
 			return nil, errors.New("unexpected route-status request")
 		}
@@ -89,6 +95,26 @@ func TestRouteStatusRequests(t *testing.T) {
 			if *calls != 1 || !body.closed || service.Client.Client != client || client.Timeout != wantTimeout {
 				t.Fatal("request count, response closure or configured client changed")
 			}
+		}
+	}
+}
+
+func TestRouteStatusHistoryFilters(t *testing.T) {
+	zero, end := int64(0), int64(9007199254740993)
+	order, empty := "timestamp +/desc", ""
+	for _, tc := range []struct {
+		options *routing.RouteStatusHistoryOptions
+		query   url.Values
+	}{
+		{nil, nil}, {&routing.RouteStatusHistoryOptions{}, nil},
+		{&routing.RouteStatusHistoryOptions{OrderBy: &empty}, url.Values{"order_by": {""}}},
+		{&routing.RouteStatusHistoryOptions{OrderBy: &order, Start: &zero, End: &end},
+			url.Values{"order_by": {order}, "start": {"0"}, "end": {"9007199254740993"}}},
+	} {
+		service, calls, body := routeStatusFixture("", "route%2Fone/history", 200, `{"data":[{"status":"completed"},{"status":"planned"}]}`, tc.query)
+		events, err := service.GetHistoryWithOptions("route/one", tc.options)
+		if err != nil || len(events) != 2 || events[0].Status != "completed" || events[1].Status != "planned" || *calls != 1 || !body.closed {
+			t.Fatalf("filtered history = %+v, %v", events, err)
 		}
 	}
 }
@@ -249,6 +275,21 @@ func ExampleRouteStatusService_Get() {
 	// Output:
 	// route-one planned
 	// Planned at: 1700000000
+}
+
+func ExampleRouteStatusService_GetHistoryWithOptions() {
+	start := int64(1700000000)
+	service, _, _ := routeStatusFixture("https://example.invalid", "demo/history", 200,
+		`{"data":[{"status":"started"}]}`, url.Values{"start": {"1700000000"}})
+	events, err := service.GetHistoryWithOptions("demo", &routing.RouteStatusHistoryOptions{Start: &start})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for _, event := range events {
+		fmt.Println(event.Status)
+	}
+	// Output: started
 }
 
 func ExampleRouteStatusService_GetHistory() {

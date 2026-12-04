@@ -82,8 +82,8 @@ func routeStatusPath(routeID string) (string, error) {
 	return routeStatusEndpoint + "/" + url.PathEscape(routeID), nil
 }
 
-func (s *RouteStatusService) read(path string) ([]byte, error) {
-	body, status, err := s.Client.DoNoDecodeWithStatus(http.MethodGet, path, nil)
+func (s *RouteStatusService) read(path string, query interface{}) ([]byte, error) {
+	body, status, err := s.Client.DoNoDecodeWithStatus(http.MethodGet, path, query)
 	if err != nil && err != route4me.InvalidStatusCode {
 		return nil, err
 	}
@@ -100,7 +100,7 @@ func (s *RouteStatusService) Get(routeID string) (*RouteStatus, error) {
 	if err != nil {
 		return nil, err
 	}
-	body, err := s.read(path)
+	body, err := s.read(path, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -119,11 +119,29 @@ func (s *RouteStatusService) Get(routeID string) (*RouteStatus, error) {
 // non-nil; a missing or null data field returns nil. It does not roll back or
 // otherwise modify route status.
 func (s *RouteStatusService) GetHistory(routeID string) ([]RouteStatusEvent, error) {
+	return s.GetHistoryWithOptions(routeID, nil)
+}
+
+// RouteStatusHistoryOptions selects the order and time window for status
+// history. Start and End are Unix timestamps in seconds. Nil fields are omitted.
+type RouteStatusHistoryOptions struct {
+	OrderBy *string `http:"order_by"`
+	Start   *int64  `http:"start"`
+	End     *int64  `http:"end"`
+}
+
+// GetHistoryWithOptions reads one history response with the supplied filters.
+// Results retain the server's order. Nil options use the same request as GetHistory.
+func (s *RouteStatusService) GetHistoryWithOptions(routeID string, options *RouteStatusHistoryOptions) ([]RouteStatusEvent, error) {
 	path, err := routeStatusPath(routeID)
 	if err != nil {
 		return nil, err
 	}
-	body, err := s.read(path + "/history")
+	var query interface{}
+	if options != nil {
+		query = options
+	}
+	body, err := s.read(path+"/history", query)
 	if err != nil {
 		return nil, err
 	}
