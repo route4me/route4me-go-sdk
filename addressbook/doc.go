@@ -15,6 +15,8 @@
 // numeric precision; the batch result also retains field names and total.
 // GetClusters and GetClustersByFilter retrieve v5 address clusters with exact
 // numeric geometry and counts, retaining flat and nested response shapes.
+// UpdateByAreas updates contacts selected by areas and retains the response
+// acknowledgment and job Location without polling or claiming completion.
 // UpdateByID updates a v5 contact using an explicit path ID and JSON fields
 // that retain omitted, empty, null and numeric values separately.
 // ExportByAreaIDs and ExportByAreas submit exports while preserving immediate
