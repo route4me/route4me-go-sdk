@@ -9,6 +9,8 @@
 // RouteStatusService reads current route status and status history from v5.
 // V5Service reads standard and fallback route datatable configuration.
 // It also retrieves bare route lists and pages with retained metadata.
+// LookupRoutesForNewDestination predicts insertion positions and route changes;
+// it returns candidates without inserting a destination or modifying a route.
 // ExportRoute returns v5 route export files as unchanged bytes with headers.
 // AddOrdersToRoute sends existing order addresses and optional route parameters,
 // returning the updated v4 Route without following update redirects.
