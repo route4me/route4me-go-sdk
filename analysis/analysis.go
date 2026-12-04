@@ -37,11 +37,11 @@ func NewServiceWithOptions(apiKey string, timeout time.Duration, baseURL string)
 // a field; a non-nil zero is explicit. Values must be decimal JSON integer
 // tokens, with no width limit. No boolean conversion or value bounds are added.
 type SummaryOptions struct {
-	ShowSavings               *json.Number
-	ShowBusinessSummary       *json.Number
+	ShowSavings                 *json.Number
+	ShowBusinessSummary         *json.Number
 	ShowLocationAnalysisSummary *json.Number
-	ShowLocationAnalysis      *json.Number
-	ShowDetailedRoutesAnalysis *json.Number
+	ShowLocationAnalysis        *json.Number
+	ShowDetailedRoutesAnalysis  *json.Number
 }
 
 // SummaryRangeOptions adds the optional from_ts and trim_ts fields published
@@ -190,11 +190,11 @@ func summaryQuery(options *SummaryOptions) (url.Values, error) {
 	query := url.Values{}
 	if options != nil {
 		err := addIntegers(query, map[string]*json.Number{
-			"show_savings": options.ShowSavings,
-			"show_business_summary": options.ShowBusinessSummary,
+			"show_savings":                   options.ShowSavings,
+			"show_business_summary":          options.ShowBusinessSummary,
 			"show_location_analysis_summary": options.ShowLocationAnalysisSummary,
-			"show_location_analysis": options.ShowLocationAnalysis,
-			"show_detailed_routes_analysis": options.ShowDetailedRoutesAnalysis,
+			"show_location_analysis":         options.ShowLocationAnalysis,
+			"show_detailed_routes_analysis":  options.ShowDetailedRoutesAnalysis,
 		})
 		if err != nil {
 			return nil, err
