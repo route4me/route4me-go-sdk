@@ -71,3 +71,17 @@ func (s *V5Service) GetByIDs(ids []int64) (*V5ContactsResult, error) {
 	}
 	return result, nil
 }
+
+// GetDepots lists depot-eligible address book contacts in response order.
+// Each contact retains its original JSON field values.
+func (s *V5Service) GetDepots() ([]V5ContactFields, error) {
+	body, err := s.contactRequest(http.MethodGet, v5AddressesEndpoint+"/depots", nil)
+	if err != nil {
+		return nil, err
+	}
+	var contacts []V5ContactFields
+	if err := json.Unmarshal(body, &contacts); err != nil {
+		return nil, err
+	}
+	return contacts, nil
+}
