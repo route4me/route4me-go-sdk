@@ -8,11 +8,15 @@
 // in both the query and JSON body, using the existing Contact fields.
 // Service.GetContactsByGroup reads contacts or projected values from an existing
 // legacy group, preserving search totals and query metadata.
+// V5Service.GetGroups lists v5 groups; FilterByGroupRules instead returns the
+// contacts matched by a supplied recursive group rule object.
 // NewV5Service provides numeric-ID and area-based v5 deletion, preserving queued
 // job acknowledgements separately from immediate deletion results.
 // GetCustomFields retrieves v5 address-book field definitions for filtering.
 // GetByID and GetByIDs retrieve v5 contacts while preserving JSON fields and
 // numeric precision; the batch result also retains field names and total.
+// GetClusters and GetClustersByFilter retrieve v5 address clusters with exact
+// numeric geometry and counts, retaining flat and nested response shapes.
 // UpdateByID updates a v5 contact using an explicit path ID and JSON fields
 // that retain omitted, empty, null and numeric values separately.
 // ExportByAreaIDs and ExportByAreas submit exports while preserving immediate
