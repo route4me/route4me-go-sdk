@@ -30,14 +30,18 @@ func (body *v5UpdateResponseBody) Close() error {
 // v5UpdateFixture handles exactly one synthetic request. It never delegates to
 // a network transport, even when a request or response is unexpected.
 func v5UpdateFixture(id int64, wantBody string, status int, response string) (*addressbook.V5Service, *int, *v5UpdateResponseBody) {
+	return v5ContactWriteFixture(http.MethodPut, strconv.FormatInt(id, 10), wantBody, status, response)
+}
+
+func v5ContactWriteFixture(method, suffix, wantBody string, status int, response string) (*addressbook.V5Service, *int, *v5UpdateResponseBody) {
 	service := addressbook.NewV5ServiceWithOptions("example-key", 3*time.Second, "https://example.invalid/modules")
 	calls := 0
 	responseBody := &v5UpdateResponseBody{Reader: strings.NewReader(response)}
 	service.Client.Client.Transport = v5DeletionTransport(func(request *http.Request) (*http.Response, error) {
 		calls++
-		if calls != 1 || request.Method != http.MethodPut || request.URL.Scheme != "https" ||
+		if calls != 1 || request.Method != method || request.URL.Scheme != "https" ||
 			request.URL.Host != "example.invalid" ||
-			request.URL.EscapedPath() != "/modules/api/v5.0/address-book/addresses/"+strconv.FormatInt(id, 10) ||
+			request.URL.EscapedPath() != "/modules/api/v5.0/address-book/addresses/"+suffix ||
 			!reflect.DeepEqual(request.URL.Query(), url.Values{"api_key": {"example-key"}, "format": {"json"}}) ||
 			request.Header.Get("Content-Type") != "application/json" || request.Body == nil {
 			return nil, errors.New("unexpected v5 contact update request")
