@@ -40,6 +40,7 @@ jobs:
           go test -count=1 -short -run '^(TestGeocoderMethods.*|ExampleService_(GetGeocodes.*|BatchGeocode.*|GeocodeAddress))$' -v ./geocoding
           go test -count=1 -short -run '^(TestReoptimizeRoute|TestRouteReoptimization.*|ExampleService_(ReoptimizeRoute|OptimizeRouteByCriteria)|TestV5RouteLists.*|ExampleV5Service_GetRoutes(List)?|TestDynamicRouteLookup.*|ExampleV5Service_LookupRoutesForNewDestination)$' -v ./routing
           go test -count=1 -short -v ./vehicleprofiles
+          go test -count=1 -short -run '^(TestOptimizationProfiles.*|ExampleService_(List|Get|Update|Delete|SaveEntities|DeleteEntities))$' -v ./optimizationprofiles
           go test -count=1 -short -run '^(TestOADepot.*|ExampleService_(Get|List))$' -v ./depots
           go test -count=1 -short -run '^(TestOADetectedRoutes.*|ExampleService_(Get|List))$' -v ./detectedroutes
           go test -count=1 -short -run '^(TestOAStatistics.*|ExampleService_Get(GPSTracksReceived|AnalysesCreated|DepotsDetected|RoutesCreated|RouteDestinationsCreated|StopsDetected|TelematicsConnectionsCreated))$' -v ./statistics
