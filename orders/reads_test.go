@@ -56,10 +56,10 @@ func orderReadFixture(baseURL, path, wantBody string, query url.Values, status i
 func TestOrderReadsPlatformSearch(t *testing.T) {
 	fields := orders.PlatformSearchFields{
 		"offset": json.RawMessage(`0`), "limit": json.RawMessage(`9007199254740993`),
-		"fields": json.RawMessage(`["order_uuid","member_id","order_uuid"]`),
+		"fields":                        json.RawMessage(`["order_uuid","member_id","order_uuid"]`),
 		"return_provided_fields_as_map": json.RawMessage(`false`),
-		"search": json.RawMessage(`{"query":"North & South","matches":{"custom_data":{"reference":9007199254740995}}}`),
-		"filters": json.RawMessage(`{"only_geocoded":false,"day_added":{"start":"2026-01-01","end":"2026-01-31"},"excluded_ids":[]}`),
+		"search":                        json.RawMessage(`{"query":"North & South","matches":{"custom_data":{"reference":9007199254740995}}}`),
+		"filters":                       json.RawMessage(`{"only_geocoded":false,"day_added":{"start":"2026-01-01","end":"2026-01-31"},"excluded_ids":[]}`),
 	}
 	wantBody := `{"fields":["order_uuid","member_id","order_uuid"],"filters":{"only_geocoded":false,"day_added":{"start":"2026-01-01","end":"2026-01-31"},"excluded_ids":[]},"limit":9007199254740993,"offset":0,"return_provided_fields_as_map":false,"search":{"query":"North \u0026 South","matches":{"custom_data":{"reference":9007199254740995}}}}`
 	response := `{"results":[{"order_uuid":"order-one","member_id":9007199254740993,"custom_data":{"enabled":false}},["order-two",9007199254740995,null]],"fields":["order_uuid","member_id","custom_data"],"total":9007199254740997}`
@@ -269,7 +269,7 @@ func ExampleV5Service_SearchPlatformOrders() {
 		`{"results":[{"order_uuid":"order-one","address_alias":"North Depot"}],"total":1}`)
 	page, err := service.SearchPlatformOrders(orders.PlatformSearchFields{
 		"filters": json.RawMessage(`{"day_added":{"start":"2026-01-01","end":"2026-01-31"}}`),
-		"limit": json.RawMessage(`10`), "offset": json.RawMessage(`0`),
+		"limit":   json.RawMessage(`10`), "offset": json.RawMessage(`0`),
 	}, nil)
 	if err != nil {
 		fmt.Println("Search failed:", err)
