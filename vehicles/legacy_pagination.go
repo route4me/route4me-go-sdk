@@ -41,19 +41,19 @@ type LegacyVehiclePageQuery struct {
 // Numeric metadata retains exact values; missing or null values are nil.
 // Raw preserves the JSON object, including unfamiliar top-level fields.
 type LegacyVehiclePage struct {
-	CurrentPage  *json.Number     `json:"current_page"`
+	CurrentPage  *json.Number      `json:"current_page"`
 	Data         []json.RawMessage `json:"data"`
-	FirstPageURL *string          `json:"first_page_url"`
-	From         *json.Number     `json:"from"`
-	LastPage     *json.Number     `json:"last_page"`
-	LastPageURL  *string          `json:"last_page_url"`
-	NextPageURL  *string          `json:"next_page_url"`
-	Path         *string          `json:"path"`
-	PerPage      *json.Number     `json:"per_page"`
-	PrevPageURL  *string          `json:"prev_page_url"`
-	To           *json.Number     `json:"to"`
-	Total        *json.Number     `json:"total"`
-	Raw          json.RawMessage  `json:"-"`
+	FirstPageURL *string           `json:"first_page_url"`
+	From         *json.Number      `json:"from"`
+	LastPage     *json.Number      `json:"last_page"`
+	LastPageURL  *string           `json:"last_page_url"`
+	NextPageURL  *string           `json:"next_page_url"`
+	Path         *string           `json:"path"`
+	PerPage      *json.Number      `json:"per_page"`
+	PrevPageURL  *string           `json:"prev_page_url"`
+	To           *json.Number      `json:"to"`
+	Total        *json.Number      `json:"total"`
+	Raw          json.RawMessage   `json:"-"`
 }
 
 // ListPaginated reads /api/vehicles with with_pagination=true. Configure Client's
