@@ -67,7 +67,7 @@ func (err *requestError) Timeout() bool {
 // redirect policy is unchanged. There is no login, retry or provider fallback.
 func (s *Service) Detect(params json.RawMessage) (*Response, error) {
 	trimmed := bytes.TrimSpace(params)
-	if len(trimmed) == 0 || trimmed[0] != '{' || !json.Valid(trimmed) {
+	if len(trimmed) == 0 || trimmed[0] != '{' || !json.Valid(params) {
 		return nil, errors.New("stops: detection parameters must be a JSON object")
 	}
 	if s.Client.APIKey == "" {

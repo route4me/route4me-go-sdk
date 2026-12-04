@@ -149,7 +149,7 @@ func TestStopDetectionErrors(t *testing.T) {
 	if result != nil || !errors.Is(err, timeoutError{}) || !errors.As(err, &timeout) || !timeout.Timeout() || calls != 1 || strings.Contains(err.Error(), "synthetic-secret") {
 		t.Fatalf("transport failure changed: %v", err)
 	}
-	for _, params := range []json.RawMessage{nil, {}, []byte(`null`), []byte(`[]`), []byte(`true`), []byte(`{`), []byte(`{} {}`)} {
+	for _, params := range []json.RawMessage{nil, {}, []byte(`null`), []byte(`[]`), []byte(`true`), []byte(`{`), []byte(`{} {}`), []byte("\u00a0{}\u00a0")} {
 		if result, err := service.Detect(params); result != nil || err == nil || calls != 1 {
 			t.Fatal("invalid input sent a request")
 		}
