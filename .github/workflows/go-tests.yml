@@ -30,7 +30,7 @@ jobs:
         run: |
           go test -count=1 -short -v ./utils
           go test -count=1 -short -v ./vehicleprofiles
-          go test -count=1 -short -run '^(TestLegacyContactByID|TestAddressBookListPage|TestAddressBookSearch.*|ExampleService_GetByID|ExampleService_Get_searchPage|ExampleService_Search)$' -v ./addressbook
+          go test -count=1 -short -run '^(TestLegacyContactByID|TestAddressBookListPage|TestAddressBookSearch.*|ExampleService_GetByID|ExampleService_Get_searchPage|ExampleService_Search|ExampleV5Service_(ListPage|ListByFilter))$' -v ./addressbook
           go test -count=1 -short -run '^(TestGeocoding.*|TestRapidOffline.*|TestRapidServiceCreation|ExampleService_(ForwardBulk|ForwardAddress|ReverseAddress)|ExampleRapidService_(GetAddresses|GetLimitedAddresses|GetLimitedAddressesByZipcode|GetAddressesByZipcodeAndHousenumber|GetLimitedAddressesByZipcodeAndHousenumber))$' -v ./geocoding
           go test -count=1 -short -run '^(ExampleService_(VerifyDeviceLicense|ValidateSession|GetUserByID|GetSubusers|GetUsers|GetMemberCapabilities|AddConfigEntry|GetConfigEntry|UpdateConfigEntry|DeleteConfigEntry|GetConfigValues)|TestVerifyDeviceLicenseRawResponse|TestUserReads.*|TestTeamWrites.*|TestTeamBulk.*|TestTeamDelete.*|TestConfiguration.*|TestV5MemberConfigurationSettings|TestV5AccountProfile|ExampleV5Service_(GetMemberConfigurationSettings|GetAccountProfile.*|ListTeamUsers|GetTeamUser|CreateTeamUser|UpdateTeamUser|BulkCreateTeamUsers|DeleteTeamUser))$' -v ./users
           go test -count=1 -v .
