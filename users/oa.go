@@ -181,6 +181,10 @@ func (s *OAService) writeOA(method, path string, params interface{}, authToken s
 		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	}
 	request.Header.Set("Content-Type", "application/json")
+	return s.sendOA(request)
+}
+
+func (s *OAService) sendOA(request *http.Request) (*OAResponse, error) {
 	request.Header.Set("Accept", "application/json")
 	client := *s.Client.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
