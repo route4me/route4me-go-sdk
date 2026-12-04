@@ -55,7 +55,7 @@ func (fixture *routeGeometryFixture) RoundTrip(request *http.Request) (*http.Res
 func newRouteGeometryFixture(method, payload, response string) (*routing.Service, *routeGeometryFixture) {
 	fixture := &routeGeometryFixture{
 		base: "https://example.invalid/prefix", method: method, payload: payload,
-		query: url.Values{"api_key": {"synthetic +&key"}, "route_id": {"synthetic +/?=route"}},
+		query:  url.Values{"api_key": {"synthetic +&key"}, "route_id": {"synthetic +/?=route"}},
 		status: http.StatusOK, headers: http.Header{"Content-Type": {"application/json"}, "X-Synthetic": {"original"}},
 		body: &noteFileReader{Reader: strings.NewReader(response)},
 	}
@@ -147,14 +147,21 @@ func TestRouteGeometryErrors(t *testing.T) {
 				service, fixture := newRouteGeometryFixture(method, `{"parameters":{}}`, `{}`)
 				fixture.headers.Set("Location", "https://must-not-follow.invalid")
 				switch failure {
-				case "transport": fixture.err = context.DeadlineExceeded
+				case "transport":
+					fixture.err = context.DeadlineExceeded
 				case "read", "http-read":
 					fixture.body.Reader = io.MultiReader(strings.NewReader("partial"), geometryReadFailure{})
-					if failure == "http-read" { fixture.status = 500 }
-				case "json": fixture.body.Reader = strings.NewReader(`{"route_id":`)
-				case "null": fixture.body.Reader = strings.NewReader(`null`)
-				case "array": fixture.body.Reader = strings.NewReader(`[]`)
-				default: fmt.Sscan(failure, &fixture.status)
+					if failure == "http-read" {
+						fixture.status = 500
+					}
+				case "json":
+					fixture.body.Reader = strings.NewReader(`{"route_id":`)
+				case "null":
+					fixture.body.Reader = strings.NewReader(`null`)
+				case "array":
+					fixture.body.Reader = strings.NewReader(`[]`)
+				default:
+					fmt.Sscan(failure, &fixture.status)
 				}
 				var err error
 				if method == http.MethodGet {
@@ -167,15 +174,23 @@ func TestRouteGeometryErrors(t *testing.T) {
 				}
 				if failure == "transport" {
 					var timeout interface{ Timeout() bool }
-					if !errors.Is(err, context.DeadlineExceeded) || !errors.As(err, &timeout) || !timeout.Timeout() || fixture.body.closed { t.Fatal("transport cause changed") }
+					if !errors.Is(err, context.DeadlineExceeded) || !errors.As(err, &timeout) || !timeout.Timeout() || fixture.body.closed {
+						t.Fatal("transport cause changed")
+					}
 				} else if failure == "read" || failure == "http-read" {
-					if !errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, route4me.InvalidStatusCode) { t.Fatal("read error precedence changed") }
+					if !errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, route4me.InvalidStatusCode) {
+						t.Fatal("read error precedence changed")
+					}
 				} else if failure == "json" {
 					var syntax *json.SyntaxError
-					if !errors.As(err, &syntax) { t.Fatal("JSON cause lost") }
+					if !errors.As(err, &syntax) {
+						t.Fatal("JSON cause lost")
+					}
 				} else if failure != "null" && failure != "array" {
 					var httpError *routing.RouteGeometryHTTPError
-					if !errors.As(err, &httpError) || !errors.Is(err, route4me.InvalidStatusCode) || httpError.StatusCode != fixture.status || string(httpError.Body) != `{}` || httpError.Header.Get("Location") == "" { t.Fatal("HTTP response metadata lost") }
+					if !errors.As(err, &httpError) || !errors.Is(err, route4me.InvalidStatusCode) || httpError.StatusCode != fixture.status || string(httpError.Body) != `{}` || httpError.Header.Get("Location") == "" {
+						t.Fatal("HTTP response metadata lost")
+					}
 				}
 			})
 		}
@@ -188,12 +203,20 @@ func TestRouteGeometryErrors(t *testing.T) {
 
 func TestRouteGeometryValidation(t *testing.T) {
 	service, fixture := newRouteGeometryFixture(http.MethodPut, "", "")
-	if _, err := service.GetCompressedRoutePath(""); err == nil { t.Fatal("missing route ID accepted") }
-	if _, err := service.RecomputeRouteDirections("", json.RawMessage(`{}`)); err == nil { t.Fatal("missing recompute route ID accepted") }
-	for _, parameters := range []string{"", "null", "[]", "false", "1", `"text"`, "{", "{} trailing"} {
-		if _, err := service.RecomputeRouteDirections("synthetic", json.RawMessage(parameters)); err == nil { t.Fatal("invalid parameters accepted") }
+	if _, err := service.GetCompressedRoutePath(""); err == nil {
+		t.Fatal("missing route ID accepted")
 	}
-	if fixture.calls != 0 { t.Fatal("invalid input reached transport") }
+	if _, err := service.RecomputeRouteDirections("", json.RawMessage(`{}`)); err == nil {
+		t.Fatal("missing recompute route ID accepted")
+	}
+	for _, parameters := range []string{"", "null", "[]", "false", "1", `"text"`, "{", "{} trailing"} {
+		if _, err := service.RecomputeRouteDirections("synthetic", json.RawMessage(parameters)); err == nil {
+			t.Fatal("invalid parameters accepted")
+		}
+	}
+	if fixture.calls != 0 {
+		t.Fatal("invalid input reached transport")
+	}
 }
 
 func ExampleService_GetCompressedRoutePath() {
