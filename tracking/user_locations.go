@@ -3,6 +3,7 @@ package tracking
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"sort"
 )
@@ -84,6 +85,34 @@ func (locations *userLocations) UnmarshalJSON(data []byte) error {
 // GetUserLocations retrieves the locations visible to this account.
 func (s *Service) GetUserLocations() ([]UserLocation, error) {
 	return s.userLocations(nil)
+}
+
+// GetUserLocationsForRoute retrieves account locations once and selects the
+// positions whose route_id exactly matches routeID. The filtering happens in
+// the SDK. Returned members and their matching positions keep their order.
+// A successful lookup with no matches returns an empty slice.
+func (s *Service) GetUserLocationsForRoute(routeID string) ([]UserLocation, error) {
+	if routeID == "" {
+		return nil, errors.New("tracking: a route ID is required")
+	}
+	locations, err := s.GetUserLocations()
+	if err != nil {
+		return nil, err
+	}
+	matches := make([]UserLocation, 0)
+	for _, location := range locations {
+		var positions UserPositions
+		for _, position := range location.Tracking {
+			if position.RouteID == routeID {
+				positions = append(positions, position)
+			}
+		}
+		if len(positions) > 0 {
+			location.Tracking = positions
+			matches = append(matches, location)
+		}
+	}
+	return matches, nil
 }
 
 // SearchUserLocations searches by member ID, name, or email.
