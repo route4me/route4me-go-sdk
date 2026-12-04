@@ -17,13 +17,13 @@ import (
 )
 
 type historyFixture struct {
-	host string
-	query url.Values
+	host     string
+	query    url.Values
 	response string
-	status int
-	err error
-	body io.ReadCloser
-	calls int
+	status   int
+	err      error
+	body     io.ReadCloser
+	calls    int
 }
 
 // This fixture validates the whole request and never delegates to a network.
@@ -102,9 +102,9 @@ func TestOrderHistoryConstructors(t *testing.T) {
 func TestOrderHistoryQuery(t *testing.T) {
 	zero, large, tracking, empty := int64(0), int64(9223372036854775807), "TRACK +/?=&", ""
 	for _, tc := range []struct {
-		name string
+		name  string
 		query *orders.HistoryQuery
-		want url.Values
+		want  url.Values
 	}{
 		{"nil", nil, nil},
 		{"empty", &orders.HistoryQuery{}, nil},
@@ -149,8 +149,8 @@ func TestOrderHistoryResponse(t *testing.T) {
 		t.Fatalf("history IDs, raw fields or order changed: %+v", page.Results)
 	}
 	for _, tc := range []struct {
-		response string
-		emptyArray bool
+		response    string
+		emptyArray  bool
 		emptyCursor bool
 	}{
 		{`{"results":[],"next_page_cursor":""}`, true, true},
@@ -168,11 +168,11 @@ func TestOrderHistoryResponse(t *testing.T) {
 func TestOrderHistoryErrors(t *testing.T) {
 	failure := errors.New("synthetic order-history failure")
 	for _, tc := range []struct {
-		name string
-		status int
+		name     string
+		status   int
 		response string
-		want error
-		message string
+		want     error
+		message  string
 	}{
 		{"transport", 0, "", failure, ""},
 		{"read", 200, "partial", io.ErrUnexpectedEOF, ""},
