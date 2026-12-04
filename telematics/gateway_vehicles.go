@@ -54,7 +54,7 @@ func (s *GatewayService) gatewayVehicleRequest(connectionToken, suffix string) (
 	if err != nil {
 		return nil, &connectionRequestError{cause: err}
 	}
-	request.URL.RawQuery = url.Values{"api_token": {s.apiToken}}.Encode()
+	request.URL.RawQuery = apiTokenQuery(s.apiToken)
 	request.Header.Set("Accept", "application/json")
 	return s.gatewayResponse(request)
 }

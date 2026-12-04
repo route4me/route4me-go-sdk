@@ -99,15 +99,33 @@ func (s *Service) GetUserLocationsForRoute(routeID string) ([]UserLocation, erro
 	if err != nil {
 		return nil, err
 	}
-	matches := make([]UserLocation, 0)
-	for _, location := range locations {
-		positions := positionsForRoute(location.Tracking, routeID)
-		if len(positions) > 0 {
-			location.Tracking = positions
-			matches = append(matches, location)
+	return locationsForRoute(locations, routeID), nil
+}
+
+// locations is owned by this lookup. Filter positions once and count the
+// surviving members before deciding whether a separate member slice is needed.
+func locationsForRoute(locations []UserLocation, routeID string) []UserLocation {
+	count := 0
+	for i := range locations {
+		locations[i].Tracking = positionsForRoute(locations[i].Tracking, routeID)
+		if len(locations[i].Tracking) != 0 {
+			count++
 		}
 	}
-	return matches, nil
+	if count == 0 {
+		return []UserLocation{}
+	}
+	if count == len(locations) {
+		return locations
+	}
+	// A partial result must release excluded member records and their metadata.
+	matches := make([]UserLocation, 0, count)
+	for i := range locations {
+		if len(locations[i].Tracking) != 0 {
+			matches = append(matches, locations[i])
+		}
+	}
+	return matches
 }
 
 // positions belongs to this lookup. Keep its slice if every position matches.
