@@ -63,7 +63,7 @@ func (s *V5Service) sendPlatformJSON(method, path string, input interface{}) ([]
 	return s.sendPlatformJSONQuery(method, path, input, nil)
 }
 
-func (s *V5Service) sendPlatformJSONQuery(method, path string, input interface{}, extraQuery url.Values) ([]byte, error) {
+func (s *V5Service) sendPlatformJSONQuery(method, path string, input interface{}, organizationAPIKey *string) ([]byte, error) {
 	body, err := json.Marshal(input)
 	if err != nil {
 		return nil, err
@@ -73,11 +73,10 @@ func (s *V5Service) sendPlatformJSONQuery(method, path string, input interface{}
 		return nil, &platformRequestError{cause: err}
 	}
 	request.GetBody = nil
-	query := url.Values{"api_key": {s.Client.APIKey}}
-	for name, values := range extraQuery {
-		query[name] = values
+	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
+	if organizationAPIKey != nil {
+		request.URL.RawQuery += "&organization_api_key=" + url.QueryEscape(*organizationAPIKey)
 	}
-	request.URL.RawQuery = query.Encode()
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
 	client := *s.Client.Client

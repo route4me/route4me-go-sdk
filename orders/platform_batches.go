@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/url"
 )
 
 const platformBatchEndpoint = "/api/v5.0/orders-platform"
@@ -135,11 +134,11 @@ func (s *V5Service) BatchUpdatePlatformOrdersByFilters(input *PlatformBatchFilte
 }
 
 func (s *V5Service) sendPlatformBatch(method, suffix string, input interface{}, options *PlatformBatchOptions) ([]byte, error) {
-	var query url.Values
-	if options != nil && options.OrganizationAPIKey != nil {
-		query = url.Values{"organization_api_key": {*options.OrganizationAPIKey}}
+	var organizationAPIKey *string
+	if options != nil {
+		organizationAPIKey = options.OrganizationAPIKey
 	}
-	body, err := s.sendPlatformJSONQuery(method, platformBatchEndpoint+suffix, input, query)
+	body, err := s.sendPlatformJSONQuery(method, platformBatchEndpoint+suffix, input, organizationAPIKey)
 	if err != nil {
 		var statusError *PlatformHTTPError
 		if errors.As(err, &statusError) {
