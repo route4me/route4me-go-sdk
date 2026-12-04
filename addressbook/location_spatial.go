@@ -100,12 +100,12 @@ type LocationTerritorySubtotal struct {
 // LocationTerritoriesResult retains one territory page and its metadata.
 // Raw preserves unknown fields; pagination and sorting metadata are not acted on.
 type LocationTerritoriesResult struct {
-	Items           []LocationTerritory         `json:"items"`
+	Items            []LocationTerritory         `json:"items"`
 	CurrentPageIndex *json.Number                `json:"current_page_index"`
 	TotalItemsCount  *json.Number                `json:"total_items_count"`
-	CurrentSorting  [][]string                  `json:"current_sorting"`
-	Subtotals       []LocationTerritorySubtotal `json:"subtotals"`
-	Raw             json.RawMessage             `json:"-"`
+	CurrentSorting   [][]string                  `json:"current_sorting"`
+	Subtotals        []LocationTerritorySubtotal `json:"subtotals"`
+	Raw              json.RawMessage             `json:"-"`
 }
 
 // GetLocationsClustering submits one POST to the address-book locations/clustering
@@ -176,7 +176,9 @@ func (s *V5Service) GetLocationsTerritories(input *LocationTerritoriesRequest) (
 
 type locationSpatialError struct{ cause error }
 
-func (err *locationSpatialError) Error() string { return "addressbook: location spatial request failed" }
+func (err *locationSpatialError) Error() string {
+	return "addressbook: location spatial request failed"
+}
 func (err *locationSpatialError) Unwrap() error { return err.cause }
 func (err *locationSpatialError) Timeout() bool {
 	var timeout interface{ Timeout() bool }
