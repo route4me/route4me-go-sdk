@@ -12,4 +12,6 @@
 // retains one response's pagination links and metadata without following links.
 // GetJobStatus and GetJobResult read one vehicle job response, preserving its
 // HTTP status and complete JSON body without polling or inferring completion.
+// BulkActivate, BulkDeactivate, BulkDelete, and BulkRestore submit asynchronous
+// ID-based operations and retain the accepted response without polling.
 package vehicles
