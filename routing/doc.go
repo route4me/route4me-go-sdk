@@ -13,6 +13,8 @@
 // LookupRoutesForNewDestination predicts insertion positions and route changes;
 // it returns candidates without inserting a destination or modifying a route.
 // ExportRoute returns v5 route export files as unchanged bytes with headers.
+// InsertRouteBreaks submits explicit v5 break triggers and retains the status
+// acknowledgment without inferring parameters or following redirects.
 // AddOrdersToRoute sends existing order addresses and optional route parameters,
 // returning the updated v4 Route without following update redirects.
 // DeleteRouteDestinations submits the separate bulk deletion action and retains
