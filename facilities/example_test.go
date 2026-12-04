@@ -42,6 +42,19 @@ func exampleService(method, path, query, body, response string) *facilities.Serv
 	return s
 }
 
+func ExampleService_Create() {
+	alias, address := "North depot", "123 Example St"
+	const body = `{"facility_alias":"North depot","address":"123 Example St"}`
+	s := exampleService("POST", "", "api_key=example-key", body, `{"facility_id":"example-facility","facility_alias":"North depot"}`)
+	facility, err := s.Create(&facilities.CreateRequest{Alias: &alias, Address: &address})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(facility.ID)
+	// Output: example-facility
+}
+
 func ExampleService_Get() {
 	s := exampleService("GET", "/example-facility", "api_key=example-key", "", `{"facility_id":"example-facility","facility_alias":"Synthetic depot"}`)
 	facility, err := s.Get("example-facility")

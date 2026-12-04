@@ -208,8 +208,28 @@ func TestFacilitiesResponses(t *testing.T) {
 	}
 }
 
+func TestFacilitiesCreate(t *testing.T) {
+	alias, address, enabled := "Depot", "", false
+	lat, lng := json.Number("0"), json.Number("1.234567890123456789")
+	types := []TypeAssignment{{ID: 9007199254740993, IsDefault: &enabled}}
+	status := int64(0)
+	const body = `{"facility_alias":"Depot","address":"","coordinates":{"lat":0,"lng":1.234567890123456789},"facility_types":[{"facility_type_id":9007199254740993,"is_default":false}],"status":0}`
+	s, _ := facilityFixture(t, "POST", endpoint, nil, body, `{"facility_id":"f1","facility_alias":"Depot"}`, 201)
+	input := &CreateRequest{Alias: &alias, Address: &address, Coordinates: &Coordinates{Lat: &lat, Lng: &lng}, Types: &types, Status: &status}
+	result, err := s.Create(input)
+	if err != nil || result == nil || result.ID != "f1" || result.Alias == nil || *result.Alias != alias {
+		t.Fatal("created facility or request changed")
+	}
+	if result, err := s.Create(nil); err == nil || result != nil {
+		t.Fatal("missing create request accepted")
+	}
+}
+
 func facilityOperation(s *Service, name string) error {
 	switch name {
+	case "create":
+		_, err := s.Create(&CreateRequest{})
+		return err
 	case "get":
 		_, err := s.Get("synthetic")
 		return err
@@ -233,6 +253,7 @@ func facilityOperation(s *Service, name string) error {
 
 func TestFacilitiesStatusAndErrors(t *testing.T) {
 	for _, operation := range []struct{ name, method, path, request, valid string }{
+		{"create", "POST", endpoint, `{}`, `{}`},
 		{"get", "GET", endpoint + "/synthetic", "", `{}`},
 		{"list", "GET", endpoint, "", `{"data":[]}`},
 		{"type", "GET", endpoint + "/types/1", "", `{}`},
