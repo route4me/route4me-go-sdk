@@ -4,4 +4,5 @@
 // Initialize Service.Client with a route4me.Client to make requests. Use
 // OptimizationParameters to configure an optimization and RouteQuery to select
 // routes and response details.
+// RouteStatusService reads current route status and status history from v5.
 package routing
