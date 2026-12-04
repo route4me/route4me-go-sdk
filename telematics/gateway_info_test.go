@@ -23,7 +23,9 @@ var gatewayInfoOperations = []struct {
 }{
 	{"vehicle", func(id string) string { return "/api/info/vehicle/" + id }, (*telematics.GatewayService).GetVehicleInfo},
 	{"tracking", func(id string) string { return "/api/info/vehicle/" + id + "/track" }, (*telematics.GatewayService).GetVehicleTracking},
-	{"vehicles", func(string) string { return "/api/info/vehicles" }, func(s *telematics.GatewayService, _ string) (*telematics.GatewayResponse, error) { return s.GetVehiclesInfo() }},
+	{"vehicles", func(string) string { return "/api/info/vehicles" }, func(s *telematics.GatewayService, _ string) (*telematics.GatewayResponse, error) {
+		return s.GetVehiclesInfo()
+	}},
 }
 
 func newGatewayInfoFixture(baseURL, path, response string, status int) (*telematics.GatewayService, *gatewayVehicleFixture) {
