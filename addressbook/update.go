@@ -24,6 +24,20 @@ func (body *contactUpdateBody) MarshalJSON() ([]byte, error) {
 	return json.Marshal(body.Fields)
 }
 
+// CreateContact posts one contact to the v5 addresses collection. Supply
+// writable fields such as address_1, cached_lat and cached_lng. The API
+// validates the fields and returns the created contact as a JSON object.
+func (s *V5Service) CreateContact(fields V5ContactFields) (V5ContactFields, error) {
+	if len(fields) == 0 {
+		return nil, errors.New("addressbook: contact fields are required")
+	}
+	body, err := s.locationTypeRequest(http.MethodPost, v5AddressesEndpoint, fields)
+	if err != nil {
+		return nil, err
+	}
+	return decodeV5Contact(body)
+}
+
 // UpdateByID updates one contact at PUT /api/v5.0/address-book/addresses/{id}.
 // The ID is sent in the path. Supply writable fields only; do not copy response
 // metadata such as address_id or member_id into the request. The published
