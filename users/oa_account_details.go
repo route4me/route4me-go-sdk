@@ -30,7 +30,7 @@ func (s *OAService) getOAAccount(resource, id string) (*OAResponse, error) {
 	if !validOAPathID(id) {
 		return nil, errors.New("users: an OA account ID is required")
 	}
-	return s.oaAccountRequest(http.MethodGet, "/api/v1/user/"+resource+"/"+url.PathEscape(id))
+	return s.oaAccountRequest(http.MethodGet, "/api/v1/user/"+resource+"/"+url.PathEscape(id), nil)
 }
 
 // GetParticipantConnection reads one connection belonging to an OA participant.
@@ -49,10 +49,10 @@ func (s *OAService) participantConnectionRequest(method, participantID, connecti
 	if err != nil {
 		return nil, err
 	}
-	return s.oaAccountRequest(method, path)
+	return s.oaAccountRequest(method, path, nil)
 }
 
-func (s *OAService) oaAccountRequest(method, path string) (*OAResponse, error) {
+func (s *OAService) oaAccountRequest(method, path string, query url.Values) (*OAResponse, error) {
 	if s.Client.APIKey == "" {
 		return nil, errors.New("users: OA API key is required")
 	}
@@ -60,7 +60,12 @@ func (s *OAService) oaAccountRequest(method, path string) (*OAResponse, error) {
 	if err != nil {
 		return nil, &oaRequestError{cause: err}
 	}
-	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
+	if len(query) == 0 {
+		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
+	} else {
+		query.Set("api_key", s.Client.APIKey)
+		request.URL.RawQuery = query.Encode()
+	}
 	if method == http.MethodDelete {
 		request.Header.Set("Content-Type", "application/json")
 	}
