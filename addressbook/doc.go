@@ -20,6 +20,9 @@
 // GetLocationsClustering, GetLocationsHeatmap and GetLocationsTerritories POST
 // the corresponding location requests and preserve geometry, numeric rows and
 // territory metadata without interpreting column meanings or fetching pages.
+// GetLocationsExportColumns reads the separate location export-column array;
+// ExportLocations submits location filters and preserves the JSON acknowledgment
+// without inferring completion or downloading a file.
 // GetByID and GetByIDs retrieve v5 contacts while preserving JSON fields and
 // numeric precision; the batch result also retains field names and total.
 // GetClusters and GetClustersByFilter retrieve v5 address clusters with exact
