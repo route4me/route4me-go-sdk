@@ -8,7 +8,7 @@ import (
 	"github.com/route4me/route4me-go-sdk"
 )
 
-// V5ContactsResult contains the contacts returned by an ID lookup, in response
+// V5ContactsResult contains contacts returned by a lookup or filter, in response
 // order. Fields retains any returned field names. Total is optional and keeps
 // the exact JSON number; a missing or null total is nil, unlike an explicit 0.
 // Empty results and fields arrays remain distinct from missing or null arrays.
