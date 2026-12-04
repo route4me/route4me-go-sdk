@@ -30,7 +30,7 @@ func (s *V5Service) EditDestinationColumns(key string, order []string) ([]string
 	if err != nil {
 		return nil, err
 	}
-	req.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
+	req.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 	client := *s.Client.Client

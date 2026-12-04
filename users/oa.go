@@ -178,7 +178,7 @@ func (s *OAService) writeOA(method, path string, params interface{}, authToken s
 	if authToken != "" {
 		request.Header.Set("x-auth-token", authToken)
 	} else {
-		request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
+		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")

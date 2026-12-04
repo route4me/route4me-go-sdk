@@ -40,7 +40,7 @@ func (s *RouteStatusService) SetStopStatus(destinationIDs []int64, status string
 	if err != nil {
 		return nil, err
 	}
-	req.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
+	req.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	req.Header.Set("Content-Type", "application/json")
 	body, err := sendStopStatusRequest(s.Client.Client, req)
 	if err != nil {

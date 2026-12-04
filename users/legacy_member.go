@@ -48,7 +48,7 @@ func (s *Service) EditLegacyMember(fields LegacyMemberFields) ([]byte, error) {
 }
 
 func (s *Service) doLegacyMemberRequest(request *http.Request) ([]byte, error) {
-	request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}}.Encode()
+	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	client := *s.Client.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
