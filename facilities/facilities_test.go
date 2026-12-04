@@ -153,9 +153,9 @@ func TestFacilitiesRequests(t *testing.T) {
 		}
 	})
 	for _, tc := range []struct {
-		name string
+		name  string
 		input *UpdateRequest
-		body string
+		body  string
 	}{
 		{"omitted", &UpdateRequest{}, `{}`},
 		{"empty types", &UpdateRequest{Types: &[]TypeAssignment{}}, `{"facility_types":[]}`},

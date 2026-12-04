@@ -120,7 +120,9 @@ type HTTPError struct {
 	Body       []byte
 }
 
-func (err *HTTPError) Error() string { return fmt.Sprintf("facilities: HTTP status %d", err.StatusCode) }
+func (err *HTTPError) Error() string {
+	return fmt.Sprintf("facilities: HTTP status %d", err.StatusCode)
+}
 func (err *HTTPError) Unwrap() error { return route4me.InvalidStatusCode }
 
 type requestError struct{ cause error }
