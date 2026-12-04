@@ -51,9 +51,9 @@ func (f *statisticsFixture) RoundTrip(r *http.Request) (*http.Response, error) {
 func newStatisticsFixture(resource, response string) (*statistics.Service, *statisticsFixture) {
 	f := &statisticsFixture{
 		host: "statistics.invalid", path: "/prefix/api/v1/statistics/" + resource + "/count-grouped",
-		query: url.Values{"api_key": {"synthetic +&?=雪"}, "from_ts": {"0"}, "trim_ts": {"0"}},
+		query:  url.Values{"api_key": {"synthetic +&?=雪"}, "from_ts": {"0"}, "trim_ts": {"0"}},
 		header: http.Header{"Content-Type": {"application/json"}, "X-Synthetic": {"one", "two"}},
-		body: &statisticsBody{Reader: strings.NewReader(response)}, status: http.StatusOK,
+		body:   &statisticsBody{Reader: strings.NewReader(response)}, status: http.StatusOK,
 	}
 	s := statistics.NewServiceWithOptions("synthetic +&?=雪", 7*time.Second, "https://statistics.invalid/prefix")
 	s.Client.Client.Transport = f
