@@ -35,6 +35,7 @@ func (body *gatewayVehicleBody) Close() error { body.closed = true; return nil }
 
 type gatewayVehicleFixture struct {
 	scheme, host, path, token string
+	accept                    string
 	status                    int
 	calls                     int
 	body                      *gatewayVehicleBody
@@ -45,10 +46,14 @@ type gatewayVehicleFixture struct {
 // No request can leave this fixture, including redirects or unexpected calls.
 func (fixture *gatewayVehicleFixture) RoundTrip(request *http.Request) (*http.Response, error) {
 	fixture.calls++
+	accept := fixture.accept
+	if accept == "" {
+		accept = "application/json"
+	}
 	if fixture.calls != 1 || request.Method != http.MethodGet || request.Body != nil || request.ContentLength != 0 ||
 		request.URL.Scheme != fixture.scheme || request.URL.Host != fixture.host || request.URL.EscapedPath() != fixture.path ||
 		request.URL.Fragment != "" || !reflect.DeepEqual(request.URL.Query(), url.Values{"api_token": {fixture.token}}) ||
-		request.Header.Get("Accept") != "application/json" || request.Header.Get("Authorization") != "" || request.Header.Get("Content-Type") != "" {
+		request.Header.Get("Accept") != accept || request.Header.Get("Authorization") != "" || request.Header.Get("Content-Type") != "" {
 		return nil, errors.New("unexpected gateway vehicle request")
 	}
 	if fixture.err != nil {

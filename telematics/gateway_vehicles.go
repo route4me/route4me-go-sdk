@@ -56,6 +56,11 @@ func (s *GatewayService) gatewayVehicleRequest(connectionToken, suffix string) (
 	}
 	request.URL.RawQuery = apiTokenQuery(s.apiToken)
 	request.Header.Set("Accept", "application/json")
+	return s.gatewayResponse(request)
+}
+
+// gatewayResponse preserves raw gateway replies for connection and info reads.
+func (s *GatewayService) gatewayResponse(request *http.Request) (*GatewayResponse, error) {
 	client := *s.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
