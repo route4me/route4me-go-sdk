@@ -71,7 +71,7 @@ func newOAFixture(method, path, payload, response string) (*users.OAService, *oa
 	}
 	fixture := &oaFixture{
 		baseURL: baseURL, method: method, path: path, payload: payload, status: http.StatusOK,
-		query: url.Values{"api_key": {"synthetic +&?=key"}},
+		query:   url.Values{"api_key": {"synthetic +&?=key"}},
 		headers: http.Header{"Content-Type": {"application/json"}}, body: &appLicenseBody{Reader: strings.NewReader(response)},
 	}
 	service := users.NewOAServiceWithOptions("synthetic +&?=key", 9*time.Second, baseURL.String())
@@ -89,25 +89,37 @@ func TestOAAccountRequests(t *testing.T) {
 	const common = `"company_name":"","first_name":"synthetic +&?=\"雪","last_name":"","password":"synthetic +&?=\"雪","website":"","email":"synthetic +&?=\"雪","phone_number":""`
 	cases := []struct {
 		name, method, path, payload string
-		token                      bool
-		call                       func(*users.OAService) (*users.OAResponse, error)
+		token                       bool
+		call                        func(*users.OAService) (*users.OAResponse, error)
 	}{
 		{"admin", "POST", "/api/v1/user/admins", `{` + common + `}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateAdmin(&fields) }},
 		{"participant", "POST", "/api/v1/user/participants", `{` + common + `,"affiliate_user_id":"synthetic +&?=\"雪","origin_r4m_member_id":9007199254740993}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipant(&participant) }},
 		{"vendor", "POST", "/api/v1/user/vendors", `{` + common + `,"vendor_id":9007199254740993}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateVendor(&vendor) }},
-		{"connection", "POST", "/api/v1/user/participants/path%2Fid%3F%23%25/telematics-connection", `{"participant_user_id":"synthetic +&?=\"雪","name":"","vendor_id":9007199254740993,"validate_remote_credentials":false,"api_key":"synthetic +&?=\"雪","vehicle_position_refresh_rate":0}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipantConnection("path/id?#%", &connection) }},
-		{"key", "POST", "/api/v1/api_keys", `{"user_id":"synthetic +&?=\"雪"}`, true, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateAPIKey("synthetic-token", &users.OAAPIKeyParams{UserID: &text}) }},
+		{"connection", "POST", "/api/v1/user/participants/path%2Fid%3F%23%25/telematics-connection", `{"participant_user_id":"synthetic +&?=\"雪","name":"","vendor_id":9007199254740993,"validate_remote_credentials":false,"api_key":"synthetic +&?=\"雪","vehicle_position_refresh_rate":0}`, false, func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateParticipantConnection("path/id?#%", &connection)
+		}},
+		{"key", "POST", "/api/v1/api_keys", `{"user_id":"synthetic +&?=\"雪"}`, true, func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateAPIKey("synthetic-token", &users.OAAPIKeyParams{UserID: &text})
+		}},
 		{"admin-inactive", "PATCH", "/api/v1/user/admins/path%2Fid%3F%23%25", `{"is_active":false}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.SetAdminActive("path/id?#%", false) }},
 		{"affiliate-inactive", "PATCH", "/api/v1/user/affiliates/path%2Fid%3F%23%25", `{"is_active":false}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.SetAffiliateActive("path/id?#%", false) }},
-		{"participant-inactive", "PATCH", "/api/v1/user/participants/path%2Fid%3F%23%25", `{"is_active":false}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.SetParticipantActive("path/id?#%", false) }},
+		{"participant-inactive", "PATCH", "/api/v1/user/participants/path%2Fid%3F%23%25", `{"is_active":false}`, false, func(s *users.OAService) (*users.OAResponse, error) {
+			return s.SetParticipantActive("path/id?#%", false)
+		}},
 		{"admin-active", "PATCH", "/api/v1/user/admins/user", `{"is_active":true}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.SetAdminActive("user", true) }},
 		{"affiliate-active", "PATCH", "/api/v1/user/affiliates/user", `{"is_active":true}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.SetAffiliateActive("user", true) }},
 		{"participant-active", "PATCH", "/api/v1/user/participants/user", `{"is_active":true}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.SetParticipantActive("user", true) }},
 		{"omitted-admin", "POST", "/api/v1/user/admins", `{}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateAdmin(&users.OAUserParams{}) }},
-		{"omitted-participant", "POST", "/api/v1/user/participants", `{}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipant(&users.OAParticipantParams{}) }},
+		{"omitted-participant", "POST", "/api/v1/user/participants", `{}`, false, func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateParticipant(&users.OAParticipantParams{})
+		}},
 		{"omitted-vendor", "POST", "/api/v1/user/vendors", `{}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateVendor(&users.OAVendorParams{}) }},
-		{"omitted-connection", "POST", "/api/v1/user/participants/user/telematics-connection", `{}`, false, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipantConnection("user", &users.OATelematicsConnectionParams{}) }},
-		{"omitted-key", "POST", "/api/v1/api_keys", `{}`, true, func(s *users.OAService) (*users.OAResponse, error) { return s.CreateAPIKey("synthetic-token", &users.OAAPIKeyParams{}) }},
+		{"omitted-connection", "POST", "/api/v1/user/participants/user/telematics-connection", `{}`, false, func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateParticipantConnection("user", &users.OATelematicsConnectionParams{})
+		}},
+		{"omitted-key", "POST", "/api/v1/api_keys", `{}`, true, func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateAPIKey("synthetic-token", &users.OAAPIKeyParams{})
+		}},
 	}
 	before, err := json.Marshal([]interface{}{fields, participant, vendor, connection})
 	if err != nil {
@@ -145,16 +157,25 @@ func TestOAAccountInvalidInput(t *testing.T) {
 		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipant(nil) },
 		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateVendor(nil) },
 		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipantConnection("id", nil) },
-		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipantConnection("", &users.OATelematicsConnectionParams{}) },
+		func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateParticipantConnection("", &users.OATelematicsConnectionParams{})
+		},
 		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateAPIKey("token", nil) },
-		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateAPIKey("", &users.OAAPIKeyParams{}) },
+		func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateAPIKey("", &users.OAAPIKeyParams{})
+		},
 		func(s *users.OAService) (*users.OAResponse, error) { return s.SetAdminActive("", false) },
 		func(s *users.OAService) (*users.OAResponse, error) { return s.SetAffiliateActive("", false) },
 		func(s *users.OAService) (*users.OAResponse, error) { return s.SetParticipantActive("", false) },
 		func(s *users.OAService) (*users.OAResponse, error) { return s.SetAdminActive(".", false) },
 		func(s *users.OAService) (*users.OAResponse, error) { return s.SetAffiliateActive("..", false) },
-		func(s *users.OAService) (*users.OAResponse, error) { return s.CreateParticipantConnection("..", &users.OATelematicsConnectionParams{}) },
-		func(s *users.OAService) (*users.OAResponse, error) { s.Client.APIKey = ""; return s.CreateAdmin(&users.OAUserParams{}) },
+		func(s *users.OAService) (*users.OAResponse, error) {
+			return s.CreateParticipantConnection("..", &users.OATelematicsConnectionParams{})
+		},
+		func(s *users.OAService) (*users.OAResponse, error) {
+			s.Client.APIKey = ""
+			return s.CreateAdmin(&users.OAUserParams{})
+		},
 	}
 	for _, call := range calls {
 		service, fixture := newOAFixture("POST", "/unused", `{}`, "")
