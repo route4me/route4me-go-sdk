@@ -4,6 +4,8 @@
 // Initialize Service.Client with a route4me.Client to make requests. Use
 // OptimizationParameters to configure an optimization and RouteQuery to select
 // routes and response details.
+// GetCompressedRoutePath preserves opaque compressed strings from a v4 GET;
+// RecomputeRouteDirections sends the separate PUT with explicit parameters.
 // UpdateAddressCustomFields and UpdateAddressCustomData select the wrapped
 // and raw v4 destination custom-data requests and retain the address JSON.
 // RouteStatusService reads current route status and status history from v5.
