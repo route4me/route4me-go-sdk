@@ -8,4 +8,6 @@
 // V5Service reads standard and fallback route datatable configuration.
 // It also retrieves bare route lists and pages with retained metadata.
 // ExportRoute returns v5 route export files as unchanged bytes with headers.
+// AddOrdersToRoute sends existing order addresses and optional route parameters,
+// returning the updated v4 Route without following update redirects.
 package routing
