@@ -19,7 +19,7 @@ type VehicleLicenseProfile struct {
 	Width                  *float64 `json:"width,omitempty"`
 	Length                 *float64 `json:"length,omitempty"`
 	Weight                 *float64 `json:"weight,omitempty"`
-	MaxWeightPerAxle        *float64 `json:"max_weight_per_axle,omitempty"`
+	MaxWeightPerAxle       *float64 `json:"max_weight_per_axle,omitempty"`
 	FuelType               *string  `json:"fuel_type,omitempty"`
 	FuelConsumptionCity    *float64 `json:"fuel_consumption_city,omitempty"`
 	FuelConsumptionHighway *float64 `json:"fuel_consumption_highway,omitempty"`
