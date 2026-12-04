@@ -1,9 +1,7 @@
 package users
 
 import (
-	"bytes"
 	"errors"
-	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -70,24 +68,14 @@ func (s *OAService) drawOA(path string, page OADraw) (*OAResponse, error) {
 	if s.Client.APIKey == "" {
 		return nil, errors.New("users: OA API key is required")
 	}
-	var body bytes.Buffer
-	writer := multipart.NewWriter(&body)
-	for _, field := range []struct {
-		name  string
-		value int64
-	}{{"draw", page.Draw}, {"start", page.Start}, {"length", page.Length}} {
-		if err := writer.WriteField(field.name, strconv.FormatInt(field.value, 10)); err != nil {
-			return nil, err
-		}
-	}
-	if err := writer.Close(); err != nil {
-		return nil, err
-	}
-	request, err := http.NewRequest(http.MethodPost, s.Client.BaseURL+path, &body)
+	request, err := newAccountFormRequest(s.Client.BaseURL+path, [][2]string{
+		{"draw", strconv.FormatInt(page.Draw, 10)},
+		{"start", strconv.FormatInt(page.Start, 10)},
+		{"length", strconv.FormatInt(page.Length, 10)},
+	})
 	if err != nil {
 		return nil, &oaRequestError{cause: err}
 	}
 	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
-	request.Header.Set("Content-Type", writer.FormDataContentType())
 	return s.sendOA(request)
 }
