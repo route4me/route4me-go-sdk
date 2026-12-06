@@ -82,6 +82,10 @@ func (note *Note) UnmarshalJSON(data []byte) error {
 			if err := json.Unmarshal(timestamp, &text); err != nil {
 				return err
 			}
+		} else if timestamp[0] == '-' || (timestamp[0] >= '0' && timestamp[0] <= '9') {
+			// The enclosing object was decoded successfully, so this is a complete
+			// JSON number. Keep its original spelling, including sign and exponent.
+			text = string(timestamp)
 		} else {
 			var number json.Number
 			if err := json.Unmarshal(timestamp, &number); err != nil {
