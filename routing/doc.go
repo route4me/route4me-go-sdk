@@ -33,4 +33,7 @@
 // optimization identifier without a follow-up route lookup.
 // OAService retrieves regular, actual and combined route-data proxy resources
 // from the OA host, preserving their different response bodies and metadata.
+// V5Service.UpdateRouteCustomData sends a route-level string dictionary to the
+// published custom-data endpoint, preserving explicit empty values and the raw
+// returned dictionary. It does not update destination custom fields.
 package routing
