@@ -13,7 +13,8 @@ import (
 const GatewayBaseURL = "https://production-api-telematics.route4me.com"
 
 // GatewayService accesses telematics gateway connections with an existing API token.
-// It is separate from the legacy v4 ConnectionService and performs no registration.
+// RegisterVirtualVendorAccount explicitly registers a member with an account API key.
+// Constructing the service sends no request.
 type GatewayService struct {
 	Client   *http.Client
 	baseURL  string
