@@ -6,5 +6,7 @@
 // and cURL /notes contracts, separately from the /routeNotes schema family and
 // the legacy routing note methods. Create and Update send JSON, while Delete
 // sends no body. File values are forwarded as strings without opening a file or
-// fetching a URL. Examples use only synthetic transports.
+// fetching a URL. BulkCreate sends an ordered notes array to /notes/bulk-create
+// without polling its acknowledgment. CreateCustomType uses /notes/custom-types.
+// Examples use only synthetic transports.
 package notes

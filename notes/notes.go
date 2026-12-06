@@ -18,7 +18,7 @@ import (
 const BaseURL = "https://wh.route4me.com/modules"
 const endpoint = "/api/v5.0/notes"
 
-// Service reads v5 notes separately from the legacy routing note methods and
+// Service manages v5 notes separately from the legacy routing note methods and
 // the /custom-note-type API. Constructing a service performs no request.
 type Service struct{ Client *route4me.Client }
 
