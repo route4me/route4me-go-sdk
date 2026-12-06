@@ -38,7 +38,7 @@ type RouteOptimizationResult struct {
 	RouteJSONResponse     `json:"-"`
 }
 
-// RouteJSONHTTPError reports a non-2xx response. The method also returns the
+// RouteJSONHTTPError reports an unexpected HTTP status. The method also returns the
 // original response; the error string does not include its body or request URL.
 type RouteJSONHTTPError struct{ StatusCode int }
 
