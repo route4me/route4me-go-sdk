@@ -60,7 +60,7 @@ func newRouteListRequest(query *RouteListQuery) *routeListRequest {
 }
 
 // RouteListPage retains the data array and pagination metadata returned by
-// /routes/list. Raw retains the entire response including unfamiliar fields.
+// route-list endpoints. Raw retains the entire response including unfamiliar fields.
 // Raw rows and metadata preserve nested values and exact numeric text.
 type RouteListPage struct {
 	Data  []json.RawMessage `json:"data"`
@@ -89,6 +89,10 @@ func (s *V5Service) GetRoutesList(query *RouteListQuery) (*RouteListPage, error)
 	if err := s.Client.Do(http.MethodPost, "/api/v5.0/routes/list", newRouteListRequest(query), &raw); err != nil {
 		return nil, err
 	}
+	return decodeRouteListPage(raw)
+}
+
+func decodeRouteListPage(raw json.RawMessage) (*RouteListPage, error) {
 	var result *RouteListPage
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
