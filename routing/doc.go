@@ -37,6 +37,8 @@
 // nullable acknowledgment fields without inferring application success.
 // MoveAddressesToRouteJSON retains the complete caller object for the current
 // Python v4 move-addresses request and returns the raw route response.
+// RecurringRoutesService.GetScheduledRouteCopiesByUID exposes the PHP
+// schedule_uid request separately and retains its unspecified response as bytes.
 // OAService retrieves regular, actual and combined route-data proxy resources
 // from the OA host, preserving their different response bodies and metadata.
 // V5Service.UpdateRouteCustomData sends a route-level string dictionary to the
