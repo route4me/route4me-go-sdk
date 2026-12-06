@@ -27,6 +27,8 @@
 // its raw response; callers can explicitly select the published API host.
 // DuplicateRoutes and MergeRoutesJSON expose the separate JSON duplication and
 // merge requests, retaining acknowledgments and complete response metadata.
+// DuplicateRoutePOST submits the bodyless POST variant and returns the
+// optimization identifier without a follow-up route lookup.
 // OAService retrieves regular, actual and combined route-data proxy resources
 // from the OA host, preserving their different response bodies and metadata.
 package routing
