@@ -80,7 +80,7 @@ jobs:
           go test -count=1 -short -run '^(ExampleService_(TrackAssets|SetGPS|SetGPS_track|GetUserLocations|GetUserLocationsForRoute|SearchUserLocations|GetDeviceLocationHistory.*)|ExampleV5Service_(ExportMemberHistory|GetDeviceTrackingHistory)|ExampleAssetService_FindRoute|TestAssetRouteLookup|TestDeviceTrackingHistoryV5|TestHistoryExport.*|TestUserLocationResponses|TestUserLocationsForRoute|TestRoutePositionFilter|TestRouteMemberFilter|TestRoutePositionResultsAreIndependent|TestHistorySpeedRepresentations)$' -v ./tracking
           go test -count=1 -short -run '^(TestRouteTracking(Operations|Failures|Validation)|ExampleService_(CreateRouteTracking|GetRouteTrackingHistory|GetLastLocation))$' -v ./tracking
           go test -count=1 -short -run '^ExampleService_(ShareRoute|MoveDestinationToRoute|MarkAddressAsVisited|MarkAddressAsDeparted)$' -v ./routing
-          go test -count=1 -short -run '^(TestRouteAddressAction(s|Errors)|ExampleService_(SetDestinationDetected(Visited|Departed)|DeleteDestinationByRouteID|UpdateAddress))$' -v ./routing
+          go test -count=1 -short -run '^(TestRouteAddressAction(s|Errors)|TestAddressVisitState.*|ExampleService_(SetDestinationDetected(Visited|Departed|Flags)|SetAddressVisitedForMember|DeleteDestinationByRouteID|UpdateAddress))$' -v ./routing
           go test -count=1 -short -run '^(TestV5RouteDeletion(Errors)?|ExampleV5Service_DeleteRoutes)$' -v ./routing
           go test -count=1 -short -run '^ExampleService_(GetRoute|UpdateRoute|DuplicateRoute|MergeRoutes)$' -v ./routing
           go test -count=1 -short -run '^(TestRouteJSONOperation.*|ExampleService_(DuplicateRoutes|MergeRoutesJSON|DuplicateRoutePOST))$' -v ./routing
