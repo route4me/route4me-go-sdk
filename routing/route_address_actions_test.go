@@ -19,7 +19,7 @@ const exampleDestinationID = 9007199254740993
 func routeAddressFixture(method, payload string, status int, response io.Reader) (*routing.Service, *int) {
 	client := route4me.NewClientWithOptions("sample +&", time.Second, "https://example.invalid/prefix")
 	calls := 0
-	client.Client.Transport = formTransport(func(req *http.Request) (*http.Response, error) {
+	client.Client.Transport = destinationDeleteTransport(func(req *http.Request) (*http.Response, error) {
 		calls++
 		if calls != 1 || req.Method != method || req.URL.Host != "example.invalid" || req.URL.Path != "/prefix/api.v4/address.php" ||
 			req.URL.RawQuery != "api_key=sample+%2B%26&route_destination_id=9007199254740993&route_id=route+%2Fone" || req.Header.Get("Accept") != "application/json" {
