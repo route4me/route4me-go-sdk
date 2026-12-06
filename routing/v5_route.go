@@ -64,14 +64,16 @@ func (s *V5Service) GetRoute(routeID string) (*V5RouteDetail, error) {
 	if err != nil {
 		return nil, &v5RouteError{err}
 	}
-	if !isJSONObject(body) {
+	// The only decoded field is a RawMessage. Unmarshal validates the entire
+	// envelope, including unknown fields, while copying the selected value.
+	result := &V5RouteDetail{}
+	trimmed := bytes.TrimSpace(body)
+	if len(trimmed) == 0 || trimmed[0] != '{' || json.Unmarshal(body, result) != nil {
 		return nil, errors.New("routing: expected a v5 route envelope object")
 	}
-	result := &V5RouteDetail{}
-	if err := json.Unmarshal(body, result); err != nil {
-		return nil, &v5RouteError{err}
-	}
-	if result.Data != nil && !bytes.Equal(bytes.TrimSpace(result.Data), []byte("null")) && !isJSONObject(result.Data) {
+	// The decoder has already validated the nested value and stripped its
+	// surrounding whitespace. The only valid JSON token starting with n is null.
+	if len(result.Data) != 0 && result.Data[0] != '{' && result.Data[0] != 'n' {
 		return nil, errors.New("routing: expected a route object in data")
 	}
 	result.Raw = body
