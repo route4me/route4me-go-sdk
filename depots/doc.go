@@ -1,4 +1,4 @@
-// Package depots reads OA depots and the separate depot-job API.
+// Package depots provides access to OA depots and the separate depot-job API.
 //
 // NewService uses the OA host and API-key query authentication from the public
 // cURL examples. Get and List preserve response bytes, status and headers, with
@@ -9,4 +9,6 @@
 // depot routes from the apps host. Get, List and GetDepotRoutes use API-key
 // query authentication. The other reads use queryless requests. Responses
 // retain their original bytes, including binary job downloads.
+// Job updates and depot updates use multipart PUT requests. Job deletion
+// uses a bodyless DELETE with the API key in the query.
 package depots

@@ -13,7 +13,7 @@ import (
 // JobBaseURL is the published depot-job API host, separate from the OA host.
 const JobBaseURL = "https://apps.route4me.com"
 
-// JobService reads jobs and related depot information from the apps host.
+// JobService accesses jobs and associated depots on the apps host.
 // Get, List and GetDepotRoutes send the configured API key. View, Download,
 // GetChannel and GetDocumentation use the published queryless requests.
 // Configured HTTP transports, timeouts and cookies remain available to callers.
@@ -104,6 +104,10 @@ func (s *JobService) readJob(path string, authenticate bool) (*Response, error) 
 	if authenticate {
 		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	}
+	return s.doJobRequest(request)
+}
+
+func (s *JobService) doJobRequest(request *http.Request) (*Response, error) {
 	client := *s.Client.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
