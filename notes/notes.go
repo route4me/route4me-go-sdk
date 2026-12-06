@@ -79,10 +79,14 @@ func (note *Note) UnmarshalJSON(data []byte) error {
 	} else if len(timestamp) != 0 {
 		var text string
 		if timestamp[0] == '"' {
-			if err := json.Unmarshal(timestamp, &text); err != nil { return err }
+			if err := json.Unmarshal(timestamp, &text); err != nil {
+				return err
+			}
 		} else {
 			var number json.Number
-			if err := json.Unmarshal(timestamp, &number); err != nil { return err }
+			if err := json.Unmarshal(timestamp, &number); err != nil {
+				return err
+			}
 			text = number.String()
 		}
 		decoded.AddedAt = &text
@@ -248,7 +252,9 @@ func (s *Service) read(path string, query url.Values, result interface{}) (json.
 
 func (s *Service) request(method, path string, query url.Values, payload []byte, result interface{}) (json.RawMessage, error) {
 	var reader io.Reader
-	if payload != nil { reader = bytes.NewReader(payload) }
+	if payload != nil {
+		reader = bytes.NewReader(payload)
+	}
 	request, err := http.NewRequest(method, s.Client.BaseURL+path, reader)
 	if err != nil {
 		return nil, &requestError{cause: err}
