@@ -21,10 +21,10 @@ type DestinationSequenceCoordinate struct {
 	Longitude float64 `json:"lng"`
 }
 
-// DestinationSequence retains the returned coordinate indices in their original
+// DestinationSequenceResult retains the returned coordinate indices in their original
 // order. Raw preserves the complete response. The SDK does not apply the sequence
 // to an existing route or infer an index base from these values.
-type DestinationSequence struct {
+type DestinationSequenceResult struct {
 	OptimizedSequence []int64         `json:"optimized_sequence"`
 	Raw               json.RawMessage `json:"-"`
 }
@@ -60,7 +60,7 @@ func (s *V5Service) GetDestinationsList(request json.RawMessage) (*DestinationLi
 // and explicit zero coordinates are retained. Nil/empty inputs and non-finite
 // coordinates fail before transport. HTTP and client behavior match the list
 // operation; the returned optimized_sequence is not fetched or applied elsewhere.
-func (s *V5Service) GetDestinationSequence(coordinates []DestinationSequenceCoordinate) (*DestinationSequence, error) {
+func (s *V5Service) GetDestinationSequence(coordinates []DestinationSequenceCoordinate) (*DestinationSequenceResult, error) {
 	if len(coordinates) == 0 {
 		return nil, errors.New("routing: at least one coordinate is required")
 	}
@@ -77,7 +77,7 @@ func (s *V5Service) GetDestinationSequence(coordinates []DestinationSequenceCoor
 	if err != nil {
 		return nil, err
 	}
-	result := &DestinationSequence{Raw: raw}
+	result := &DestinationSequenceResult{Raw: raw}
 	if wire.OptimizedSequence != nil {
 		result.OptimizedSequence = make([]int64, len(wire.OptimizedSequence))
 		for index, value := range wire.OptimizedSequence {
