@@ -36,8 +36,8 @@ type ListOptions struct {
 }
 
 // Response retains the actual status, copied headers and unchanged body bytes.
-// This preserves depot IDs, coordinates, metadata and unknown fields without
-// assuming identical schemas for the single-depot and list responses. The body
+// This preserves depot/job IDs, coordinates, metadata and unknown fields without
+// assuming identical schemas for depot, job, list and download responses. The body
 // can contain account data and should not be logged. A 2xx status is an HTTP
 // success, not an inferred application result. Other statuses return the
 // response with route4me.InvalidStatusCode. A read failure returns partial bytes

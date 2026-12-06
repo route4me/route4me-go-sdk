@@ -49,7 +49,7 @@ jobs:
           go test -count=1 -short -run '^(TestOptimizationProfiles.*|ExampleService_(List|Get|Create|Update|Delete|SaveEntities|DeleteEntities))$' -v ./optimizationprofiles
           go test -count=1 -short -run '^(TestPODWorkflows.*|ExampleService_(Create|List|Get|Update|Delete))$' -v ./podworkflows
           go test -count=1 -short -run '^(TestFileUploads.*|ExampleService_(Upload|Preview|UploadForGeocoding|GeocodeUploaded))$' -v ./fileuploads
-          go test -count=1 -short -run '^(TestOADepot.*|ExampleService_(Get|List))$' -v ./depots
+          go test -count=1 -short -run '^(TestOADepot.*|ExampleService_(Get|List)|TestDepotJob.*|ExampleJobService_(Get|List|View|Download))$' -v ./depots
           go test -count=1 -short -run '^(TestOADetectedRoutes.*|ExampleService_(Get|List))$' -v ./detectedroutes
           go test -count=1 -short -run '^(TestOAStatistics.*|ExampleService_Get(GPSTracksReceived|AnalysesCreated|DepotsDetected|RoutesCreated|RouteDestinationsCreated|StopsDetected|TelematicsConnectionsCreated))$' -v ./statistics
           go test -count=1 -short -run '^(TestAccountGeofenceSettings.*|ExampleService_UpdateAccountGeofenceSettings)$' -v ./users
