@@ -6,9 +6,9 @@ import (
 	"net/http"
 )
 
-// RouteCustomDataResult is the bare dictionary returned by a route custom-data
-// update. Values preserves strings, empty strings and null separately. Raw
-// retains the complete JSON response without interpreting custom field names.
+// RouteCustomDataResult is the bare dictionary returned by route custom-data
+// reads and updates. Values preserves strings, empty strings and null separately.
+// Raw retains the complete JSON response without interpreting custom field names.
 type RouteCustomDataResult struct {
 	Values map[string]*string
 	Raw    json.RawMessage
@@ -27,14 +27,8 @@ type RouteCustomDataResult struct {
 // are refused, and no readback or fallback request is made. The shared v5
 // transport accepts successful HTTP statuses; a dictionary response is required.
 func (s *V5Service) UpdateRouteCustomData(routeID string, customData map[string]string) (*RouteCustomDataResult, error) {
-	if len(routeID) != 32 {
-		return nil, errors.New("routing: route custom data requires a 32-character hexadecimal route ID")
-	}
-	for i := 0; i < len(routeID); i++ {
-		c := routeID[i]
-		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
-			return nil, errors.New("routing: route custom data requires a 32-character hexadecimal route ID")
-		}
+	if err := validateRouteCustomDataID(routeID); err != nil {
+		return nil, err
 	}
 	if customData == nil {
 		return nil, errors.New("routing: a non-nil route custom-data dictionary is required")
@@ -47,6 +41,23 @@ func (s *V5Service) UpdateRouteCustomData(routeID string, customData map[string]
 	if err != nil {
 		return nil, &routeCustomDataError{cause: err}
 	}
+	return decodeRouteCustomData(body)
+}
+
+func validateRouteCustomDataID(routeID string) error {
+	if len(routeID) != 32 {
+		return errors.New("routing: route custom data requires a 32-character hexadecimal route ID")
+	}
+	for i := 0; i < len(routeID); i++ {
+		c := routeID[i]
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return errors.New("routing: route custom data requires a 32-character hexadecimal route ID")
+		}
+	}
+	return nil
+}
+
+func decodeRouteCustomData(body []byte) (*RouteCustomDataResult, error) {
 	var values map[string]*string
 	if err := json.Unmarshal(body, &values); err != nil {
 		return nil, &routeCustomDataError{cause: err}
