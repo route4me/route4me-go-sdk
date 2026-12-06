@@ -60,8 +60,8 @@ func newWebRouteListFixture(base, limit, offset, response string) (*routing.V5Se
 	}
 	fixture := &webRouteListFixture{
 		host: host, path: path, status: http.StatusOK,
-		query: url.Values{"api_key": {key}, "limit": {limit}, "offset": {offset}},
-		body: &webRouteListBody{Reader: strings.NewReader(response)},
+		query:   url.Values{"api_key": {key}, "limit": {limit}, "offset": {offset}},
+		body:    &webRouteListBody{Reader: strings.NewReader(response)},
 		headers: http.Header{"X-Synthetic": {"original"}, "Location": {"https://example.invalid/never-follow"}},
 	}
 	service.Client.Client.Transport = fixture
@@ -71,7 +71,7 @@ func newWebRouteListFixture(base, limit, offset, response string) (*routing.V5Se
 func TestWebRouteListRequests(t *testing.T) {
 	for _, base := range []string{"", "https://example.invalid/prefix"} {
 		for _, values := range []struct {
-			limit, offset uint64
+			limit, offset         uint64
 			wantLimit, wantOffset string
 		}{
 			{0, 0, "0", "0"},
@@ -178,7 +178,9 @@ func ExampleV5Service_GetWebRoutes() {
 		fmt.Println(err)
 		return
 	}
-	var route struct { ID string `json:"route_id"` }
+	var route struct {
+		ID string `json:"route_id"`
+	}
 	if err := json.Unmarshal(page.Data[0], &route); err != nil {
 		fmt.Println(err)
 		return
