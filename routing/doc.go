@@ -17,6 +17,8 @@
 // and single-object collection PUT; the legacy destination methods are unchanged.
 // Destination readers provide item/label lookup, column configuration, field
 // descriptors and order-associated items with complete response JSON.
+// GetDestinationsList submits explicit filters and projections for one list;
+// GetDestinationSequence calculates coordinate order without updating a route.
 // It also retrieves bare route lists and pages with retained metadata.
 // LookupRoutesForNewDestination predicts insertion positions and route changes;
 // it returns candidates without inserting a destination or modifying a route.
