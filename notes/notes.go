@@ -255,6 +255,10 @@ func (s *Service) read(path string, query url.Values, result interface{}) (json.
 }
 
 func (s *Service) request(method, path string, query url.Values, payload []byte, result interface{}) (json.RawMessage, error) {
+	return s.requestWithStatus(method, path, query, payload, result, 0)
+}
+
+func (s *Service) requestWithStatus(method, path string, query url.Values, payload []byte, result interface{}, expectedStatus int) (json.RawMessage, error) {
 	var reader io.Reader
 	if payload != nil {
 		reader = bytes.NewReader(payload)
@@ -285,7 +289,7 @@ func (s *Service) request(method, path string, query url.Values, payload []byte,
 	if err != nil {
 		return nil, &requestError{cause: err}
 	}
-	if response.StatusCode < 200 || response.StatusCode >= 300 {
+	if expectedStatus != 0 && response.StatusCode != expectedStatus || expectedStatus == 0 && (response.StatusCode < 200 || response.StatusCode >= 300) {
 		return nil, &HTTPError{StatusCode: response.StatusCode, Body: body}
 	}
 	if err := json.Unmarshal(body, result); err != nil {
