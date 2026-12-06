@@ -11,6 +11,8 @@
 // RouteStatusService reads current route status and status history from v5.
 // Update, Rollback and SetPlanned use the published v5 route-status mutations.
 // V5Service reads standard and fallback route datatable configuration.
+// GetRoute reads the v5 data envelope; UpdateRoute sends a JSON object with
+// separate optional query fields and retains the bare route response.
 // DeleteDestination and SetDestinationVisited use the distinct v5 item DELETE
 // and single-object collection PUT; the legacy destination methods are unchanged.
 // Destination readers provide item/label lookup, column configuration, field
