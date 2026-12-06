@@ -21,14 +21,18 @@ import (
 type jobReadCase struct {
 	name, prefix string
 	authenticate bool
+	hasID        bool
 	call         func(*depots.JobService, string) (*depots.Response, error)
 }
 
 var jobReadCases = []jobReadCase{
-	{"get", "/depots/api/v0.1/jobs/", true, (*depots.JobService).Get},
-	{"list", "/depots/api/v0.1/jobs/", true, func(s *depots.JobService, _ string) (*depots.Response, error) { return s.List() }},
-	{"view", "/depots/api/v0.1/job/view/", false, (*depots.JobService).View},
-	{"download", "/depots/api/v0.1/job/download/", false, (*depots.JobService).Download},
+	{"get", "/depots/api/v0.1/jobs/", true, true, (*depots.JobService).Get},
+	{"list", "/depots/api/v0.1/jobs/", true, false, func(s *depots.JobService, _ string) (*depots.Response, error) { return s.List() }},
+	{"view", "/depots/api/v0.1/job/view/", false, true, (*depots.JobService).View},
+	{"download", "/depots/api/v0.1/job/download/", false, true, (*depots.JobService).Download},
+	{"channel", "/depots/api/v0.1/channel/", false, false, func(s *depots.JobService, _ string) (*depots.Response, error) { return s.GetChannel() }},
+	{"docs", "/depots/docs/", false, false, func(s *depots.JobService, _ string) (*depots.Response, error) { return s.GetDocumentation() }},
+	{"depot routes", "/depots/api/v0.1/routes/", true, true, (*depots.JobService).GetDepotRoutes},
 }
 
 type jobReadBody struct {
@@ -71,7 +75,7 @@ func newJobReadFixture(base string, operation jobReadCase, escapedID string, res
 		host, prefix = "example.invalid", "/prefix"
 	}
 	path := prefix + operation.prefix
-	if operation.name != "list" {
+	if operation.hasID {
 		path += escapedID
 	}
 	query := url.Values{}
@@ -187,7 +191,7 @@ func TestDepotJobErrors(t *testing.T) {
 func TestDepotJobValidation(t *testing.T) {
 	for _, operation := range jobReadCases {
 		service, fixture := newJobReadFixture("", operation, "7", []byte(`[]`))
-		if operation.name != "list" {
+		if operation.hasID {
 			for _, id := range []string{"", ".", ".."} {
 				if _, err := operation.call(service, id); err == nil || fixture.calls != 0 {
 					t.Fatal("invalid path ID reached transport")
