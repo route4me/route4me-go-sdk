@@ -63,7 +63,7 @@ func (s *Service) GeocodeAddress(address string) ([]GeocodeResult, error) {
 	return results, nil
 }
 
-// HTTPError retains an unsuccessful form-geocoder response without printing
+// HTTPError retains an unsuccessful geocoding response without printing
 // its potentially sensitive body in the error message.
 type HTTPError struct {
 	StatusCode int
