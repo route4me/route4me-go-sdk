@@ -25,6 +25,8 @@
 // returning the updated v4 Route without following update redirects.
 // DeleteRouteDestinations submits the separate bulk deletion action and retains
 // its raw response; callers can explicitly select the published API host.
+// DuplicateRoutes and MergeRoutesJSON expose the separate JSON duplication and
+// merge requests, retaining acknowledgments and complete response metadata.
 // OAService retrieves regular, actual and combined route-data proxy resources
 // from the OA host, preserving their different response bodies and metadata.
 package routing
