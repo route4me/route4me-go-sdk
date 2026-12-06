@@ -32,12 +32,12 @@ type DestinationVisitRequest struct {
 // Numeric IDs and coordinates retain their exact text; a missing/null visit
 // flag is separate from false. No success or deletion count is inferred.
 type DestinationMutationResult struct {
-	ID         json.Number  `json:"route_destination_id"`
-	RouteID    string       `json:"route_id"`
-	MemberID   *json.Number `json:"member_id"`
-	IsVisited  *bool        `json:"is_visited"`
-	Latitude   *json.Number `json:"dst_lat"`
-	Longitude  *json.Number `json:"dst_lng"`
+	ID         json.Number     `json:"route_destination_id"`
+	RouteID    string          `json:"route_id"`
+	MemberID   *json.Number    `json:"member_id"`
+	IsVisited  *bool           `json:"is_visited"`
+	Latitude   *json.Number    `json:"dst_lat"`
+	Longitude  *json.Number    `json:"dst_lng"`
 	Raw        json.RawMessage `json:"-"`
 	StatusCode int             `json:"-"`
 	Header     http.Header     `json:"-"`
