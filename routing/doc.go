@@ -35,6 +35,8 @@
 // optimization identifier without a follow-up route lookup.
 // RenameRoute uses the separate URL-encoded rename action and retains its
 // nullable acknowledgment fields without inferring application success.
+// RecurringRoutesService.GetScheduledRouteCopiesByUID exposes the PHP
+// schedule_uid request separately and retains its unspecified response as bytes.
 // OAService retrieves regular, actual and combined route-data proxy resources
 // from the OA host, preserving their different response bodies and metadata.
 // V5Service.UpdateRouteCustomData sends a route-level string dictionary to the
