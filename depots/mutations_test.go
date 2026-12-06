@@ -61,7 +61,9 @@ func TestDepotJobMutations(t *testing.T) {
 				return s.Update(id, depots.JobUpdate{FuelCostPerGallon: &precise, AnnualInflation: &empty, MilesPerGallon: &zero})
 			}},
 		{"job omitted", http.MethodPut, "/depots/api/v0.1/job/", url.Values{"api_key": {mutationKey}},
-			func(s *depots.JobService, id string) (*depots.Response, error) { return s.Update(id, depots.JobUpdate{}) }},
+			func(s *depots.JobService, id string) (*depots.Response, error) {
+				return s.Update(id, depots.JobUpdate{})
+			}},
 		{"depot", http.MethodPut, "/depots/api/v0.1/depot/", url.Values{"api_key": {mutationKey}, "name": {"North & 雪"}, "cost_per_driver_per_hour": {zero}, "cost_per_vehicle_per_hour": {empty}, "onetime_fee": {precise}},
 			func(s *depots.JobService, id string) (*depots.Response, error) {
 				return s.UpdateDepot(id, depots.DepotUpdate{Name: "North & 雪", CostPerDriverPerHour: &zero, CostPerVehiclePerHour: &empty, OnetimeFee: &precise})
