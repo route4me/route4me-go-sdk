@@ -8,5 +8,8 @@
 // sends no body. File values are forwarded as strings without opening a file or
 // fetching a URL. BulkCreate sends an ordered notes array to /notes/bulk-create
 // without polling its acknowledgment. CreateCustomType uses /notes/custom-types.
+// LegacyService separately creates, lists and deletes custom note types through
+// /api.v4/note_custom_types.php on the published API host. Its GET is bodyless;
+// POST and DELETE send JSON and require HTTP 200, without following redirects.
 // Examples use only synthetic transports.
 package notes
