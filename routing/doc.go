@@ -35,6 +35,8 @@
 // optimization identifier without a follow-up route lookup.
 // RenameRoute uses the separate URL-encoded rename action and retains its
 // nullable acknowledgment fields without inferring application success.
+// MoveAddressesToRouteJSON retains the complete caller object for the current
+// Python v4 move-addresses request and returns the raw route response.
 // OAService retrieves regular, actual and combined route-data proxy resources
 // from the OA host, preserving their different response bodies and metadata.
 // V5Service.UpdateRouteCustomData sends a route-level string dictionary to the

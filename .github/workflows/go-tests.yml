@@ -83,7 +83,7 @@ jobs:
           go test -count=1 -short -run '^(TestRouteAddressAction(s|Errors)|TestAddressVisitState.*|ExampleService_(SetDestinationDetected(Visited|Departed|Flags)|SetAddressVisitedForMember|DeleteDestinationByRouteID|UpdateAddress))$' -v ./routing
           go test -count=1 -short -run '^(TestV5RouteDeletion(Errors)?|ExampleV5Service_DeleteRoutes)$' -v ./routing
           go test -count=1 -short -run '^ExampleService_(GetRoute|UpdateRoute|DuplicateRoute|MergeRoutes)$' -v ./routing
-          go test -count=1 -short -run '^(TestRouteJSONOperation.*|ExampleService_(DuplicateRoutes|MergeRoutesJSON|DuplicateRoutePOST))$' -v ./routing
+          go test -count=1 -short -run '^(TestRouteJSONOperation.*|TestMoveRouteAddressesJSON.*|ExampleService_(DuplicateRoutes|MergeRoutesJSON|DuplicateRoutePOST|MoveAddressesToRouteJSON))$' -v ./routing
           go test -count=1 -short -run '^(TestRenameRoute.*|ExampleService_RenameRoute)$' -v ./routing
           go test -count=1 -short -run '^(TestDestinationPosts.*|ExampleV5Service_(GetDestinationsList|GetDestinationSequence))$' -v ./routing
           go test -count=1 -short -run '^(TestRouteSearch(Pages|Errors)|ExampleV5Service_(GetRoutesByFilter(_scheduledDate)?|GetFallbackDataTable))$' -v ./routing
