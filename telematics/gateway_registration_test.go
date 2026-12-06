@@ -14,10 +14,16 @@ import (
 	"github.com/route4me/route4me-go-sdk/telematics"
 )
 
+type registrationTransport func(*http.Request) (*http.Response, error)
+
+func (transport registrationTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	return transport(request)
+}
+
 func registrationFixture(member string, status int, payload string) (*telematics.GatewayService, *int) {
 	s := telematics.NewGatewayService("different-synthetic-token")
 	calls := 0
-	s.Client.Transport = vendorRequestTransport(func(r *http.Request) (*http.Response, error) {
+	s.Client.Transport = registrationTransport(func(r *http.Request) (*http.Response, error) {
 		calls++
 		want := url.Values{"api_key": {"example +&"}, "member_id": {member}, "is_virtual": {"true"}}
 		if calls != 1 || r.Method != http.MethodGet || r.URL.Scheme != "https" || r.URL.Host != "production-api-telematics.route4me.com" ||
