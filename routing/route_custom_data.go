@@ -11,7 +11,7 @@ import (
 // retains the complete JSON response without interpreting custom field names.
 type RouteCustomDataResult struct {
 	Values map[string]*string
-	Raw json.RawMessage
+	Raw    json.RawMessage
 }
 
 // UpdateRouteCustomData sends PUT /api/v5.0/routes/{route_id}/custom-data with
