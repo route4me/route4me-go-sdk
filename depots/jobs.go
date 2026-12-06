@@ -13,16 +13,16 @@ import (
 // JobBaseURL is the published depot-job API host, separate from the OA host.
 const JobBaseURL = "https://apps.route4me.com"
 
-// JobService reads depot jobs and downloads without creating or changing jobs.
-// Get and List send the configured API key. The published View and Download
-// requests have no query authentication, so those methods do not append a key.
+// JobService reads jobs and related depot information from the apps host.
+// Get, List and GetDepotRoutes send the configured API key. View, Download,
+// GetChannel and GetDocumentation use the published queryless requests.
 // Configured HTTP transports, timeouts and cookies remain available to callers.
 type JobService struct {
 	Client *route4me.Client
 }
 
 // NewJobService creates a depot-job service with the published host and timeout.
-// Construction sends no request. An API key is required only for Get and List.
+// Construction sends no request. Only authenticated operations require a key.
 func NewJobService(apiKey string) *JobService {
 	return NewJobServiceWithOptions(apiKey, route4me.DefaultTimeout, JobBaseURL)
 }
@@ -57,6 +57,24 @@ func (s *JobService) View(id string) (*Response, error) {
 // content, without parsing the body, writing a file or following redirects.
 func (s *JobService) Download(id string) (*Response, error) {
 	return s.readJobID("/depots/api/v0.1/job/download/", id, false)
+}
+
+// GetChannel retrieves the depot channel metadata as returned by the apps host.
+func (s *JobService) GetChannel() (*Response, error) {
+	return s.readJob("/depots/api/v0.1/channel/", false)
+}
+
+// GetDocumentation retrieves the depot API description from /depots/docs/.
+func (s *JobService) GetDocumentation() (*Response, error) {
+	return s.readJob("/depots/docs/", false)
+}
+
+// GetDepotRoutes reads the route collection for a depot identified by id.
+func (s *JobService) GetDepotRoutes(id string) (*Response, error) {
+	if id == "" || id == "." || id == ".." {
+		return nil, errors.New("depots: a depot ID is required")
+	}
+	return s.readJob("/depots/api/v0.1/routes/"+url.PathEscape(id), true)
 }
 
 func (s *JobService) readJobID(prefix, id string, authenticate bool) (*Response, error) {

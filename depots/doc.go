@@ -5,8 +5,8 @@
 // no automatic JSON conversion, redirects, authentication exchange or follow-up
 // requests. These resources are separate from address-book and routing depots.
 //
-// NewJobService uses the apps host for depot job Get/List/View/Download reads.
-// It retains raw responses, including binary downloads, without polling or
-// changing jobs. Get/List send api_key; View/Download use the published queryless
-// requests. Service continues to use the OA host and its existing contracts.
+// NewJobService reads depot jobs, channel information, API documentation and
+// depot routes from the apps host. Get, List and GetDepotRoutes use API-key
+// query authentication. The other reads use queryless requests. Responses
+// retain their original bytes, including binary job downloads.
 package depots
