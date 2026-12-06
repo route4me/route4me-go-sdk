@@ -11,8 +11,8 @@ import (
 // and complete HTTP response. Success is not inferred from the HTTP status;
 // false, null and absent remain distinguishable through the fields and Body.
 type RouteRenameResult struct {
-	Success *bool   `json:"success"`
-	Error   *string `json:"error"`
+	Success           *bool   `json:"success"`
+	Error             *string `json:"error"`
 	RouteJSONResponse `json:"-"`
 }
 
