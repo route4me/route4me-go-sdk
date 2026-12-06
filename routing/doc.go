@@ -38,4 +38,6 @@
 // V5Service.UpdateRouteCustomData sends a route-level string dictionary to the
 // published custom-data endpoint, preserving explicit empty values and the raw
 // returned dictionary. It does not update destination custom fields.
+// Single, bulk and key-list readers preserve the corresponding dictionary,
+// object/array envelope and key-name array responses.
 package routing
