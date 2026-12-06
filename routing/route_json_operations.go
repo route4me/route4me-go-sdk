@@ -165,6 +165,10 @@ func (s *Service) routeJSONOperation(endpoint, query string, input interface{}) 
 	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey) + query
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("Content-Type", "application/json")
+	return s.doRouteJSONRequest(request)
+}
+
+func (s *Service) doRouteJSONRequest(request *http.Request) (*RouteJSONResponse, error) {
 	client := *s.Client.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
