@@ -1,6 +1,7 @@
 package notes
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -56,6 +57,38 @@ type Note struct {
 	Longitude          *json.Number      `json:"lng"`
 	DeviceType         *string           `json:"device_type"`
 	CustomTypes        []CustomTypeValue `json:"custom_types"`
+}
+
+// UnmarshalJSON accepts the string timestamp in the .NET model and the numeric
+// timestamp in the published cURL response. AddedAt keeps its existing string
+// type; numeric tokens become exact text without float conversion or units.
+// Service responses retain the original representation in Raw.
+func (note *Note) UnmarshalJSON(data []byte) error {
+	type fields Note
+	decoded := fields(*note)
+	wire := struct {
+		*fields
+		AddedAt json.RawMessage `json:"ts_added"`
+	}{fields: &decoded}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	timestamp := bytes.TrimSpace(wire.AddedAt)
+	if bytes.Equal(timestamp, []byte("null")) {
+		decoded.AddedAt = nil
+	} else if len(timestamp) != 0 {
+		var text string
+		if timestamp[0] == '"' {
+			if err := json.Unmarshal(timestamp, &text); err != nil { return err }
+		} else {
+			var number json.Number
+			if err := json.Unmarshal(timestamp, &number); err != nil { return err }
+			text = number.String()
+		}
+		decoded.AddedAt = &text
+	}
+	*note = Note(decoded)
+	return nil
 }
 
 // CustomTypeValue is one value attached to a note, in server order.
@@ -210,7 +243,13 @@ func (err *requestError) Timeout() bool {
 }
 
 func (s *Service) read(path string, query url.Values, result interface{}) (json.RawMessage, error) {
-	request, err := http.NewRequest(http.MethodGet, s.Client.BaseURL+path, nil)
+	return s.request(http.MethodGet, path, query, nil, result)
+}
+
+func (s *Service) request(method, path string, query url.Values, payload []byte, result interface{}) (json.RawMessage, error) {
+	var reader io.Reader
+	if payload != nil { reader = bytes.NewReader(payload) }
+	request, err := http.NewRequest(method, s.Client.BaseURL+path, reader)
 	if err != nil {
 		return nil, &requestError{cause: err}
 	}
@@ -221,6 +260,10 @@ func (s *Service) read(path string, query url.Values, result interface{}) (json.
 		request.URL.RawQuery = query.Encode()
 	}
 	request.Header.Set("Accept", "application/json")
+	if payload != nil {
+		request.Header.Set("Content-Type", "application/json")
+		request.GetBody = nil
+	}
 	client := *s.Client.Client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
