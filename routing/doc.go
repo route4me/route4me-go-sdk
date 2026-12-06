@@ -11,6 +11,8 @@
 // RouteStatusService reads current route status and status history from v5.
 // Update, Rollback and SetPlanned use the published v5 route-status mutations.
 // V5Service reads standard and fallback route datatable configuration.
+// DeleteDestination and SetDestinationVisited use the distinct v5 item DELETE
+// and single-object collection PUT; the legacy destination methods are unchanged.
 // It also retrieves bare route lists and pages with retained metadata.
 // LookupRoutesForNewDestination predicts insertion positions and route changes;
 // it returns candidates without inserting a destination or modifying a route.
