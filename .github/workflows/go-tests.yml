@@ -63,6 +63,7 @@ jobs:
           go test -count=1 -v .
           go test -count=1 -short -run '^(TestV4MemberExamples.*|ExampleService_(Register|Delete))$' -v ./users
           go test -count=1 -short -run '^ExampleService_(Authenticate|Create|RegisterToWebinar)$' -v ./users
+          go test -count=1 -short -run '^(TestMemberCustomData(Errors)?|ExampleService_UpdateMemberCustomData)$' -v ./users
           go test -count=1 -short -run '^(TestAddressBookSaveGeocoded|ExampleService_SaveGeocodedAddresses|ExampleV5Service_GetJob(Status|Result))$' -v ./addressbook
           go test -count=1 -short -run '^ExampleV5Service_(GetGroups|FilterByGroupRules)$' -v ./addressbook
           go test -count=1 -short -run '^(TestOrderRouteIDJSON|TestOrderResponseWorkloads|TestOrderCustomFields.*|TestOrderV5CustomFields.*|TestOrderPlatformFields.*|TestOrderPlatformBatches.*|TestOrderReads.*|TestOrderFilter.*|TestOrderUpdates.*|TestOrderHistory.*|ExampleV5Service_(GetHistory|GetCustomFields|GetPlatformCustomFields|CreatePlatformCustomField|BatchCreatePlatformOrders|BatchUpdatePlatformOrders|BatchDeletePlatformOrders|BatchUpdatePlatformOrdersByFilters|UpdatePlatformCustomField|DeletePlatformCustomField|SearchPlatformOrders|GetArchivedOrders|GetOrderGroups)|ExampleService_(Add|Delete|Get|Update|GetAll|Filter|GetUpdates|CreateCustomField|UpdateCustomField|DeleteCustomField|GetCustomFields))$' -v ./orders
