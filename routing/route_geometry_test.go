@@ -20,6 +20,7 @@ import (
 
 type routeGeometryFixture struct {
 	base, method, payload string
+	path                  string
 	query                 url.Values
 	status, calls         int
 	headers               http.Header
@@ -29,10 +30,14 @@ type routeGeometryFixture struct {
 
 func (fixture *routeGeometryFixture) RoundTrip(request *http.Request) (*http.Response, error) {
 	fixture.calls++
-	if request.Method != fixture.method || request.URL.Scheme+"://"+request.URL.Host+request.URL.Path != fixture.base+"/api.v4/route.php" || request.URL.Fragment != "" || !reflect.DeepEqual(request.URL.Query(), fixture.query) || request.Header.Get("Accept") != "application/json" || request.Header.Get("Authorization") != "" || request.GetBody != nil {
+	path := fixture.path
+	if path == "" {
+		path = "/api.v4/route.php"
+	}
+	if request.Method != fixture.method || request.URL.Scheme+"://"+request.URL.Host+request.URL.Path != fixture.base+path || request.URL.Fragment != "" || !reflect.DeepEqual(request.URL.Query(), fixture.query) || request.Header.Get("Accept") != "application/json" || request.Header.Get("Authorization") != "" || request.GetBody != nil {
 		return nil, errors.New("unexpected synthetic route geometry request")
 	}
-	if fixture.method == http.MethodGet {
+	if fixture.method == http.MethodGet || fixture.method == http.MethodDelete {
 		if request.Body != nil || request.ContentLength != 0 || request.Header.Get("Content-Type") != "" {
 			return nil, errors.New("unexpected synthetic GET body")
 		}
