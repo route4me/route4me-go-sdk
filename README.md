@@ -26,6 +26,15 @@ Check the [wiki](https://github.com/route4me/route4me-go-sdk/wiki)
 go test -v ./...
 ```
 
+The full command includes live integration tests. Use `go test -short ./...` to
+run the offline tests and runnable examples. Live tests must check
+`testing.Short()` before making a request. Offline tests should use an
+in-memory transport or a loopback test server.
+
+On pushes and pull requests, the **Run all offline Go tests** step discovers
+tests across all packages, isolates them from external networks and reports
+passed, failed and skipped top-level cases for each package.
+
 ## Frequently Asked Questions
 
 ### What does Route4Me do?
