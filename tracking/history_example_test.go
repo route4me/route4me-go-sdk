@@ -94,20 +94,51 @@ func ExampleService_GetDeviceLocationHistory_fromDate() {
 	// Output: Positions: 1
 }
 
+var historySpeedCases = []struct {
+	name, json string
+	want       float64
+	fail       bool
+}{
+	{"Number", `{"s":12.5}`, 12.5, false},
+	{"Quoted", `{"s":"12.5"}`, 12.5, false},
+	{"QuotedZero", `{"s":"0"}`, 0, false},
+	{"Exponent", `{"s":1.25e1}`, 12.5, false},
+	{"Null", `{"s":null}`, 7, false},
+	{"Absent", `{}`, 7, false},
+	{"Malformed", `{"s":"unknown"}`, 7, true},
+	{"QuotedOverflow", `{"s":"1e400"}`, 7, true},
+	{"NumericOverflow", `{"s":1e400}`, 7, true},
+}
+
 func TestHistorySpeedRepresentations(t *testing.T) {
-	for _, tc := range []struct {
-		json string
-		want float64
-		fail bool
-	}{
-		{`{"s":"12.5"}`, 12.5, false}, {`{"s":12.5}`, 12.5, false},
-		{`{"s":"0"}`, 0, false}, {`{"s":null}`, 7, false}, {`{}`, 7, false},
-		{`{"s":"unknown"}`, 7, true}, {`{"s":"1e400"}`, 7, true},
-	} {
+	for _, tc := range historySpeedCases {
 		p := routing.TrackingHistory{Speed: 7}
 		err := p.UnmarshalJSON([]byte(tc.json))
 		if (err != nil) != tc.fail || p.Speed != tc.want {
 			t.Errorf("decode %s: speed = %v, err = %v", tc.json, p.Speed, err)
 		}
+	}
+}
+
+// BenchmarkTrackingHistorySpeed decodes one speed-only object into a seeded
+// receiver. BenchmarkTrackingHistoryResponse covers whole history lists.
+func BenchmarkTrackingHistorySpeed(b *testing.B) {
+	for _, tc := range historySpeedCases {
+		b.Run(tc.name, func(b *testing.B) {
+			payload := []byte(tc.json)
+			var point routing.TrackingHistory
+			var err error
+			b.ReportAllocs()
+			b.SetBytes(int64(len(payload)))
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				point = routing.TrackingHistory{Speed: 7}
+				err = point.UnmarshalJSON(payload)
+			}
+			b.StopTimer()
+			if (err != nil) != tc.fail || point.Speed != tc.want {
+				b.Fatalf("decode %s: speed = %v, err = %v", tc.json, point.Speed, err)
+			}
+		})
 	}
 }
