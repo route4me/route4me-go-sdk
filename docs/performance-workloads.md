@@ -32,6 +32,15 @@ Use this map to select a benchmark that exercises the public call you are changi
 | `vehicles` | Legacy vehicle reads decode lists. V5 bulk operations validate the vehicle type before sending a request. | `BenchmarkBulkVehicleTypeValidation` covers validation. |
 | `vendors` | `GetAll` uses the shared GET and JSON decoder to read the OA vendor directory. | Shared GET coverage only. |
 
-For failed requests, start with the shared transport workload and check which error you intend to measure. An HTTP rejection, a partial body read and invalid JSON take different paths. For pagination, a complete page sequence and a single decoded page represent different amounts of work.
+### Additional workloads on `b885d69`
+
+| Package or caller | Workload added since the reference revision |
+| --- | --- |
+| Downstream commands | The [startup comparison programs](../STARTUP.md) separate the build from a fresh process with or without the SDK import. |
+| `route4me` | `BenchmarkTransportPolicy` exercises client deadlines, cancellation and redirect handling with an offline transport. |
+| `orders` | `BenchmarkOrderMixedResponses` alternates successful reads and HTTP, read and decode failures on a reused client. |
+| `tracking` | `BenchmarkTrackingHistorySpeed` isolates one speed-bearing record, including malformed text and overflow. |
+
+These workloads also await measurement. For failed requests, choose the error path you intend to measure. An HTTP rejection, a partial body read and invalid JSON take different paths. For pagination, a complete page sequence and a single decoded page represent different amounts of work.
 
 For a measurement run, record the baseline and candidate commits, Go version, build flags, GOOS/GOARCH, CPU, concurrency, fixture size and request count. Compare repeated samples on the same runner. Collect profiles separately from timing samples. Ordinary CI runs offline behavior checks and compiles benchmarks. Record results and any resulting implementation decision in the [baseline tracker](https://github.com/route4me/route4me-go-sdk/issues/123).

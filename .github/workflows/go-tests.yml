@@ -19,6 +19,28 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - name: Build startup comparison programs without executing them
+        working-directory: src/github.com/route4me/route4me-go-sdk
+        env:
+          GO111MODULE: 'off'
+          GOPATH: ${{ github.workspace }}
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
+          GOTOOLCHAIN: local
+          GOTELEMETRY: 'off'
+          GOFLAGS: ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/route4me-startup"
+          go list -deps -json ./cmd/startup-baseline > "$RUNNER_TEMP/route4me-startup/baseline-deps.json"
+          go list -deps -json ./cmd/startup-sdk > "$RUNNER_TEMP/route4me-startup/sdk-deps.json"
+          go build -trimpath -o "$RUNNER_TEMP/route4me-startup/baseline" ./cmd/startup-baseline
+          go build -trimpath -o "$RUNNER_TEMP/route4me-startup/sdk" ./cmd/startup-sdk
+          go test -c -trimpath -o "$RUNNER_TEMP/route4me-startup/startup-check.test" ./internal/startupcheck
+      - name: Check prebuilt startup programs offline without timing
+        run: |
+          sudo unshare --net -- /usr/bin/setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env -i "$RUNNER_TEMP/route4me-startup/startup-check.test" \
+            -test.v -test.run '^TestStartup(DependencyGraphs|Programs)$' -startup-dir "$RUNNER_TEMP/route4me-startup"
       - name: Run offline client tests
         working-directory: src/github.com/route4me/route4me-go-sdk
         env:
@@ -69,7 +91,7 @@ jobs:
           go test -count=1 -short -run '^(TestMemberCustomData(Errors)?|ExampleService_UpdateMemberCustomData)$' -v ./users
           go test -count=1 -short -run '^(TestAddressBookSaveGeocoded|ExampleService_SaveGeocodedAddresses|ExampleV5Service_GetJob(Status|Result))$' -v ./addressbook
           go test -count=1 -short -run '^ExampleV5Service_(GetGroups|FilterByGroupRules)$' -v ./addressbook
-          go test -count=1 -short -run '^(TestOrderRouteIDJSON|TestOrderResponseWorkloads|TestOrderCustomFields.*|TestOrderV5CustomFields.*|TestOrderPlatformFields.*|TestOrderPlatformBatches.*|TestOrderReads.*|TestOrderFilter.*|TestOrderUpdates.*|TestOrderHistory.*|ExampleV5Service_(GetHistory|GetCustomFields|GetPlatformCustomFields|CreatePlatformCustomField|BatchCreatePlatformOrders|BatchUpdatePlatformOrders|BatchDeletePlatformOrders|BatchUpdatePlatformOrdersByFilters|UpdatePlatformCustomField|DeletePlatformCustomField|SearchPlatformOrders|GetArchivedOrders|GetOrderGroups)|ExampleService_(Add|Delete|Get|Update|GetAll|Filter|GetUpdates|CreateCustomField|UpdateCustomField|DeleteCustomField|GetCustomFields))$' -v ./orders
+          go test -count=1 -short -run '^(TestOrderRouteIDJSON|TestOrderResponse.*|TestOrderCustomFields.*|TestOrderV5CustomFields.*|TestOrderPlatformFields.*|TestOrderPlatformBatches.*|TestOrderReads.*|TestOrderFilter.*|TestOrderUpdates.*|TestOrderHistory.*|ExampleV5Service_(GetHistory|GetCustomFields|GetPlatformCustomFields|CreatePlatformCustomField|BatchCreatePlatformOrders|BatchUpdatePlatformOrders|BatchDeletePlatformOrders|BatchUpdatePlatformOrdersByFilters|UpdatePlatformCustomField|DeletePlatformCustomField|SearchPlatformOrders|GetArchivedOrders|GetOrderGroups)|ExampleService_(Add|Delete|Get|Update|GetAll|Filter|GetUpdates|CreateCustomField|UpdateCustomField|DeleteCustomField|GetCustomFields))$' -v ./orders
           go test -count=1 -short -run '^(TestAssignOptimizationProfile|ExampleV5Service_AssignOptimizationProfile)$' -v ./orders
           go test -count=1 -short -run '^TestOptimizationSetupRegression$' -v ./activity ./tracking
           go test -count=1 -short -run '^(TestRouteGeometry.*|TestRouteDirectionDetails|TestRouteStatus.*|ExampleRouteStatusService_(Get|GetHistory|GetHistoryWithOptions|SetStopStatus|Update|Rollback|SetPlanned)|ExampleService_(GetCompressedRoutePath|RecomputeRouteDirections|GetRouteDirections|GetRoute_pathPoints|GetTeamRoutes_search))$' -v ./routing
