@@ -29,13 +29,13 @@ func (body *legacyRouteMutationBody) Close() error {
 }
 
 type legacyRouteMutationFixture struct {
-	move       bool
-	form       url.Values
-	payload    string
-	status     int
-	calls      int
-	body       *legacyRouteMutationBody
-	failure    error
+	move    bool
+	form    url.Values
+	payload string
+	status  int
+	calls   int
+	body    *legacyRouteMutationBody
+	failure error
 }
 
 func (fixture *legacyRouteMutationFixture) RoundTrip(request *http.Request) (*http.Response, error) {
@@ -153,15 +153,25 @@ func TestLegacyRouteMutationMoveResponses(t *testing.T) {
 			var fieldType *json.UnmarshalTypeError
 			switch tc.kind {
 			case "success":
-				if err != nil { t.Fatal("successful move was rejected", err) }
+				if err != nil {
+					t.Fatal("successful move was rejected", err)
+				}
 			case "operation":
-				if err != utils.ErrOperationFailed { t.Fatal("false/missing success contract changed", err) }
+				if err != utils.ErrOperationFailed {
+					t.Fatal("false/missing success contract changed", err)
+				}
 			case "syntax":
-				if !errors.As(err, &syntax) { t.Fatal("move JSON syntax error changed", err) }
+				if !errors.As(err, &syntax) {
+					t.Fatal("move JSON syntax error changed", err)
+				}
 			case "type":
-				if !errors.As(err, &fieldType) { t.Fatal("move JSON field type error changed", err) }
+				if !errors.As(err, &fieldType) {
+					t.Fatal("move JSON field type error changed", err)
+				}
 			}
-			if fixture.calls != 1 || fixture.body.closed != 1 { t.Fatal("move request count or response closure changed") }
+			if fixture.calls != 1 || fixture.body.closed != 1 {
+				t.Fatal("move request count or response closure changed")
+			}
 		})
 	}
 }
@@ -189,9 +199,15 @@ func TestLegacyRouteMutationFailures(t *testing.T) {
 				fixture.status = status
 				err := callLegacyRouteMutation(service, move)
 				if body == `{"errors":["first","second"]}` {
-					if err == nil || err.Error() != "first,second" || errors.Is(err, route4me.InvalidStatusCode) { t.Fatal("structured status error changed", err) }
-				} else if err != route4me.InvalidStatusCode { t.Fatal("rejected status contract changed", err) }
-				if fixture.calls != 1 || fixture.body.closed != 1 { t.Fatal("status failure count or closure changed") }
+					if err == nil || err.Error() != "first,second" || errors.Is(err, route4me.InvalidStatusCode) {
+						t.Fatal("structured status error changed", err)
+					}
+				} else if err != route4me.InvalidStatusCode {
+					t.Fatal("rejected status contract changed", err)
+				}
+				if fixture.calls != 1 || fixture.body.closed != 1 {
+					t.Fatal("status failure count or closure changed")
+				}
 			}
 		}
 		service, fixture := legacyMutationFixtureForCase(move, `{"success":true}`)
@@ -223,7 +239,9 @@ func TestLegacyRouteMutationFailures(t *testing.T) {
 			service, fixture := legacyMutationFixtureForCase(move, "")
 			fixture.failure = failure
 			err := callLegacyRouteMutation(service, move)
-			if !errors.Is(err, failure) || fixture.calls != 1 || fixture.body.closed != 0 { t.Fatal("transport cancellation/error contract changed", err) }
+			if !errors.Is(err, failure) || fixture.calls != 1 || fixture.body.closed != 0 {
+				t.Fatal("transport cancellation/error contract changed", err)
+			}
 		}
 	}
 }
