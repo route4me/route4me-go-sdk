@@ -21,12 +21,15 @@ func ExampleService_ShareRoute() {
 
 func ExampleService_MoveDestinationToRoute() {
 	form := url.Values{"to_route_id": {"route-two"}, "route_destination_id": {"101"}, "after_destination_id": {"205"}}
-	service, _ := newNoteFixture(http.MethodPost, "/actions/route/move_route_destination.php", nil, form, `{"success":true}`)
+	service, fixture := newLegacyRouteMutationFixture(true, form, "", `{"success":true,"error":""}`)
 	err := service.MoveDestinationToRoute(&routing.DestinationMoveRequest{
 		ToRouteID: "route-two", RouteDestinationID: "101", AfterDestinationID: "205",
 	})
 	if err != nil {
 		panic(err)
+	}
+	if fixture.calls != 1 || fixture.body.closed != 1 {
+		panic("unexpected move request count or response closure")
 	}
 	fmt.Println("Destination moved")
 	// Output: Destination moved
