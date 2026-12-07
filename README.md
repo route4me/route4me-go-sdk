@@ -35,6 +35,10 @@ On pushes and pull requests, the **Run all offline Go tests** step discovers
 tests across all packages, isolates them from external networks and reports
 passed, failed and skipped top-level cases for each package.
 
+The [startup comparison source](STARTUP.md) provides a no-SDK baseline and an
+SDK-import program, with separate build and hosted semantic checks. It does not
+contain startup measurements or performance claims.
+
 ## Frequently Asked Questions
 
 ### What does Route4Me do?
