@@ -35,6 +35,9 @@ On pushes and pull requests, the **Run all offline Go tests** step discovers
 tests across all packages, isolates them from external networks and reports
 passed, failed and skipped top-level cases for each package.
 
+See the [performance workload map](docs/performance-workloads.md) to find benchmark
+source for a public package or shared client operation.
+
 The [startup comparison source](STARTUP.md) provides a no-SDK baseline and an
 SDK-import program, with separate build and hosted semantic checks. It does not
 contain startup measurements or performance claims.
