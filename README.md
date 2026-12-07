@@ -35,6 +35,9 @@ On pushes and pull requests, the **Run all offline Go tests** step discovers
 tests across all packages, isolates them from external networks and reports
 passed, failed and skipped top-level cases for each package.
 
+See the [performance workload map](docs/performance-workloads.md) to find benchmark
+source for a public package or shared client operation.
+
 ## Frequently Asked Questions
 
 ### What does Route4Me do?
