@@ -166,17 +166,21 @@ func ExampleService_DeleteOptimization() {
 }
 
 func ExampleService_DeleteOptimizations() {
-	service, _ := newOptimizationFixture(http.MethodDelete, "/api.v4/optimization_problem.php", nil,
-		`{"optimization_problem_ids":["demo-one","demo-two"]}`, `{}`)
+	service, fixture := newLegacyRouteMutationFixture(false, nil,
+		`{"optimization_problem_ids":["demo-one","demo-two"]}`, `{"deleted":true}`)
 
 	if err := service.DeleteOptimizations("demo-one", "demo-two"); err != nil {
 		fmt.Println("Optimization deletion failed:", err)
 		return
 	}
-	fmt.Println("Deleted optimizations: demo-one, demo-two")
+	if fixture.calls != 1 || fixture.body.closed != 1 {
+		panic("unexpected deletion request count or response closure")
+	}
+	// A nil error means HTTP success; this legacy method does not decode its body.
+	fmt.Println("Deletion request completed for: demo-one, demo-two")
 
 	// Output:
-	// Deleted optimizations: demo-one, demo-two
+	// Deletion request completed for: demo-one, demo-two
 }
 
 // GetRouteID requests the final optimization state and returns the first route ID.
