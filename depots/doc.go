@@ -11,4 +11,7 @@
 // retain their original bytes, including binary job downloads.
 // Job updates and depot updates use multipart PUT requests. Job deletion
 // uses a bodyless DELETE with the API key in the query.
+//
+// NewLegacyTerritoryService submits territory creation requests to route4me.com.
+// Callers supply the vendors and stores text and receive the raw HTTP response.
 package depots

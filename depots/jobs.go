@@ -104,11 +104,11 @@ func (s *JobService) readJob(path string, authenticate bool) (*Response, error) 
 	if authenticate {
 		request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
 	}
-	return s.doJobRequest(request)
+	return doDepotRequest(s.Client.Client, request)
 }
 
-func (s *JobService) doJobRequest(request *http.Request) (*Response, error) {
-	client := *s.Client.Client
+func doDepotRequest(configured *http.Client, request *http.Request) (*Response, error) {
+	client := *configured
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	response, err := client.Do(request)
 	if err != nil {
