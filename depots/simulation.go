@@ -83,5 +83,5 @@ func (s *JobService) CreateSimulation(input SimulationInput) (*Response, error) 
 	request.Body = io.NopCloser(&body)
 	request.ContentLength = int64(body.Len())
 	request.Header.Set("Content-Type", writer.FormDataContentType())
-	return s.doJobRequest(request)
+	return doDepotRequest(s.Client.Client, request)
 }

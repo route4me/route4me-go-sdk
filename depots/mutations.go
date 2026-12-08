@@ -38,7 +38,7 @@ func (s *JobService) Delete(id string) (*Response, error) {
 		return nil, &jobRequestError{cause: err}
 	}
 	request.URL.RawQuery = "api_key=" + url.QueryEscape(s.Client.APIKey)
-	return s.doJobRequest(request)
+	return doDepotRequest(s.Client.Client, request)
 }
 
 // Update sends the job fields and API key in a multipart PUT to the singular
@@ -86,9 +86,17 @@ func (s *JobService) putFields(prefix, id string, fields []depotFormField) (*Res
 	if err != nil {
 		return nil, err
 	}
+	request, err := newDepotFormRequest(http.MethodPut, path, "api_key", s.Client.APIKey, fields)
+	if err != nil {
+		return nil, err
+	}
+	return doDepotRequest(s.Client.Client, request)
+}
+
+func newDepotFormRequest(method, path, requiredName, requiredValue string, fields []depotFormField) (*http.Request, error) {
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	if err := writer.WriteField("api_key", s.Client.APIKey); err != nil {
+	if err := writer.WriteField(requiredName, requiredValue); err != nil {
 		return nil, err
 	}
 	for _, field := range fields {
@@ -101,11 +109,11 @@ func (s *JobService) putFields(prefix, id string, fields []depotFormField) (*Res
 	if err := writer.Close(); err != nil {
 		return nil, err
 	}
-	request, err := http.NewRequest(http.MethodPut, path, &body)
+	request, err := http.NewRequest(method, path, &body)
 	if err != nil {
 		return nil, &jobRequestError{cause: err}
 	}
 	request.GetBody = nil
 	request.Header.Set("Content-Type", writer.FormDataContentType())
-	return s.doJobRequest(request)
+	return request, nil
 }

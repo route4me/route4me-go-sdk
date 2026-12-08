@@ -19,5 +19,5 @@ func (s *JobService) GetTerritories(page uint64) (*Response, error) {
 		return nil, &jobRequestError{cause: err}
 	}
 	request.URL.RawQuery = url.Values{"api_key": {s.Client.APIKey}, "page": {strconv.FormatUint(page, 10)}}.Encode()
-	return s.doJobRequest(request)
+	return doDepotRequest(s.Client.Client, request)
 }
