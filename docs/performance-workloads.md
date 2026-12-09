@@ -43,4 +43,6 @@ Use this map to select a benchmark that exercises the public call you are changi
 
 These workloads also await measurement. For failed requests, choose the error path you intend to measure. An HTTP rejection, a partial body read and invalid JSON take different paths. For pagination, a complete page sequence and a single decoded page represent different amounts of work.
 
+`BenchmarkLoopbackTransport` compares HTTP/1.1 keep-alive with a fresh TCP connection per request. One or four workers share a client and cycle through a small response, a 64 KiB response and an HTTP error. Each operation represents three requests. The elapsed time and allocations include the in-process server. Use `BenchmarkReusedClientTransport` for the synthetic transport comparison. Both await measurement.
+
 For a measurement run, record the baseline and candidate commits, Go version, build flags, GOOS/GOARCH, CPU, concurrency, fixture size and request count. Compare repeated samples on the same runner. Collect profiles separately from timing samples. Ordinary CI runs offline behavior checks and compiles benchmarks. Record results and any resulting implementation decision in the [baseline tracker](https://github.com/route4me/route4me-go-sdk/issues/123).
