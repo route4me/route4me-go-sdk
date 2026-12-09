@@ -1,11 +1,13 @@
 package route4me_test
 
 import (
+	"flag"
 	"io"
 	"net/http"
 	"net/url"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/route4me/route4me-go-sdk"
@@ -104,8 +106,8 @@ var parameterWireCases = []struct {
 }
 
 // BenchmarkParameterTypeDiversity cycles through a fixed set of types on each
-// path. This measures repeated encoding with stable type sets. First-use costs
-// and memory retained by the runtime's type registry need separate measurements.
+// path. This measures repeated encoding with stable type sets. Compare the
+// first complete pass with a primed pass using BenchmarkParameterFirstUse.
 func BenchmarkParameterTypeDiversity(b *testing.B) {
 	for _, tc := range parameterWireCases {
 		for _, count := range []int{1, 16, 256} {
@@ -134,6 +136,70 @@ func BenchmarkParameterTypeDiversity(b *testing.B) {
 					}
 				}
 			})
+		}
+	}
+}
+
+// A nil client selects the field encoder. Each pass visits every type once.
+func parameterTypePass(t testing.TB, tag, method string, inputs []interface{}, client *route4me.Client) url.Values {
+	if client == nil {
+		var last url.Values
+		for _, input := range inputs {
+			last = utils.StructToURLValues(tag, input)
+		}
+		return last
+	}
+	for _, input := range inputs {
+		if _, err := client.DoNoDecode(method, "/parameters", input); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return nil
+}
+
+// BenchmarkParameterFirstUse measures one full pass over 256 distinct types.
+// Both cases prepare the types before timing. Primed also encodes the same set
+// once before timing, using the same client for both passes on the client path.
+// FirstUse starts with the parameter encoding path untouched in a fresh process.
+// The client path includes the first use of the in-memory HTTP request stack.
+//
+// Run each sample in its own process with exactly one selected case, for example:
+//
+//	go test -run '^$' -bench '^BenchmarkParameterFirstUse/http/Encoder/FirstUse$' -benchtime=1x -count=1 .
+//
+// Repeat that invocation with Primed in place of FirstUse. Choose http or form,
+// and Encoder or OfflineClient. Timings and allocations are per 256-type pass.
+func BenchmarkParameterFirstUse(b *testing.B) {
+	for _, tc := range parameterWireCases {
+		for _, path := range []string{"Encoder", "OfflineClient"} {
+			for _, state := range []string{"FirstUse", "Primed"} {
+				b.Run(tc.tag+"/"+path+"/"+state, func(b *testing.B) {
+					if flag.Lookup("test.bench").Value.String() != "^"+b.Name()+"$" ||
+						flag.Lookup("test.run").Value.String() != "^$" ||
+						flag.Lookup("test.benchtime").Value.String() != "1x" ||
+						flag.Lookup("test.count").Value.String() != "1" ||
+						strings.Contains(flag.Lookup("test.cpu").Value.String(), ",") {
+						b.Skip("select one case in a fresh process as documented in BenchmarkParameterFirstUse")
+					}
+					inputs := parameterTypeInputs(tc.tag, 256)
+					var client *route4me.Client
+					if path == "OfflineClient" {
+						client = route4me.NewClientWithOptions("example-key", 0, "https://example.invalid")
+						client.Client.Transport = parameterBenchmarkTransport{}
+					}
+					if state == "Primed" {
+						parameterTypePass(b, tc.tag, tc.method, inputs, client)
+					}
+					b.ReportAllocs()
+					b.ResetTimer()
+					last := parameterTypePass(b, tc.tag, tc.method, inputs, client)
+					b.StopTimer()
+					if client == nil && !reflect.DeepEqual(last, url.Values{"search": {"north & west"}, "offset": {"0"}}) {
+						b.Fatal("encoded parameters changed")
+					}
+					b.ReportMetric(float64(len(inputs)), "types/op")
+				})
+			}
 		}
 	}
 }
@@ -183,12 +249,19 @@ func TestParameterTypeDiversity(t *testing.T) {
 			client.Client.Transport = guard
 			for _, input := range inputs {
 				seen[reflect.TypeOf(input)] = true
-				if _, err := client.DoNoDecode(tc.method, "/parameters", input); err != nil {
-					t.Fatal(err)
-				}
 			}
-			if len(seen) != 256 || guard.calls != len(inputs) {
-				t.Fatalf("tested %d distinct types in %d requests", len(seen), guard.calls)
+			if len(seen) != 256 {
+				t.Fatalf("prepared %d distinct types, want 256", len(seen))
+			}
+			for pass := 1; pass <= 2; pass++ {
+				want := url.Values{"search": {"north & west"}, "offset": {"0"}}
+				if got := parameterTypePass(t, tc.tag, tc.method, inputs, nil); !reflect.DeepEqual(got, want) {
+					t.Fatalf("encoder pass %d returned %v, want %v", pass, got, want)
+				}
+				parameterTypePass(t, tc.tag, tc.method, inputs, client)
+				if guard.calls != pass*len(inputs) {
+					t.Fatalf("pass %d made %d cumulative requests, want %d", pass, guard.calls, pass*len(inputs))
+				}
 			}
 		})
 	}
