@@ -2,10 +2,12 @@ package route4me
 
 import (
 	"bytes"
+	"flag"
 	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -86,34 +88,100 @@ func runLoopbackCycles(t testing.TB, client *Client, workers, cycles int, checkB
 	wg.Wait()
 }
 
+const loopbackDrainCycles = 8
+
+var loopbackDrain = flag.String("loopback-drain", "", "loopback drain case, e.g. KeepAlive/Workers4")
+
+// Each worker completes its assigned cycles before the optional sample. Close
+// idle client connections and the server before returning the reused client.
+func runLoopbackDrain(t *testing.T, workers int, disableKeepAlive bool, workersDone func()) *Client {
+	t.Helper()
+	var opened, closed int32
+	server := httptest.NewUnstartedServer(loopbackHandler())
+	server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		switch state {
+		case http.StateNew:
+			atomic.AddInt32(&opened, 1)
+		case http.StateClosed:
+			atomic.AddInt32(&closed, 1)
+		}
+	}
+	server.Start()
+	client := loopbackClient(t, server.URL, workers, disableKeepAlive)
+	defer func() {
+		client.Client.CloseIdleConnections()
+		server.Close()
+		connections := int(atomic.LoadInt32(&opened))
+		if done := int(atomic.LoadInt32(&closed)); done != connections {
+			t.Errorf("closed %d of %d accepted connections", done, connections)
+		}
+		requests := loopbackDrainCycles * len(loopbackReplies)
+		if disableKeepAlive {
+			if connections != requests {
+				t.Errorf("opened %d connections for %d requests", connections, requests)
+			}
+		} else if connections < 1 || connections >= requests || (workers == 1 && connections != 1) {
+			t.Errorf("opened %d connections with %d workers", connections, workers)
+		}
+	}()
+	runLoopbackCycles(t, client, workers, loopbackDrainCycles, true)
+	if workersDone != nil {
+		workersDone()
+	}
+	return client
+}
+
 func TestLoopbackTransportWorkloads(t *testing.T) {
 	for _, mode := range loopbackModes {
 		for _, workers := range []int{1, 4} {
 			t.Run(fmt.Sprintf("%s/Workers%d", mode.name, workers), func(t *testing.T) {
-				var opened int32
-				server := httptest.NewUnstartedServer(loopbackHandler())
-				server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
-					if state == http.StateNew {
-						atomic.AddInt32(&opened, 1)
-					}
-				}
-				server.Start()
-				t.Cleanup(server.Close)
-				client := loopbackClient(t, server.URL, workers, mode.disableKeepAlive)
-				cycles := 2 * workers
-				runLoopbackCycles(t, client, workers, cycles, true)
-				connections := int(atomic.LoadInt32(&opened))
-				requests := cycles * len(loopbackReplies)
-				if mode.disableKeepAlive {
-					if connections != requests {
-						t.Fatalf("opened %d connections for %d requests", connections, requests)
-					}
-				} else if connections < 1 || connections >= requests || (workers == 1 && connections != 1) {
-					t.Fatalf("opened %d connections with %d workers", connections, workers)
-				}
+				runLoopbackDrain(t, workers, mode.disableKeepAlive, nil)
 			})
 		}
 	}
+}
+
+// On an authorized loopback worker, build the root package test binary once
+// from the GOPATH checkout. Run each sample in a fresh process, for example:
+//
+//	go test -c -o transport-drain.test .
+//	./transport-drain.test -test.run '^TestLoopbackTransportDrainObservation$' -test.v -loopback-drain KeepAlive/Workers4
+//
+// Alternate KeepAlive and NewConnection at Workers1 and Workers4 on the same
+// runner. Each case runs eight three-request cycles. Record the commit, Go build
+// and runtime settings, OS, architecture and CPU. Each sample observes absolute
+// whole-process HeapAlloc after one GC and the current goroutine count. The first
+// sample includes the live server and transport. The second follows client idle
+// connection cleanup and server shutdown, with the client still live. Runtime
+// and background goroutines also contribute. Collect timings in separate runs.
+func TestLoopbackTransportDrainObservation(t *testing.T) {
+	if *loopbackDrain == "" {
+		t.Skip("select one loopback drain case in a fresh process with -loopback-drain")
+	}
+	for _, mode := range loopbackModes {
+		for _, workers := range []int{1, 4} {
+			if *loopbackDrain != fmt.Sprintf("%s/Workers%d", mode.name, workers) {
+				continue
+			}
+			var workersDoneHeap uint64
+			var workersDoneGoroutines int
+			client := runLoopbackDrain(t, workers, mode.disableKeepAlive, func() {
+				workersDoneHeap = postGCHeapAlloc()
+				workersDoneGoroutines = runtime.NumGoroutine()
+			})
+			closedHeap := postGCHeapAlloc()
+			closedGoroutines := runtime.NumGoroutine()
+			runtime.KeepAlive(client)
+			if t.Failed() {
+				return
+			}
+			t.Logf("case=%s requests=%d", *loopbackDrain, loopbackDrainCycles*len(loopbackReplies))
+			t.Logf("after_workers whole_process_post_gc_heap_alloc_bytes=%d goroutines=%d", workersDoneHeap, workersDoneGoroutines)
+			t.Logf("after_shutdown whole_process_post_gc_heap_alloc_bytes=%d goroutines=%d", closedHeap, closedGoroutines)
+			return
+		}
+	}
+	t.Fatalf("unknown loopback drain case %q", *loopbackDrain)
 }
 
 // BenchmarkLoopbackTransport includes HTTP/1.1, the loopback TCP stack and the
