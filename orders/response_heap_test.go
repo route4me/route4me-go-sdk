@@ -1,0 +1,82 @@
+package orders_test
+
+import (
+	"flag"
+	"net/http"
+	"runtime"
+	"testing"
+
+	"github.com/route4me/route4me-go-sdk/orders"
+)
+
+var orderHeapCase = flag.String("order-heap-case", "", "response lifetime observation: raw-small, raw-large, decoded-small, or decoded-large")
+
+var orderHeapCases = []struct {
+	name  string
+	raw   bool
+	count int
+}{
+	{"raw-small", true, 1},
+	{"raw-large", true, 1024},
+	{"decoded-small", false, 1},
+	{"decoded-large", false, 1024},
+}
+
+// Return only the first caller result and the two wire sizes. Neither the
+// scripted transport nor its last body may keep the source pages alive.
+func readOrderHeapPair(t *testing.T, service *orders.Service, transport *mixedOrderTransport, raw bool, count int) (mixedOrderResult, int, int) {
+	t.Helper()
+	first := mixedOrderResponse{"large", makeOrderResponsePage(t, count), http.StatusOK, 257, nil}
+	second := mixedOrderResponse{"recovery", makeOrderResponsePage(t, 1), http.StatusOK, 7, nil}
+	transport.responses = []mixedOrderResponse{first, second}
+	query := &orders.Query{}
+	held := callMixedOrders(service, query, raw)
+	last := callMixedOrders(service, query, raw)
+	checkMixedOrders(t, first, held, raw)
+	checkMixedOrders(t, second, last, raw)
+	if transport.calls != 2 || transport.body.closes != 1 || transport.body.offset != len(second.page.payload) {
+		t.Fatal("expected two consumed and closed order responses")
+	}
+	transport.responses = nil
+	transport.body = nil
+	return held, len(first.page.payload), len(second.page.payload)
+}
+
+func TestOrderResponseHeapSequence(t *testing.T) {
+	for _, tc := range orderHeapCases {
+		t.Run(tc.name, func(t *testing.T) {
+			service, transport := mixedOrderService(nil)
+			readOrderHeapPair(t, service, transport, tc.raw, tc.count)
+		})
+	}
+}
+
+func orderHeapAfterGC() uint64 {
+	runtime.GC()
+	var stats runtime.MemStats
+	runtime.ReadMemStats(&stats)
+	return stats.HeapAlloc
+}
+
+func TestOrderResponseHeapObservation(t *testing.T) {
+	if *orderHeapCase == "" {
+		t.Skip("select a single case in a fresh process with -order-heap-case")
+	}
+	for _, tc := range orderHeapCases {
+		if tc.name != *orderHeapCase {
+			continue
+		}
+		service, transport := mixedOrderService(nil)
+		before := orderHeapAfterGC()
+		held, firstBytes, secondBytes := readOrderHeapPair(t, service, transport, tc.raw, tc.count)
+		withResult := orderHeapAfterGC()
+		runtime.KeepAlive(held)
+		held = mixedOrderResult{}
+		afterRelease := orderHeapAfterGC()
+		runtime.KeepAlive(service)
+		t.Logf("case=%s first_payload_bytes=%d second_payload_bytes=%d post_gc_heap_before_bytes=%d post_gc_heap_with_first_result_bytes=%d post_gc_heap_after_release_bytes=%d",
+			tc.name, firstBytes, secondBytes, before, withResult, afterRelease)
+		return
+	}
+	t.Fatalf("unknown -order-heap-case %q", *orderHeapCase)
+}

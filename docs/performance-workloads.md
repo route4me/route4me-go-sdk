@@ -45,4 +45,14 @@ These workloads also await measurement. For failed requests, choose the error pa
 
 `BenchmarkLoopbackTransport` compares HTTP/1.1 keep-alive with a fresh TCP connection per request. One or four workers share a client and cycle through a small response, a 64 KiB response and an HTTP error. Each operation represents three requests. The elapsed time and allocations include the in-process server. Use `BenchmarkReusedClientTransport` for the synthetic transport comparison. Both await measurement.
 
+`BenchmarkParameterFirstUse` compares first-use and primed parameter encoding across 256 caller-defined types. `TestRequestSerializationHeapObservation` samples the heap after the client serializes two small requests or one large request followed by a small one. Each source file gives the fresh-process invocation for its cases.
+
+### Order response retention
+
+Build the orders test binary once on the measurement worker (`go test -c -o orders-heap.test ./orders`). Start a fresh process for each observation, for example `./orders-heap.test -test.run '^TestOrderResponseHeapObservation$' -test.v -order-heap-case decoded-large`. Alternate `raw-small`, `raw-large`, `decoded-small` and `decoded-large` across repeated runs. Each client reads a page of one or 1,024 orders, then a page of one order.
+
+The output records both payload sizes. It also records whole-process heap bytes after a forced GC before the requests, while the caller holds the first result, and after the caller releases it. The same client stays live across all three samples. Measuring peak heap during decoding requires a separate observation. Record GOGC and GOMEMLIMIT with the runner settings.
+
+### Comparing measurements
+
 For a measurement run, record the baseline and candidate commits, Go version, build flags, GOOS/GOARCH, CPU, concurrency, fixture size and request count. Compare repeated samples on the same runner. Collect profiles separately from timing samples. Ordinary CI runs offline behavior checks and compiles benchmarks. Record results and any resulting implementation decision in the [baseline tracker](https://github.com/route4me/route4me-go-sdk/issues/123).
