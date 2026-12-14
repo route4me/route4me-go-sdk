@@ -55,6 +55,34 @@ type NoteQuery struct {
 	ActivityType StatusUpdateType `http:"strUpdateType"`
 }
 
+// AddressNoteOptions identifies a destination and the device posting its note.
+// A nil coordinate is omitted. A non-nil coordinate is sent even at latitude
+// zero (the equator) or longitude zero (the prime meridian).
+type AddressNoteOptions struct {
+	RouteID      string
+	AddressID    string
+	Latitude     *float64
+	Longitude    *float64
+	DeviceType   string
+	ActivityType StatusUpdateType
+	Attachment   *NoteAttachment
+}
+
+func (q *NoteQuery) noteOptions() AddressNoteOptions {
+	options := AddressNoteOptions{
+		RouteID: q.RouteID, AddressID: q.AddressID,
+		DeviceType: q.DeviceType, ActivityType: q.ActivityType,
+	}
+	// Existing NoteQuery callers use zero to omit a coordinate.
+	if q.Latitude != 0 {
+		options.Latitude = &q.Latitude
+	}
+	if q.Longitude != 0 {
+		options.Longitude = &q.Longitude
+	}
+	return options
+}
+
 type StatusUpdateType string
 
 const (

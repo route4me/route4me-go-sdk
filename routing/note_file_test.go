@@ -52,6 +52,55 @@ func newNoteFileFixture(contents, filename, fileContents, response string) (*rou
 	return service, fixture
 }
 
+func TestAddressNoteOptionsCoordinates(t *testing.T) {
+	zero := 0.0
+	for _, test := range []struct {
+		name     string
+		lat, lng *float64
+		want     url.Values
+	}{
+		{"neither", nil, nil, nil},
+		{"latitude", &zero, nil, url.Values{"dev_lat": {"0.0000"}}},
+		{"longitude", nil, &zero, url.Values{"dev_lng": {"0.0000"}}},
+		{"both", &zero, &zero, url.Values{"dev_lat": {"0.0000"}, "dev_lng": {"0.0000"}}},
+	} {
+		for _, filename := range []string{"", "proof.txt"} {
+			t.Run(test.name+"/"+filename, func(t *testing.T) {
+				service, fixture := newNoteFileFixture("delivered", filename, "proof", `{"status":false,"note":{"note_id":701}}`)
+				for key, values := range test.want {
+					fixture.query[key] = values
+				}
+				options := routing.AddressNoteOptions{
+					RouteID: "synthetic-route", AddressID: "7",
+					Latitude: test.lat, Longitude: test.lng,
+				}
+				reader := &noteFileReader{Reader: strings.NewReader("proof")}
+				if filename != "" {
+					options.Attachment = &routing.NoteAttachment{Filename: "folder/" + filename, Reader: reader}
+				}
+				note, err := service.AddAddressNoteWithOptions(options, "delivered")
+				if err != nil || note == nil || note.ID != 701 || fixture.calls != 1 {
+					t.Fatalf("note = %#v, calls = %d, error = %v", note, fixture.calls, err)
+				}
+				if zero != 0 || reader.seeks != 0 || reader.closed {
+					t.Fatal("device coordinate or reader ownership changed")
+				}
+			})
+		}
+	}
+}
+
+func TestAddressNoteOptionsInvalidAttachment(t *testing.T) {
+	service, fixture := newNoteFileFixture("", "proof.txt", "", "")
+	reader := &noteFileReader{Reader: strings.NewReader("unread")}
+	for _, file := range []*routing.NoteAttachment{{Filename: "proof.txt"}, {Reader: reader}} {
+		options := routing.AddressNoteOptions{RouteID: "synthetic-route", AddressID: "7", Attachment: file}
+		if note, err := service.AddAddressNoteWithOptions(options, ""); err == nil || note != nil || fixture.calls != 0 || reader.reads != 0 {
+			t.Fatal("incomplete attachment reached transport or consumed the reader")
+		}
+	}
+}
+
 func TestAddressNotesFileRequest(t *testing.T) {
 	const contents = "Delivered & signed: café 雪\nsecond line"
 	const data = "binary\x00\xff\r\nattachment"

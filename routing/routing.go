@@ -290,13 +290,13 @@ func (s *Service) GetAddressNotes(query *NoteQuery) ([]Note, error) {
 }
 
 type addAddressNoteRequest struct {
-	RouteID      string  `http:"route_id"`
-	AddressID    string  `http:"address_id"`
-	Latitude     float64 `http:"dev_lat"`
-	Longitude    float64 `http:"dev_lng"`
-	DeviceType   string  `http:"device_type"`
-	NoteContents string  `form:"strNoteContents"`
-	UpdateType   string  `form:"strUpdateType"`
+	RouteID      string   `http:"route_id"`
+	AddressID    string   `http:"address_id"`
+	Latitude     *float64 `http:"dev_lat"`
+	Longitude    *float64 `http:"dev_lng"`
+	DeviceType   string   `http:"device_type"`
+	NoteContents string   `form:"strNoteContents"`
+	UpdateType   string   `form:"strUpdateType"`
 }
 
 type addAddressNoteResponse struct {
@@ -304,30 +304,40 @@ type addAddressNoteResponse struct {
 	Note   *Note `json:"note,omitempty"`
 }
 
+// AddAddressNote posts a text note, omitting zero device coordinates.
+// Use AddAddressNoteWithOptions to send zero explicitly.
 func (s *Service) AddAddressNote(query *NoteQuery, noteContents string) (*Note, error) {
 	if query == nil {
 		return nil, errNoteQueryRequired
 	}
-	strUpdateType := "unclassified"
-	if query.ActivityType != "" {
-		strUpdateType = string(query.ActivityType)
+	return s.AddAddressNoteWithOptions(query.noteOptions(), noteContents)
+}
+
+// AddAddressNoteWithOptions posts a note with optional device coordinates
+// and an optional file. An empty activity type defaults to unclassified.
+// With an attachment, the upload follows AddAddressNoteWithFile's filename,
+// reader ownership and redirect rules.
+func (s *Service) AddAddressNoteWithOptions(options AddressNoteOptions, noteContents string) (*Note, error) {
+	updateType := string(options.ActivityType)
+	if updateType == "" {
+		updateType = "unclassified"
 	}
 
 	request := &addAddressNoteRequest{
-		RouteID:      query.RouteID,
-		AddressID:    query.AddressID,
-		Latitude:     query.Latitude,
-		Longitude:    query.Longitude,
-		DeviceType:   query.DeviceType,
-		UpdateType:   strUpdateType,
+		RouteID:      options.RouteID,
+		AddressID:    options.AddressID,
+		Latitude:     options.Latitude,
+		Longitude:    options.Longitude,
+		DeviceType:   options.DeviceType,
+		UpdateType:   updateType,
 		NoteContents: noteContents,
+	}
+	if options.Attachment != nil {
+		return s.addAddressNoteWithFile(request, options.Attachment.Filename, options.Attachment.Reader)
 	}
 	resp := &addAddressNoteResponse{}
 	err := s.Client.Do(http.MethodPost, notesEndpoint, request, resp)
-	// always returns false (needs clarification)
-	// if err == nil && !resp.Status {
-	// 	return nil, utils.ErrOperationFailed
-	// }
+	// The endpoint can return a note even when status is false.
 	return resp.Note, err
 }
 

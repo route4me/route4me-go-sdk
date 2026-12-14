@@ -19,6 +19,15 @@ type noteFileRequestError struct{ cause error }
 func (err *noteFileRequestError) Error() string { return "routing: note attachment request failed" }
 func (err *noteFileRequestError) Unwrap() error { return err.cause }
 
+// NoteAttachment supplies a filename and a reader positioned at the start of
+// the content to upload. The caller retains ownership of the reader.
+type NoteAttachment struct {
+	Filename string
+	Reader   io.Reader
+}
+
+var errNoteFileRequired = errors.New("routing: note query, filename and attachment reader are required")
+
 // AddAddressNoteWithFile adds an attachment using the strFilename multipart
 // field. The reader is consumed from its current position and buffered for this
 // request; it is never sought or closed. The caller retains ownership. Only the
@@ -27,27 +36,33 @@ func (err *noteFileRequestError) Unwrap() error { return err.cause }
 // default and empty-text omission match AddAddressNote. Coordinates are the
 // caller-supplied dev_lat/dev_lng device-position fields, not a separate spatial
 // payload. Custom note types are not included.
+// Use AddAddressNoteWithOptions with an attachment to send a zero coordinate.
 // The configured host, timeout and transport are retained. Redirects are
 // refused for this upload, without changing the caller's HTTP client or retrying.
 func (s *Service) AddAddressNoteWithFile(query *NoteQuery, noteContents, filename string, attachment io.Reader) (*Note, error) {
-	if query == nil || attachment == nil || filename == "" || strings.ContainsAny(filename, "\r\n") {
-		return nil, errors.New("routing: note query, filename and attachment reader are required")
+	if query == nil {
+		return nil, errNoteFileRequired
+	}
+	options := query.noteOptions()
+	options.Attachment = &NoteAttachment{Filename: filename, Reader: attachment}
+	return s.AddAddressNoteWithOptions(options, noteContents)
+}
+
+func (s *Service) addAddressNoteWithFile(note *addAddressNoteRequest, filename string, attachment io.Reader) (*Note, error) {
+	if attachment == nil || filename == "" || strings.ContainsAny(filename, "\r\n") {
+		return nil, errNoteFileRequired
 	}
 	filename = path.Base(strings.ReplaceAll(filename, "\\", "/"))
 	if filename == "." || filename == ".." || filename == "/" {
 		return nil, errors.New("routing: attachment filename must name a file")
 	}
-	updateType := string(query.ActivityType)
-	if updateType == "" {
-		updateType = "unclassified"
-	}
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	if err := writer.WriteField("strUpdateType", updateType); err != nil {
+	if err := writer.WriteField("strUpdateType", note.UpdateType); err != nil {
 		return nil, err
 	}
-	if noteContents != "" {
-		if err := writer.WriteField("strNoteContents", noteContents); err != nil {
+	if note.NoteContents != "" {
+		if err := writer.WriteField("strNoteContents", note.NoteContents); err != nil {
 			return nil, err
 		}
 	}
@@ -65,10 +80,7 @@ func (s *Service) AddAddressNoteWithFile(query *NoteQuery, noteContents, filenam
 	if err != nil {
 		return nil, &noteFileRequestError{cause: err}
 	}
-	params := utils.StructToURLValues("http", &addAddressNoteRequest{
-		RouteID: query.RouteID, AddressID: query.AddressID, Latitude: query.Latitude,
-		Longitude: query.Longitude, DeviceType: query.DeviceType,
-	})
+	params := utils.StructToURLValues("http", note)
 	params.Add("api_key", s.Client.APIKey)
 	params.Add("format", "json")
 	request.URL.RawQuery = params.Encode()
