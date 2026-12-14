@@ -52,7 +52,22 @@ func (s *Service) RunOptimization(parameters *OptimizationParameters) (*DataObje
 	return resp, s.Client.Do(http.MethodPost, optimizationEndpoint, parameters, resp)
 }
 
+// UpdateOptimization omits false query flags. To send an explicit false,
+// use UpdateOptimizationWithOptions.
 func (s *Service) UpdateOptimization(parameters *OptimizationParameters) (*DataObject, error) {
+	return s.updateOptimization(parameters)
+}
+
+// UpdateOptimizationWithOptions updates the specified optimization problem
+// with independently optional reoptimize and show_directions flags.
+func (s *Service) UpdateOptimizationWithOptions(options OptimizationUpdateOptions) (*DataObject, error) {
+	if options.ProblemID == "" {
+		return nil, errors.New("routing: optimization problem ID is required")
+	}
+	return s.updateOptimization(&options)
+}
+
+func (s *Service) updateOptimization(parameters interface{}) (*DataObject, error) {
 	resp := &DataObject{}
 	return resp, s.Client.Do(http.MethodPut, optimizationEndpoint, parameters, resp)
 }
