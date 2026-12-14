@@ -158,3 +158,25 @@ func ExampleService_AddAddressNote() {
 	// Output:
 	// Added 702: Delivered at reception (dropoff)
 }
+
+// Pass a pointer to zero to record a delivery on the equator.
+func ExampleService_AddAddressNoteWithOptions() {
+	service, _ := newNoteFixture(http.MethodPost, "/actions/addRouteNotes.php",
+		url.Values{"route_id": {"demo-route"}, "address_id": {"7"}, "dev_lat": {"0.0000"}, "dev_lng": {"36.2500"}, "device_type": {"web"}},
+		url.Values{"strNoteContents": {"Delivered"}, "strUpdateType": {"dropoff"}},
+		`{"status":true,"note":{"note_id":703}}`)
+	latitude, longitude := 0.0, 36.25
+	note, err := service.AddAddressNoteWithOptions(routing.AddressNoteOptions{
+		RouteID: "demo-route", AddressID: "7",
+		Latitude: &latitude, Longitude: &longitude,
+		DeviceType: "web", ActivityType: routing.DropOff,
+	}, "Delivered")
+	if err != nil || note == nil {
+		fmt.Println("Could not add note")
+		return
+	}
+	fmt.Println(note.ID)
+
+	// Output:
+	// 703
+}
