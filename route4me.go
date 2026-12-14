@@ -165,6 +165,8 @@ func (c *Client) doNoDecode(method string, endpoint string, data interface{}, co
 	return response, resp.StatusCode, headers, err
 }
 
+// Do decodes a successful response into out and joins API error messages on
+// failure. Use DoWithHTTPError to inspect the original non-200 response.
 func (c *Client) Do(method string, endpoint string, data interface{}, out interface{}) error {
 	read, err := c.DoNoDecode(method, endpoint, data)
 	//Error handling is a bit weird
@@ -176,6 +178,20 @@ func (c *Client) Do(method string, endpoint string, data interface{}, out interf
 	}
 	err = json.Unmarshal(read, out)
 	return err
+}
+
+// DoWithHTTPError decodes a 200 response like Do. A complete non-200 response
+// returns an *HTTPError, including for JSON error bodies. Use errors.As to
+// access the status and raw body. Transport and body read errors pass through.
+func (c *Client) DoWithHTTPError(method string, endpoint string, data interface{}, out interface{}) error {
+	body, status, err := c.DoNoDecodeWithStatus(method, endpoint, data)
+	if err == InvalidStatusCode && status != 0 && status != http.StatusOK {
+		return &HTTPError{StatusCode: status, Body: body}
+	}
+	if err != nil || out == nil {
+		return err
+	}
+	return json.Unmarshal(body, out)
 }
 
 func (c *Client) parseErrors(data []byte, err error) error {
