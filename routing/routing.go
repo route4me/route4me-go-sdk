@@ -250,7 +250,12 @@ func (s *Service) ShareRoute(routeID string, email string) error {
 	return err
 }
 
+var errNoteQueryRequired = errors.New("routing: address note query is required")
+
 func (s *Service) GetAddressNotes(query *NoteQuery) ([]Note, error) {
+	if query == nil {
+		return nil, errNoteQueryRequired
+	}
 	addressQuery := &AddressQuery{
 		RouteID:            query.RouteID,
 		RouteDestinationID: query.AddressID,
@@ -276,6 +281,9 @@ type addAddressNoteResponse struct {
 }
 
 func (s *Service) AddAddressNote(query *NoteQuery, noteContents string) (*Note, error) {
+	if query == nil {
+		return nil, errNoteQueryRequired
+	}
 	strUpdateType := "unclassified"
 	if query.ActivityType != "" {
 		strUpdateType = string(query.ActivityType)
