@@ -220,6 +220,28 @@ func ExampleService_UpdateOptimization_reoptimize() {
 	// Requested reoptimization: demo-problem
 }
 
+// Set Reoptimize to a pointer to false to send reoptimize=0. Leaving
+// ShowDirections nil omits that flag.
+func ExampleService_UpdateOptimizationWithOptions() {
+	service, _ := newOptimizationFixture(http.MethodPut, "/api.v4/optimization_problem.php",
+		url.Values{"optimization_problem_id": {"demo-problem"}, "reoptimize": {"0"}},
+		`{"parameters":{"route_name":"Morning"}}`, `{"optimization_problem_id":"demo-problem"}`)
+
+	reoptimize := false
+	optimization, err := service.UpdateOptimizationWithOptions(routing.OptimizationUpdateOptions{
+		ProblemID: "demo-problem", Reoptimize: &reoptimize,
+		Parameters: &routing.RouteParameters{Name: "Morning"},
+	})
+	if err != nil {
+		fmt.Println("Update failed")
+		return
+	}
+	fmt.Println(optimization.ProblemID)
+
+	// Output:
+	// demo-problem
+}
+
 // UpdateOptimization can submit an address linked to an existing order.
 func ExampleService_UpdateOptimization_addOrder() {
 	service, _ := newOptimizationFixture(http.MethodPut, "/api.v4/optimization_problem.php",
