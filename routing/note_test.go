@@ -107,6 +107,19 @@ func TestAddressNotesEmptyAndUploadMetadata(t *testing.T) {
 	}
 }
 
+func TestAddressNotesRequireQuery(t *testing.T) {
+	service, fixture := newNoteFixture(http.MethodGet, "/api.v4/address.php", nil, nil, "")
+	if notes, err := service.GetAddressNotes(nil); err == nil || notes != nil {
+		t.Fatalf("GetAddressNotes(nil) = %v, %v", notes, err)
+	}
+	if note, err := service.AddAddressNote(nil, "text"); err == nil || note != nil {
+		t.Fatalf("AddAddressNote(nil) = %v, %v", note, err)
+	}
+	if fixture.calls != 0 {
+		t.Fatalf("requests with a nil query = %d, want 0", fixture.calls)
+	}
+}
+
 func TestAddressNotesErrors(t *testing.T) {
 	transportErr := errors.New("synthetic note transport failure")
 	for _, method := range []string{http.MethodGet, http.MethodPost} {
