@@ -31,32 +31,48 @@ func ExampleClient_DoWithHTTPError() {
 	// 503 18
 }
 
-func TestDoWithHTTPErrorResponse(t *testing.T) {
-	for _, test := range []struct {
-		name                string
-		status              int
-		body, legacyMessage string
-	}{
+type httpErrorCase struct {
+	name                string
+	status              int
+	body, legacyMessage string
+}
+
+func httpErrorCases() []httpErrorCase {
+	const prefix = `{"detail":"`
+	const suffix = `","errors":["first","second"]}`
+	largeJSON := prefix + strings.Repeat("x", (64<<10)-len(prefix)-len(suffix)) + suffix
+	return []httpErrorCase{
 		{"HTML", 503, "<p>Temporary outage</p>\n", ""},
+		{"HTML64KiB", 503, "<p>" + strings.Repeat("x", (64<<10)-7) + "</p>", ""},
 		{"empty", 404, "", ""},
 		{"binary", 502, "\x00\xff", ""},
 		{"API errors", 422, `{"errors":["first","second"]}`, "first,second"},
+		{"JSON64KiB", 422, largeJSON, "first,second"},
 		{"non-200 success code", 201, `{"value":5}`, ""},
-	} {
+	}
+}
+
+func (test httpErrorCase) client() (*Client, *int) {
+	client := NewClientWithOptions("example-key", DefaultTimeout, "https://example.invalid")
+	calls := 0
+	client.Client.Transport = responseStatusTransport(func(*http.Request) (*http.Response, error) {
+		calls++
+		return &http.Response{StatusCode: test.status, Body: io.NopCloser(strings.NewReader(test.body))}, nil
+	})
+	return client, &calls
+}
+
+func TestDoWithHTTPErrorResponse(t *testing.T) {
+	for _, test := range httpErrorCases() {
 		t.Run(test.name, func(t *testing.T) {
-			client := NewClientWithOptions("example-key", DefaultTimeout, "https://example.invalid")
-			calls := 0
-			client.Client.Transport = responseStatusTransport(func(*http.Request) (*http.Response, error) {
-				calls++
-				return &http.Response{StatusCode: test.status, Body: io.NopCloser(strings.NewReader(test.body))}, nil
-			})
+			client, calls := test.client()
 			out := struct{ Value int }{Value: 7}
 			err := client.DoWithHTTPError(http.MethodGet, "/example", nil, &out)
 			var failure *HTTPError
 			if !errors.As(err, &failure) || !errors.Is(err, InvalidStatusCode) {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if calls != 1 || out.Value != 7 || failure.StatusCode != test.status || string(failure.Body) != test.body {
+			if *calls != 1 || out.Value != 7 || failure.StatusCode != test.status || string(failure.Body) != test.body {
 				t.Fatal("expected one request, untouched output and the original status and bytes")
 			}
 			if err.Error() != fmt.Sprintf("route4me: HTTP status %d", test.status) {
@@ -69,6 +85,16 @@ func TestDoWithHTTPErrorResponse(t *testing.T) {
 				}
 			} else if legacy == nil || legacy.Error() != test.legacyMessage {
 				t.Fatalf("legacy API message changed: %v", legacy)
+			}
+			body, status, rawErr := client.DoNoDecodeWithStatus(http.MethodGet, "/example", nil)
+			if *calls != 3 || status != test.status || rawErr != InvalidStatusCode || string(body) != test.body {
+				t.Fatal("raw status or body changed across requests")
+			}
+			if len(body) > 0 {
+				body[0] ^= 0xff
+			}
+			if string(failure.Body) != test.body {
+				t.Fatal("later requests changed a retained error body")
 			}
 		})
 	}
