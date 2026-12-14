@@ -41,3 +41,24 @@ type GPS struct {
 	DeviceTimestamp string             `http:"device_timestamp"`
 	AppVersion      string             `http:"app_version"`
 }
+
+// GPSOptions describes a GET position update for SetGPSWithOptions. A nil
+// numeric field is omitted. A non-nil field sends its value, including zero
+// for a stopped vehicle, a northbound course or a coordinate on either axis.
+// Floating-point fields use the same four decimal places as SetGPS.
+type GPSOptions struct {
+	Format          string             `http:"format"`
+	MemberID        *int               `http:"member_id"`
+	RouteID         string             `http:"route_id"`
+	TxID            string             `http:"tx_id"`
+	VehicleID       *int               `http:"vehicle_id"`
+	Course          *int               `http:"course"`
+	Speed           *float64           `http:"speed"`
+	Latitude        *float64           `http:"lat"`
+	Longitude       *float64           `http:"lng"`
+	Altitude        *float64           `http:"altitude"`
+	DeviceType      routing.DeviceType `http:"device_type"`
+	DeviceGUID      string             `http:"device_guid"`
+	DeviceTimestamp string             `http:"device_timestamp"`
+	AppVersion      string             `http:"app_version"`
+}
