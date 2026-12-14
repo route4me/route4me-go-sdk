@@ -22,36 +22,48 @@ var orderHeapCases = []struct {
 	{"decoded-large", false, 1024},
 }
 
-// Return only the first caller result and the two wire sizes. Neither the
-// scripted transport nor its last body may keep the source pages alive.
-func readOrderHeapPair(t *testing.T, service *orders.Service, transport *mixedOrderTransport, raw bool, count int) (mixedOrderResult, int, int) {
+func orderHeapInputs(t *testing.T, count int) []mixedOrderResponse {
 	t.Helper()
-	first := mixedOrderResponse{"large", makeOrderResponsePage(t, count), http.StatusOK, 257, nil}
-	second := mixedOrderResponse{"recovery", makeOrderResponsePage(t, 1), http.StatusOK, 7, nil}
-	transport.responses = []mixedOrderResponse{first, second}
+	return []mixedOrderResponse{
+		{"large", makeOrderResponsePage(t, count), http.StatusOK, 257, nil},
+		{"recovery", makeOrderResponsePage(t, 1), http.StatusOK, 7, nil},
+	}
+}
+
+// Return only the first caller result. Drop the transport's references to the
+// source pages and its last body before observing the caller's result.
+func readOrderHeapPair(t *testing.T, service *orders.Service, transport *mixedOrderTransport, raw bool) mixedOrderResult {
+	t.Helper()
+	first, second := transport.responses[0], transport.responses[1]
 	query := &orders.Query{}
 	held := callMixedOrders(service, query, raw)
 	last := callMixedOrders(service, query, raw)
-	checkMixedOrders(t, first, held, raw)
 	checkMixedOrders(t, second, last, raw)
 	if transport.calls != 2 || transport.body.closes != 1 || transport.body.offset != len(second.page.payload) {
 		t.Fatal("expected two consumed and closed order responses")
 	}
 	transport.responses = nil
 	transport.body = nil
-	return held, len(first.page.payload), len(second.page.payload)
+	checkMixedOrders(t, first, held, raw)
+	return held
 }
 
 func TestOrderResponseHeapSequence(t *testing.T) {
 	for _, tc := range orderHeapCases {
 		t.Run(tc.name, func(t *testing.T) {
-			service, transport := mixedOrderService(nil)
-			readOrderHeapPair(t, service, transport, tc.raw, tc.count)
+			inputs := orderHeapInputs(t, tc.count)
+			service, transport := mixedOrderService(inputs)
+			readOrderHeapPair(t, service, transport, tc.raw)
+			if transport.responses != nil || transport.body != nil {
+				t.Fatal("transport retained its input after the second read")
+			}
 		})
 	}
 }
 
 func orderHeapAfterGC() uint64 {
+	// Temporary encoder buffers in sync.Pool can survive one collection.
+	runtime.GC()
 	runtime.GC()
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
@@ -66,16 +78,18 @@ func TestOrderResponseHeapObservation(t *testing.T) {
 		if tc.name != *orderHeapCase {
 			continue
 		}
-		service, transport := mixedOrderService(nil)
+		inputs := orderHeapInputs(t, tc.count)
+		service, transport := mixedOrderService(inputs)
 		before := orderHeapAfterGC()
-		held, firstBytes, secondBytes := readOrderHeapPair(t, service, transport, tc.raw, tc.count)
+		held := readOrderHeapPair(t, service, transport, tc.raw)
 		withResult := orderHeapAfterGC()
 		runtime.KeepAlive(held)
 		held = mixedOrderResult{}
 		afterRelease := orderHeapAfterGC()
+		runtime.KeepAlive(inputs)
 		runtime.KeepAlive(service)
 		t.Logf("case=%s first_payload_bytes=%d second_payload_bytes=%d post_gc_heap_before_bytes=%d post_gc_heap_with_first_result_bytes=%d post_gc_heap_after_release_bytes=%d",
-			tc.name, firstBytes, secondBytes, before, withResult, afterRelease)
+			tc.name, len(inputs[0].page.payload), len(inputs[1].page.payload), before, withResult, afterRelease)
 		return
 	}
 	t.Fatalf("unknown -order-heap-case %q", *orderHeapCase)

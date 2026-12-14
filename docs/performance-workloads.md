@@ -51,7 +51,7 @@ These workloads also await measurement. For failed requests, choose the error pa
 
 Build the orders test binary once on the measurement worker (`go test -c -o orders-heap.test ./orders`). Start a fresh process for each observation, for example `./orders-heap.test -test.run '^TestOrderResponseHeapObservation$' -test.v -order-heap-case decoded-large`. Alternate `raw-small`, `raw-large`, `decoded-small` and `decoded-large` across repeated runs. Each client reads a page of one or 1,024 orders, then a page of one order.
 
-The output records both payload sizes. It also records whole-process heap bytes after a forced GC before the requests, while the caller holds the first result, and after the caller releases it. The same client stays live across all three samples. Measuring peak heap during decoding requires a separate observation. Record GOGC and GOMEMLIMIT with the runner settings.
+The fixture builds both wire payloads before the baseline and keeps them and the client live across all three samples. The output records both payload sizes and whole-process heap bytes before the requests, while the caller holds the first result, and after the caller releases it. Each sample follows two forced collections because a temporary JSON encoder buffer can survive one collection in a runtime pool. Measuring peak heap during decoding requires a separate observation. Record GOGC and GOMEMLIMIT with the runner settings.
 
 ### Comparing measurements
 
