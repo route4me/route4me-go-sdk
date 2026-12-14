@@ -18,7 +18,19 @@ type Service struct {
 	Client *route4me.Client
 }
 
+// SetGPS submits a GPS point, omitting zero values. Use SetGPSWithOptions
+// to send a numeric zero explicitly.
 func (s *Service) SetGPS(data *GPS) (string, error) {
+	return s.setGPS(data)
+}
+
+// SetGPSWithOptions sends one GET to /track/set.php and returns the raw
+// acknowledgment and error using the same response handling as SetGPS.
+func (s *Service) SetGPSWithOptions(data GPSOptions) (string, error) {
+	return s.setGPS(&data)
+}
+
+func (s *Service) setGPS(data interface{}) (string, error) {
 	byt, err := s.Client.DoNoDecode(http.MethodGet, setEndpoint, data)
 	return string(byt), err
 }
