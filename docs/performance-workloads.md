@@ -47,6 +47,14 @@ These workloads also await measurement. For failed requests, choose the error pa
 
 `BenchmarkParameterFirstUse` compares first-use and primed parameter encoding across 256 caller-defined types. `TestRequestSerializationHeapObservation` samples the heap after the client serializes two small requests or one large request followed by a small one. Each source file gives the fresh-process invocation for its cases.
 
+### HTTP failures
+
+`BenchmarkHTTPErrorResponse` compares `Do`, `DoWithHTTPError` and `DoNoDecodeWithStatus` on the same in-memory responses. One operation is one GET on a reused client with its timeout disabled. The transport creates a fresh reader for each request. Fixture construction, one warm-up request and final validation are outside timing.
+
+Compare short and 64 KiB HTML rejections with short and 64 KiB JSON errors. The large JSON case places an unrelated field before the same two API messages. Empty, binary and 201 responses cover other non-200 cases. `Do` attempts to parse API messages, while the two status-aware methods preserve response bytes. These are different caller contracts. The benchmark reports allocations and time per request. It does not measure how much memory a caller retains by storing errors.
+
+`TestDoWithHTTPErrorResponse` checks each result and verifies that changing a later raw response cannot alter an earlier error body. All performance comparisons remain unmeasured.
+
 ### Order response retention
 
 Build the orders test binary once on the measurement worker (`go test -c -o orders-heap.test ./orders`). Start a fresh process for each observation, for example `./orders-heap.test -test.run '^TestOrderResponseHeapObservation$' -test.v -order-heap-case decoded-large`. Alternate `raw-small`, `raw-large`, `decoded-small` and `decoded-large` across repeated runs. Each client reads a page of one or 1,024 orders, then a page of one order.
