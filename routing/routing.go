@@ -222,6 +222,30 @@ type MergeRequest struct {
 }
 
 func (s *Service) MergeRoutes(request *MergeRequest) error {
+	return s.mergeRoutes(request)
+}
+
+// MergeOptions supplies the comma-separated route IDs and optional depot fields
+// for a multipart merge. Nil pointers omit their fields. Non-nil pointers send
+// the supplied value, including false or a coordinate of zero.
+type MergeOptions struct {
+	RouteIDs       string   `form:"route_ids"`
+	DepotAddress   string   `form:"depot_address"`
+	RemoveOrigin   *bool    `form:"remove_origin"`
+	DepotLatitude  *float64 `form:"depot_lat"`
+	DepotLongitude *float64 `form:"depot_lng"`
+}
+
+// MergeRoutesWithOptions submits a multipart merge with explicit field values.
+// It reports the same response status and decoding errors as MergeRoutes.
+func (s *Service) MergeRoutesWithOptions(options MergeOptions) error {
+	if options.RouteIDs == "" {
+		return errors.New("routing: route IDs are required for a merge")
+	}
+	return s.mergeRoutes(&options)
+}
+
+func (s *Service) mergeRoutes(request interface{}) error {
 	resp := &utils.StatusResponse{}
 	err := s.Client.Do(http.MethodPost, mergeRoutesEndpoint, request, resp)
 	if err == nil && !resp.Status {
