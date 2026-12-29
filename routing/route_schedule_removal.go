@@ -43,21 +43,22 @@ func (s *RecurringRoutesService) DeleteRouteSchedules(routeID string) (bool, err
 	return status.value, err
 }
 
-// RouteScheduleItemsResult holds the list or status returned by item removal.
+// RouteScheduleItemsResult holds the result of DeleteRouteScheduleItems.
+// Data is always nil, because the API answers with a status only.
 type RouteScheduleItemsResult struct {
 	Data   []RouteSchedule `json:"data"`
 	Status *bool           `json:"status,omitempty"`
 }
 
-// DeleteRouteScheduleItems removes schedule items for one route.
+// DeleteRouteScheduleItems removes all schedule assignments for one route and
+// keeps the route. It sends the same request as DeleteRouteSchedules and
+// returns the answer in Status, which is set on success; Data is always nil.
+//
+// Deprecated: Use DeleteRouteSchedules, which returns the status directly.
 func (s *RecurringRoutesService) DeleteRouteScheduleItems(routeID string) (*RouteScheduleItemsResult, error) {
-	endpoint, err := routeIDPath(routeSchedulesEndpoint, routeID)
+	status, err := s.DeleteRouteSchedules(routeID)
 	if err != nil {
 		return nil, err
 	}
-	var result RouteScheduleItemsResult
-	if err := s.Client.Do(http.MethodDelete, endpoint+"/items", nil, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
+	return &RouteScheduleItemsResult{Status: &status}, nil
 }
